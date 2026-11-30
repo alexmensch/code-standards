@@ -720,6 +720,10 @@ UNRESOLVED (preflight): which way"
   check "dream: the previous record is read" '[[ "$record" == *"DREAM 1 2: approved A"* ]]'
   check "dream: the tickets the record names are read, open or closed, and no others" \
     '[[ "$record" == *"t-k.1 | open"* && "$record" == *"t-k.2 | closed"* && "$record" != *t-k.3* ]]'
+  jq 'map(if .id == "t-k" then .metadata.dream_record |= sub("^DREAM 1 2:"; "DREAM 1 2 (in progress):") else . end)' \
+    "$DS/d/tickets.json" > "$DS/d/inprogress.json"
+  check "dream: a finished record says so, one in progress says the run was interrupted" \
+    '[[ "$record" != *"IN PROGRESS"* && "$(tickets="$DS/d/inprogress.json" digest --kaizen t-k last 2)" == *"IN PROGRESS: that run was interrupted"* ]]'
   check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'
   [ -x /usr/bin/python3 ] && check "dream: the digest compiles under the system Python ($(/usr/bin/python3 --version 2>&1))" \
     '/usr/bin/python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$dream/digest.py"'

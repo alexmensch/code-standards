@@ -123,18 +123,27 @@ Act only on what the owner approved, as they amended it.
 
 ## 5. The record
 
-Once the owner says they are done, replace the kaizen epic's
-`dream_record` field — the tracker skill maps the operation — with one
-line:
+The kaizen epic's `dream_record` field — the tracker skill maps the
+operation — holds one line:
 
 ```text
-DREAM <window>: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …
+DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …
 ```
 
-`kaizen` lists every ticket this run filed under the kaizen epic, checked
-0, and every carried ticket with its new count, dropping any now at 2. It is
-the only history the next dream reads, and what `pickup-epic` reads to
-bring the filed tickets into its run.
+- **After every approved write in § 4**, replace it marked `(in progress)`:
+  what this run has written so far, with the previous record's rejects and
+  kaizen entries carried unchanged. A session removed mid-run then leaves
+  every ticket it wrote named.
+- **Once the owner says they are done**, replace it without the mark:
+  `kaizen` lists every ticket this run filed under the kaizen epic, checked
+  0, and every carried ticket with its new count, dropping any now at 2.
+
+**Launched over a window whose record is in progress**, the previous run
+was interrupted: carry on from it — never redo a write it names — and read
+its carried entries as the previous record's.
+
+The record is the only history the next dream reads, and what
+`pickup-epic` reads to bring the filed tickets into its run.
 
 Launched by `pickup-epic`, end by telling the owner to tell the coordinator
 the dream is done.

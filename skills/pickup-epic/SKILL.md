@@ -642,9 +642,9 @@ cache, paces it.
 **Done** — the user says so in this session:
 
 1. Read the dream record on the kaizen epic the project's `*-dream`
-   extension names; load it if installed. No extension, or a record whose
-   window is not this pause's → ask the user which tickets the dream filed
-   and wrote.
+   extension names; load it if installed. No extension, a record whose
+   window is not this pause's, or one still marked `(in progress)` → ask
+   the user which tickets the dream filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
    its worktree if `git worktree list` shows one, otherwise on the main
    checkout.
@@ -657,8 +657,9 @@ cache, paces it.
 **Hibernated while paused**, by request or a usage limit: § Hibernate step 2
 also removes `dream-<epic>` (§ Removing a worker's session), and the run
 state keeps `DREAM PAUSE`. § Resume then reads the record: written for this
-window → **Done** from its step 3; otherwise relaunch the dream over the same
-window (step 2 above) and tell the user (step 3).
+window and not marked `(in progress)` → **Done** from its step 3; otherwise
+relaunch the dream over the same window (step 2 above), which carries on
+from an in-progress record (`dream` § 5), and tell the user (step 3).
 
 ## Watchers — idle workers, open questions, pull waits and usage
 

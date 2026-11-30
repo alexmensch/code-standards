@@ -27,6 +27,7 @@ REQUIRED_FIELDS = ("id", "issue_type", "priority", "status", "created_at", "titl
 OPTIONAL_FIELDS = ("parent", "closed_at", "description", "notes", "close_reason",
                    "dependencies (each {type, depends_on_id})", "metadata")
 RECORD_KEY = "dream_record"
+IN_PROGRESS = re.compile(r"DREAM [^:]*\(in progress\):")
 ROWS_PER_SECTION = 60
 LANDING_GRACE = timedelta(hours=1)
 USAGE = "usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)"
@@ -271,7 +272,10 @@ def record_section(epic):
         if not record:
             return f"Previous dream's record ({epic}): none, first run", []
         named = [w.tickets[i] for i in dict.fromkeys(w.ticket_ids.findall(record)) if i != epic]
-        return f"Previous dream's record ({epic}), then each ticket it names: id | status now | P | title", [
+        state = ("IN PROGRESS: that run was interrupted; carry on from it (dream § 5)"
+                 if IN_PROGRESS.match(record) else "finished")
+        return (f"Previous dream's record ({epic}), {state}; then each ticket it names: "
+                "id | status now | P | title"), [
             record, *(f"{t['id']} | {t['status']} | P{t['priority']} | {t['title'][:110]}"
                       for t in named)]
     return section_

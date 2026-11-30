@@ -293,13 +293,20 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   prompt cache warm. The answer arrives as a later message in this session.
 - **Recording the requester's answer is one step**: write it into the
   item's notes, then send `UNBLOCKED`, before acting on it. An answer
-  written without the message is not recorded.
+  written without the message is not recorded. The note reads `<YYYY-MM-DD>
+  OWNER <letter><option>: <the answer>`; a recorded answer or fact later
+  found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`.
+  `dream` reads its decisions from these two shapes.
 - **A wait on another item is recorded before it is reported**: record the
   dependency in the tracker, then send the message saying this item now
   waits on it. The coordinator picks pre-merge recipients from the tracker.
 
 ### Messages from the coordinator
 
+- **`NOTE <item> — the dream changed this item: <what>`** → re-read the
+  item and carry on under it as it now reads. A change that conflicts with
+  work already done is a question for the requester (§ Asking about a
+  finding).
 - **`PULL_PING <item>`** → in a pull wait, reply `PULL_ETA` with the
   command's current ETA, from its progress output; awaiting smoke with no
   command running, `PULL_ETA <item> — awaiting smoke`. End the turn.

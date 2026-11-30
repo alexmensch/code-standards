@@ -626,4 +626,118 @@ else
   echo "skip usage-check: pickup-epic is not installed"
 fi
 
+dream="$(bundle_scripts dream)"
+if [ -n "$dream" ]; then
+  DS="$STATE/dream"; mkdir -p "$DS/bin" "$DS/d"
+  repo="$DS/repo"; git init -q -b main "$repo"
+  g config user.name t && g config user.email t@t && g config commit.gpgsign false
+  printf 'Uses `oldTerm` and `keptTerm`.\n' > "$repo/README.md"; g add -A && g commit -qm base
+  echo x > "$repo/a.ts"; g add -A && g commit -qm one; one=$(g rev-parse HEAD)
+  printf 'Uses `keptTerm`.\n' > "$repo/README.md"; g add -A && g commit -qm two; two=$(g rev-parse HEAD)
+  # pr <n> <mergedAt|""> <merge oid> <files...>
+  pr() { jq -n --argjson n "$1" --arg m "$2" --arg o "$3" '$ARGS.positional as $f | {number: $n, title: "PR \($n)",
+    body: "## Follow-ups\nfile hooj.9", additions: 1, deletions: 0, files: [$f[] | {path: .}],
+    mergedAt: (if $m == "" then null else $m end), mergeCommit: (if $o == "" then null else {oid: $o} end)}' \
+    --args "${@:4}" > "$DS/d/pr-$1.json"; }
+  pr 1 2026-01-02T00:00:00Z "$one" a.ts README.md
+  pr 2 2026-01-03T00:00:00Z "$two" README.md
+  pr 3 2026-01-01T00:00:00Z "$one" a.ts
+  pr 4 "" "" a.ts
+  pr 5 2026-01-04T00:00:00Z 0123456789abcdef0123456789abcdef01234567 a.ts
+  jq -s '[.[] | {number, mergedAt}]' "$DS/d"/pr-[123].json > "$DS/d/list.json"
+  cat > "$DS/bin/gh" <<'EOF'
+#!/usr/bin/env bash
+case "$1 $2" in
+  "pr list") cat "$DREAM_STUB/${DREAM_LIST:-list.json}" ;;
+  "pr view") cat "$DREAM_STUB/pr-$3.json" ;;
+esac
+EOF
+  # ticket <id> <parent> <P> <created> <closed|""> <text> [notes] [deps json]
+  ticket() { jq -cn --arg i "$1" --arg p "$2" --argjson P "$3" --arg c "$4" --arg x "$5" --arg t "$6" --arg n "${7:-}" \
+    --argjson d "${8:-[]}" '{id: $i, parent: $p, priority: $P, issue_type: "task", created_at: $c, title: $t,
+    status: (if $x == "" then "open" else "closed" end), closed_at: (if $x == "" then null else $x end),
+    notes: $n, dependencies: $d}'; }
+  w=2026-01-02T12:00:00Z
+  {
+    ticket t-ep.1 t-ep 2 "$w" "" "HIP 27989 drawn twice; see t-a3f8" "SAVED_QUESTION K: keep or drop HIP 27989
+2026-01-02 OWNER K1, L2: keep HIP 27989
+2025-06-01 OWNER Z9: an answer from before the window
+UNRESOLVED (preflight): a gap found after the answers" \
+      '[{"type": "caused-by", "depends_on_id": "t-mech"}]'
+    ticket t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, t-a3f8 and K1" "2026-01-03 CORRECTION: was false
+UNRESOLVED (preflight): which way"
+    ticket t-other.1 t-other 3 2025-01-01T00:00:00Z "" "HIP 27989 in another epic, cites \`oldTerm\`, t-a3f8 and K1"
+    ticket t-mech t-other 3 2025-01-01T00:00:00Z "" "the mechanism"
+    ticket t-a3f8 t-other 3 2025-01-01T00:00:00Z "" "a ticket cited by its ID"
+    ticket t-ep.1.1 t-ep.1 3 "$w" "" "GJ 551 under a task"
+    ticket t-ep.3 t-ep 3 2025-01-01T00:00:00Z "" "GJ 551 under the epic"
+    ticket t-ep.4 t-ep 3 2026-01-03T00:30:00Z "" "filed as the last PR landed"
+    ticket t-k.1 t-k 2 2025-01-01T00:00:00Z "" "an open kaizen item"
+    ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item" "SAVED_QUESTION A: long settled"
+    ticket t-k.3 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item the record does not name"
+    for e in t-ep t-other; do jq -cn --arg e "$e" '{id: $e, parent: "", priority: 2, issue_type: "epic",
+      created_at: "2025-01-01T00:00:00Z", status: "open", title: $e}'; done
+    jq -cn '{id: "t-k", parent: "", priority: 3, issue_type: "epic", created_at: "2025-01-01T00:00:00Z",
+      status: "open", title: "kaizen", metadata: {dream_record: "DREAM 1 2: approved A → t-k.1; rejected B X; kaizen t-k.1 checked 0, t-k.2 checked 1"}}'
+  } | jq -s . > "$DS/d/tickets.json"
+  chmod +x "$DS/bin/gh"
+  digest() (cd "$repo" && PATH="$DS/bin:$PATH" DREAM_STUB="$DS/d" \
+    python3 -I "$dream/digest.py" --tickets "${tickets:-$DS/d/tickets.json}" "$@" 2>&1)
+  in_section() { awk -v h="## $1" 'index($0, h) == 1 {on = 1; next} /^## / {on = 0} on' <<< "$2"; }
+
+  out=$(digest --kaizen t-k last 2)
+  check "dream: last N takes the latest merges, in merge order" '[[ "$out" == *"2 PRs #1..#2"* ]]'
+  check "dream: a range takes the merged PRs inside it" '[[ "$(digest 2..3)" == *"2 PRs #3..#2"* ]]'
+  check "dream: an unmerged PR is refused" '[[ "$(digest 1 4)" == *"not merged: #4"* ]]'
+  check "dream: no window is a usage error" '[[ "$(digest)" == usage:* ]]'
+  check "dream: last 0 is a usage error" '[[ "$(digest last 0)" == usage:* ]]'
+  jq -n '[range(100) | {number: (. + 10), mergedAt: "2026-01-02T00:00:00Z", updatedAt: "2026-02-01T00:00:00Z"}]' \
+    > "$DS/d/full-recent.json"
+  jq -n '[range(1000) | {number: (. + 500)}]' > "$DS/d/full-range.json"
+  check "dream: last N refuses a full list that may miss an earlier merge" \
+    '[[ "$(DREAM_LIST=full-recent.json digest last 2)" == *"stopped before the window"* ]]'
+  check "dream: a range refuses a full list that starts above it" \
+    '[[ "$(DREAM_LIST=full-range.json digest 1..600)" == *"stopped before the window"* ]]'
+  ids=$(in_section "Recurring identifiers" "$out")
+  check "dream: an identifier in 3 tickets under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 tickets, 2 epics)"* ]]'
+  check "dream: two tasks under one epic are one epic" '[[ "$ids" != *"GJ 551"* ]]'
+  check "dream: ticket IDs and answer letters are no identifiers" '[[ "$ids" != *a3f8* && "$ids" != *K1* ]]'
+  decisions=$(in_section "Decision notes" "$out")
+  check "dream: decision notes come from the window only" \
+    '[[ "$decisions" == *"OWNER K1, L2: keep"* && "$decisions" != *"OWNER Z9"* ]]'
+  check "dream: answers count by letter; a question an OWNER note follows is not open, one after the last is" \
+    '[[ "$decisions" == *"t-ep.1 answers 2 corrections 0 questions 1"* ]]'
+  check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
+  check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
+    '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'
+  check "dream: a ticket filed as the last PR lands is in the window" \
+    '[[ "$(in_section "Tickets created" "$out")" == *"t-ep.4 "* ]]'
+  check "dream: an instance outranking its mechanism is an inversion" '[[ "$out" == *"t-ep.1 P2 -> mechanism t-mech P3"* ]]'
+  retired_head=$(grep "^## Retired" <<< "$out")
+  check "dream: a term gone from the tree is retired, one still in it is not" \
+    '[[ "$retired_head" == *oldTerm* && "$retired_head" != *keptTerm* ]]'
+  check "dream: an open ticket citing a retired term is listed" \
+    '[[ "$(in_section "Retired vocabulary" "$out")" == *"t-other.1 P3 [oldTerm]"* ]]'
+  check "dream: merge commits missing from the clone skip retired vocabulary, never report none" \
+    '[[ "$(digest 5)" == *"Retired vocabulary"*"skipped, the merge commits are not in this clone"* ]]'
+  record=$(in_section "Previous dream" "$out")
+  check "dream: the previous record is read" '[[ "$record" == *"DREAM 1 2: approved A"* ]]'
+  check "dream: the tickets the record names are read, open or closed, and no others" \
+    '[[ "$record" == *"t-k.1 | open"* && "$record" == *"t-k.2 | closed"* && "$record" != *t-k.3* ]]'
+  jq 'map(if .id == "t-k" then .metadata.dream_record |= sub("^DREAM 1 2:"; "DREAM 1 2 (in progress):") else . end)' \
+    "$DS/d/tickets.json" > "$DS/d/inprogress.json"
+  check "dream: a finished record says so, one in progress says the run was interrupted" \
+    '[[ "$record" != *"IN PROGRESS"* && "$(tickets="$DS/d/inprogress.json" digest --kaizen t-k last 2)" == *"IN PROGRESS: that run was interrupted"* ]]'
+  check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'
+  [ -x /usr/bin/python3 ] && check "dream: the digest compiles under the system Python ($(/usr/bin/python3 --version 2>&1))" \
+    '/usr/bin/python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$dream/digest.py"'
+  jq 'map(if .id == "t-mech" then del(.created_at) else . end)' "$DS/d/tickets.json" > "$DS/d/short.json"
+  check "dream: an export ticket missing a required field is refused, naming both" \
+    '[[ "$(tickets="$DS/d/short.json" digest 1 2)" == *"t-mech lacks created_at"* ]]'
+  check "dream: --help lists the export fields" '[[ "$(python3 -I "$dream/digest.py" --help)" == *"Required fields: id,"* ]]'
+  check "dream: an unknown kaizen epic is refused" '[[ "$(digest --kaizen t-none last 2)" == *"t-none not found"* ]]'
+else
+  echo "skip dream: dream is not installed"
+fi
+
 [ "$failures" -eq 0 ] && echo "all passed" || { echo "$failures failed"; exit 1; }

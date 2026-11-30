@@ -1,0 +1,153 @@
+---
+name: dream
+description: Step back from a window of merged PRs and find what no single session saw — trends, repeated mistakes, inefficiencies, stale context, plan problems — plus direct feedback on the owner's own consistency, as a short lettered report the owner approves by letter. Approved items become tracker edits or new tickets under a standing kaizen (continuous-improvement) epic, each re-checked by the next two dreams. Needs a tracker skill that maps its ticket export, and GitHub. Use for "/dream last <N>", "/dream <A>..<B>", "/dream <PR numbers>", and when `pickup-epic` launches it every 10 landings.
+---
+
+# Dream
+
+A step back over a window of merged PRs. Each worker saw its own ticket and
+the coordinator saw its epic; this pass looks across them. It is a loose
+pass on purpose: the report's shape is fixed, what you look at is yours to
+choose. Load the project's tracker skill now.
+
+**Project extension.** If the available skills include one whose name ends
+`-dream` and that is scoped to this repository, load it now. It names the
+project skills to load before verifying a lead, and the kaizen epic. With
+none, the run has no kaizen epic: KAIZEN CHECK says `no kaizen epic`, and
+§ 4 asks the owner where each new ticket goes.
+
+## 1. The window
+
+The argument is `last <N>`, a range `<A>..<B>` (the merged PRs numbered
+inside it), or PR numbers. `pickup-epic` launches this with the PR numbers
+landed since its previous dream. The window is written as given wherever
+this skill says `<window>`.
+
+## 2. The digest
+
+Write the tracker's export of every ticket to a temp file — the tracker
+skill maps "export every ticket in the dream shape", whose fields
+`digest.py --help` lists. Then, from the repo root:
+
+```bash
+python3 -I <this skill's folder>/scripts/digest.py --tickets <export> [--kaizen <epic>] <window> > <a temp file>
+```
+
+Read all of it. It is raw material: PRs and hot files, the ticket flow,
+dated decision notes (`pickup-task`'s `OWNER` and `CORRECTION` lines, open
+questions), identifiers and code paths recurring across epics, `caused-by`
+priority inversions, doc terms retired while open tickets still cite them,
+PR follow-ups, and the previous dream's record with every ticket it names.
+None of it is a checklist and none of it carries an expected finding.
+Follow whatever stands out in this window, including what no section was
+built to show, and leave the rest.
+
+## 3. The pass — read-only until the owner approves
+
+- **Write nothing** until § 4. Read whatever helps: the tracker, `git`,
+  `gh`, the repo's READMEs, agent instructions and skills.
+- **Pick your leads.** You need not check every section or every
+  candidate; a sample that turns up the window's few real problems beats an
+  audit. Aim for about 25 tool calls after the digest.
+- **Confirm before proposing**: a lead becomes an item once a read or a
+  second signal backs it. Drop what you cannot confirm. Before reporting a
+  ticket as parked or held, read the `pickup-epic` run state on the epic
+  its run was named on — an ancestor, not always the parent: the
+  coordinator's holds and relaunch events live there, not in the ticket,
+  and only as the run stands now.
+- **Ticket state is as of the window's end.** A problem resolved since is
+  still worth a line saying so: that is calibration.
+- **Never re-litigate an owner decision recorded in the window.** A
+  follow-on it implies is fair.
+- **History is the previous record only** — never earlier reports. An item
+  it rejected comes back only on new evidence, and says what is new.
+
+**What makes an item**: it changes something going forward — open work, a
+context artifact (README, agent instructions, memory, skill) or the process
+— and it is confirmed. Rank by how much open work it changes. No count, no
+padding. Shapes that have paid off: a ticket that should wait for a design
+session; the same mistake three or more times wanting a mechanism
+(`code-craft` § Bug classes); a process costing time; a README, skill or
+ticket the window made false. One item per run may prune the kaizen epic.
+
+**Owner feedback** — direct, not softened. From the decision notes: how
+many answers, which revisions had which cause (new evidence is healthy;
+others seen so far: a worker's count or premise was wrong, scope moved, an
+answer contradicted a written rule, an answer recorded before the owner's
+follow-up was settled, a stale description). Then the one to three
+inconsistencies or avoidable questions most worth fixing, each attributed —
+owner, worker or the question's format — with the process change that would
+have prevented it.
+
+**Kaizen check** — for each kaizen ticket the previous record carries, open
+or closed: did the problem it targets recur in this window? `worked`, `no
+change` or `regressed`. At its second check it also becomes an item:
+**standardise** it into the skill, README or agent instructions that should
+own it, if it worked; otherwise **drop** it.
+
+## The report
+
+Open with an ASCII-art banner drawn from this window's contents — whatever
+it suggests. Then this shape, readable in under a minute:
+
+```text
+WINDOW: <window> (<N> PRs, <date span>)
+SIGNALS USED: <what carried the findings>
+
+A. <one-line headline>
+   Why: <one line of evidence, with IDs>
+   Do: <one line: the concrete action>
+
+B. ...
+
+OWNER FEEDBACK
+   Volume: <owner answers in the window; how many tickets needed 3+>
+   Revisions by cause: <only causes that occurred, with counts>
+   <1–3 lines, each an inconsistency or avoidable question, with IDs and
+   the process change that would have prevented it; "none" is valid>
+
+KAIZEN CHECK: <each carried ticket: worked | no change | regressed; "first run"; or "no kaizen epic">
+
+DROPPED: <count only, with the reasons in brief>
+```
+
+The owner approves, rejects or amends by letter.
+
+## 4. Acting on approved letters
+
+Act only on what the owner approved, as they amended it.
+
+- **An edit to an existing ticket** — priority, dependency, description,
+  close, note — is written directly with the tracker's operations.
+- **A change to any file** becomes a new ticket under the kaizen epic, never
+  a file change or PR from this session. Write it shovel-ready by
+  `pickup-task` § 2; what the Do line leaves open, ask the owner.
+- **An approved standardise** files its ticket and closes the kaizen ticket
+  naming it; **an approved drop** closes it with the reason.
+
+## 5. The record
+
+The kaizen epic's `dream_record` field — the tracker skill maps the
+operation — holds one line:
+
+```text
+DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …
+```
+
+- **After every approved write in § 4**, replace it marked `(in progress)`:
+  what this run has written so far, with the previous record's rejects and
+  kaizen entries carried unchanged. A session removed mid-run then leaves
+  every ticket it wrote named.
+- **Once the owner says they are done**, replace it without the mark:
+  `kaizen` lists every ticket this run filed under the kaizen epic, checked
+  0, and every carried ticket with its new count, dropping any now at 2.
+
+**Launched over a window whose record is in progress**, the previous run
+was interrupted: carry on from it — never redo a write it names — and read
+its carried entries as the previous record's.
+
+The record is the only history the next dream reads, and what
+`pickup-epic` reads to bring the filed tickets into its run.
+
+Launched by `pickup-epic`, end by telling the owner to tell the coordinator
+the dream is done.

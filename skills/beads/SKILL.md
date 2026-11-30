@@ -6,8 +6,8 @@ description: >
   appending notes, updating fields, and storing memories. Use whenever a session
   runs or plans to run `bd`, or the user mentions beads, bd, a bead, or an issue
   ID like `foo-a3f8`. Read this instead of reaching for `bd --help`. Also the
-  tracker reference `pickup-task`, `pickup-epic` and `pr-review` load in a bd
-  project.
+  tracker reference `pickup-task`, `pickup-epic`, `pr-review` and `dream` load
+  in a bd project.
 ---
 
 Syntax reference for `bd`. Verified against **bd 1.2.2**.
@@ -18,8 +18,8 @@ none of that is repeated here.
 
 ## Tracker operations — what the pickup skills name, in bd
 
-`pickup-task`, `pickup-epic`, `pr-review` and `code-craft` name tracker
-operations, never commands. In a bd project:
+`pickup-task`, `pickup-epic`, `pr-review`, `code-craft` and `dream` name
+tracker operations, never commands. In a bd project:
 
 | Operation | bd |
 | --- | --- |
@@ -37,6 +37,8 @@ operations, never commands. In a bd project:
 | File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"` |
 | Close | `bd close <id> -r "Shipped in PR #N"` |
 | Replace · read the epic's run state | `bd update <epic> --set-metadata "run_state=<text>"` · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` |
+| Export every ticket in the dream shape (`dream` § 2) | `bd list --all --json --limit 0 > <file>` |
+| Replace · read the kaizen epic's dream record | `bd update <epic> --set-metadata "dream_record=<text>"` · `bd show <epic> --json \| jq -r '.[0].metadata.dream_record'` |
 | Run any of these against another checkout's tracker | `bd -C <path> …` |
 | Set · clear · find the coordinator field | `bd update <epic> --set-metadata "coordinator=<name>"` · `bd update <epic> --unset-metadata coordinator` · `bd list --has-metadata-key coordinator --json --limit 0 \| jq -r '.[] \| "\(.id)\t\(.metadata.coordinator)"'` — epic and name per line |
 

@@ -231,8 +231,11 @@ def retired_section(w):
     title = "Retired vocabulary: backticked terms removed from *.md, absent from the tree at window end"
     if not all(oids):
         return f"{title}: skipped, a PR has no merge commit", []
+    if any(subprocess.run(["git", "cat-file", "-e", f"{o}^{{commit}}"], capture_output=True).returncode
+           for o in oids):
+        return f"{title}: skipped, the merge commits are not in this clone (git fetch)", []
     s0, s1 = f"{oids[0]}~1", oids[1]
-    diff = sh("git", "diff", s0, s1, "--", "*.md", check=False)
+    diff = sh("git", "diff", s0, s1, "--", "*.md")
     removed = collections.Counter(BACKTICK.findall(
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
     retired = [t for t, _ in removed.most_common(200)

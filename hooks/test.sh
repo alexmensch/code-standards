@@ -643,6 +643,7 @@ if [ -n "$dream" ]; then
   pr 2 2026-01-03T00:00:00Z "$two" README.md
   pr 3 2026-01-01T00:00:00Z "$one" a.ts
   pr 4 "" "" a.ts
+  pr 5 2026-01-04T00:00:00Z 0123456789abcdef0123456789abcdef01234567 a.ts
   jq -s '[.[] | {number, mergedAt}]' "$DS/d"/pr-[123].json > "$DS/d/list.json"
   cat > "$DS/bin/gh" <<'EOF'
 #!/usr/bin/env bash
@@ -705,6 +706,8 @@ UNRESOLVED (preflight): which way"
     '[[ "$retired_head" == *oldTerm* && "$retired_head" != *keptTerm* ]]'
   check "dream: an open ticket citing a retired term is listed" \
     '[[ "$(in_section "Retired vocabulary" "$out")" == *"t-other.1 P3 [oldTerm]"* ]]'
+  check "dream: merge commits missing from the clone skip retired vocabulary, never report none" \
+    '[[ "$(digest 5)" == *"Retired vocabulary"*"skipped, the merge commits are not in this clone"* ]]'
   record=$(in_section "Previous dream" "$out")
   check "dream: the previous record is read" '[[ "$record" == *"DREAM #0: filed"* ]]'
   check "dream: the tickets the record names are read, open or closed, and no others" \

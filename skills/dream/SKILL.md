@@ -26,11 +26,8 @@ this skill says `<window>`.
 ## 2. The digest
 
 Write the tracker's export of every ticket to a temp file — the tracker
-skill maps "export every ticket in the dream shape": a JSON list of objects
-with `id`, `parent`, `issue_type`, `priority`, `status`, `created_at`,
-`closed_at`, `title`, `description`, `notes`, `close_reason`,
-`dependencies` (each `{type, depends_on_id}`) and `metadata`. Then, from
-the repo root:
+skill maps "export every ticket in the dream shape", whose fields
+`digest.py --help` lists. Then, from the repo root:
 
 ```bash
 python3 -I <this skill's folder>/scripts/digest.py --tickets <export> [--kaizen <epic>] <window> > <a temp file>

@@ -680,7 +680,7 @@ UNRESOLVED (preflight): which way"
   } | jq -s . > "$DS/d/tickets.json"
   chmod +x "$DS/bin/gh"
   digest() (cd "$repo" && PATH="$DS/bin:$PATH" DREAM_STUB="$DS/d" \
-    python3 -I "$dream/digest.py" --tickets "$DS/d/tickets.json" "$@" 2>&1)
+    python3 -I "$dream/digest.py" --tickets "${tickets:-$DS/d/tickets.json}" "$@" 2>&1)
   in_section() { awk -v h="## $1" 'index($0, h) == 1 {on = 1; next} /^## / {on = 0} on' <<< "$2"; }
 
   out=$(digest --kaizen t-k last 2)
@@ -715,6 +715,10 @@ UNRESOLVED (preflight): which way"
   check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'
   [ -x /usr/bin/python3 ] && check "dream: the digest compiles under the system Python ($(/usr/bin/python3 --version 2>&1))" \
     '/usr/bin/python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$dream/digest.py"'
+  jq 'map(if .id == "t-mech" then del(.created_at) else . end)' "$DS/d/tickets.json" > "$DS/d/short.json"
+  check "dream: an export ticket missing a required field is refused, naming both" \
+    '[[ "$(tickets="$DS/d/short.json" digest 1 2)" == *"t-mech lacks created_at"* ]]'
+  check "dream: --help lists the export fields" '[[ "$(python3 -I "$dream/digest.py" --help)" == *"Required fields: id,"* ]]'
   check "dream: an unknown kaizen epic is refused" '[[ "$(digest --kaizen t-none last 2)" == *"t-none not found"* ]]'
 else
   echo "skip dream: dream is not installed"

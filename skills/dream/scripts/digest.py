@@ -23,6 +23,9 @@ NOT_IDENT = re.compile(
 BACKTICK = re.compile(r"`([^`\n]{3,60})`")
 PATH = re.compile(r"(?<![\w/:.])(?:[\w.-]+/)+[\w.-]+\.[A-Za-z]\w{0,5}\b")
 FOLLOWUPS = re.compile(r"^##\s*Follow-?ups?\s*$(.*?)(?=^##\s|\Z)", re.S | re.M | re.I)
+REQUIRED_FIELDS = ("id", "issue_type", "priority", "status", "created_at", "title")
+OPTIONAL_FIELDS = ("parent", "closed_at", "description", "notes", "close_reason",
+                   "dependencies (each {type, depends_on_id})", "metadata")
 RECORD_KEY = "dream_record"
 ROWS_PER_SECTION = 60
 LANDING_GRACE = timedelta(hours=1)
@@ -83,6 +86,9 @@ def load_tickets(path):
     with open(path) as f:
         tickets = json.load(f)
     for t in tickets:
+        missing = [k for k in REQUIRED_FIELDS if k not in t]
+        if missing:
+            raise SystemExit(f"export: ticket {t.get('id', '?')} lacks {', '.join(missing)}; see --help")
         t["created_at"], t["closed_at"] = when(t["created_at"]), when(t.get("closed_at"))
     return {t["id"]: t for t in tickets}
 
@@ -97,7 +103,7 @@ def epic_of(t, tickets):
     while (p := parent_of(t)) in tickets and p not in seen:
         seen.add(p)
         t = tickets[p]
-        if t.get("issue_type") == "epic":
+        if t["issue_type"] == "epic":
             return p
     return "-"
 
@@ -177,7 +183,7 @@ def flow_section(w):
 
 def created_section(w):
     return "Tickets created in window: id | parent | type | P | status-at-end | title", [
-        f"{t['id']} | {parent_of(t)} | {t.get('issue_type', '-')} | P{t.get('priority', '-')} | "
+        f"{t['id']} | {parent_of(t)} | {t['issue_type']} | P{t['priority']} | "
         f"{'open' if w.open_at(t) else 'closed'} | {t['title'][:110]}"
         for t in sorted(w.created, key=lambda t: t["id"])]
 
@@ -266,7 +272,7 @@ def record_section(epic):
             return f"Previous dream's record ({epic}): none, first run", []
         named = [w.tickets[i] for i in dict.fromkeys(w.ticket_ids.findall(record)) if i != epic]
         return f"Previous dream's record ({epic}), then each ticket it names: id | status now | P | title", [
-            record, *(f"{t['id']} | {t['status']} | P{t.get('priority', '-')} | {t['title'][:110]}"
+            record, *(f"{t['id']} | {t['status']} | P{t['priority']} | {t['title'][:110]}"
                       for t in named)]
     return section_
 
@@ -298,8 +304,11 @@ def digest(nums, tickets_path, kaizen=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(usage=USAGE)
-    ap.add_argument("--tickets", required=True)
+    ap = argparse.ArgumentParser(usage=USAGE, epilog=(
+        "--tickets is a JSON list, one object per ticket. Required fields: "
+        f"{', '.join(REQUIRED_FIELDS)}. Read when present: {', '.join(OPTIONAL_FIELDS)}. "
+        "Timestamps are ISO 8601."))
+    ap.add_argument("--tickets", required=True, help="the tracker's export of every ticket")
     ap.add_argument("--kaizen")
     ap.add_argument("window", nargs="*")
     args = ap.parse_args()

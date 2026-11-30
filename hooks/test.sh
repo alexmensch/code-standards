@@ -661,7 +661,8 @@ EOF
   {
     ticket t-ep.1 t-ep 2 "$w" "" "HIP 27989 drawn twice; see t-a3f8" "SAVED_QUESTION K: keep or drop HIP 27989
 2026-01-02 OWNER K1, L2: keep HIP 27989
-2025-06-01 OWNER Z9: an answer from before the window" \
+2025-06-01 OWNER Z9: an answer from before the window
+UNRESOLVED (preflight): a gap found after the answers" \
       '[{"type": "caused-by", "depends_on_id": "t-mech"}]'
     ticket t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, t-a3f8 and K1" "2026-01-03 CORRECTION: was false
 UNRESOLVED (preflight): which way"
@@ -704,8 +705,8 @@ UNRESOLVED (preflight): which way"
   decisions=$(in_section "Decision notes" "$out")
   check "dream: decision notes come from the window only" \
     '[[ "$decisions" == *"OWNER K1, L2: keep"* && "$decisions" != *"OWNER Z9"* ]]'
-  check "dream: answers count by letter, and a question an OWNER note follows is not open" \
-    '[[ "$decisions" == *"t-ep.1 answers 2 corrections 0 questions 0"* ]]'
+  check "dream: answers count by letter; a question an OWNER note follows is not open, one after the last is" \
+    '[[ "$decisions" == *"t-ep.1 answers 2 corrections 0 questions 1"* ]]'
   check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
   check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
     '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'

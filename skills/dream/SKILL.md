@@ -53,7 +53,8 @@ built to show, and leave the rest.
   second signal backs it. Drop what you cannot confirm. Before reporting a
   ticket as parked or held, read the `pickup-epic` run state on the epic
   its run was named on — an ancestor, not always the parent: the
-  coordinator's holds and relaunch events live there, not in the ticket.
+  coordinator's holds and relaunch events live there, not in the ticket,
+  and only as the run stands now.
 - **Ticket state is as of the window's end.** A problem resolved since is
   still worth a line saying so: that is calibration.
 - **Never re-litigate an owner decision recorded in the window.** A

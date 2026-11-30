@@ -137,12 +137,17 @@ class Window:
         return t["created_at"] <= self.tickets_end and (not t["closed_at"] or t["closed_at"] > self.tickets_end)
 
     def notes(self, t):
-        """(kind, line) for each note line dated inside the window, its date stripped."""
+        """(kind, line) for each decision note: answers and corrections dated inside the window,
+        their date stripped; open questions, which carry no date, on a ticket active or open at its end."""
+        live = t["id"] in self.active or self.open_at(t)
         for line in (t.get("notes") or "").splitlines():
             m = DATED.match(line)
-            if m and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date()):
-                body = line[m.end():].strip()
-                yield next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None), body
+            body = line[m.end():].strip() if m else line.strip()
+            kind = next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None)
+            if kind == "question" and live and not m:
+                yield kind, body
+            elif kind and m and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date()):
+                yield kind, body
 
 
 def prs_section(w):
@@ -185,7 +190,7 @@ def close_reasons_section(w):
 def decisions_section(w):
     tally, lines = [], []
     for t in w.tickets.values():
-        notes = [(k, l) for k, l in w.notes(t) if k]
+        notes = list(w.notes(t))
         if notes:
             c = collections.Counter(k for k, _ in notes)
             tally.append((len(notes), t["id"], c))

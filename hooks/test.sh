@@ -661,7 +661,8 @@ EOF
     ticket t-ep.1 t-ep 2 "$w" "" "HIP 27989 drawn twice; see t-a3f8" "2026-01-02 OWNER K1: keep HIP 27989
 2025-06-01 OWNER Z9: an answer from before the window" \
       '[{"type": "caused-by", "depends_on_id": "t-mech"}]'
-    ticket t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, t-a3f8 and K1" "2026-01-03 CORRECTION: was false"
+    ticket t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, t-a3f8 and K1" "2026-01-03 CORRECTION: was false
+UNRESOLVED (preflight): which way"
     ticket t-other.1 t-other 3 2025-01-01T00:00:00Z "" "HIP 27989 in another epic, cites \`oldTerm\`, t-a3f8 and K1"
     ticket t-mech t-other 3 2025-01-01T00:00:00Z "" "the mechanism"
     ticket t-a3f8 t-other 3 2025-01-01T00:00:00Z "" "a ticket cited by its ID"
@@ -669,7 +670,7 @@ EOF
     ticket t-ep.3 t-ep 3 2025-01-01T00:00:00Z "" "GJ 551 under the epic"
     ticket t-ep.4 t-ep 3 2026-01-03T00:30:00Z "" "filed as the last PR landed"
     ticket t-k.1 t-k 2 2025-01-01T00:00:00Z "" "an open kaizen item"
-    ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item"
+    ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item" "SAVED_QUESTION A: long settled"
     ticket t-k.3 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item the record does not name"
     for e in t-ep t-other; do jq -cn --arg e "$e" '{id: $e, parent: "", priority: 2, issue_type: "epic",
       created_at: "2025-01-01T00:00:00Z", status: "open", title: $e}'; done
@@ -694,6 +695,8 @@ EOF
   check "dream: decision notes come from the window only" \
     '[[ "$decisions" == *"OWNER K1: keep"* && "$decisions" != *"OWNER Z9"* ]]'
   check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
+  check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
+    '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'
   check "dream: a ticket filed as the last PR lands is in the window" \
     '[[ "$(in_section "Tickets created" "$out")" == *"t-ep.4 "* ]]'
   check "dream: an instance outranking its mechanism is an inversion" '[[ "$out" == *"t-ep.1 P2 -> mechanism t-mech P3"* ]]'

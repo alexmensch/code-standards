@@ -676,7 +676,7 @@ UNRESOLVED (preflight): which way"
     for e in t-ep t-other; do jq -cn --arg e "$e" '{id: $e, parent: "", priority: 2, issue_type: "epic",
       created_at: "2025-01-01T00:00:00Z", status: "open", title: $e}'; done
     jq -cn '{id: "t-k", parent: "", priority: 3, issue_type: "epic", created_at: "2025-01-01T00:00:00Z",
-      status: "open", title: "kaizen", metadata: {dream_record: "DREAM #0: filed t-k.1, t-k.2; rejected X"}}'
+      status: "open", title: "kaizen", metadata: {dream_record: "DREAM 1 2: approved A → t-k.1; rejected B X; kaizen t-k.1 checked 0, t-k.2 checked 1"}}'
   } | jq -s . > "$DS/d/tickets.json"
   chmod +x "$DS/bin/gh"
   digest() (cd "$repo" && PATH="$DS/bin:$PATH" DREAM_STUB="$DS/d" \
@@ -717,7 +717,7 @@ UNRESOLVED (preflight): which way"
   check "dream: merge commits missing from the clone skip retired vocabulary, never report none" \
     '[[ "$(digest 5)" == *"Retired vocabulary"*"skipped, the merge commits are not in this clone"* ]]'
   record=$(in_section "Previous dream" "$out")
-  check "dream: the previous record is read" '[[ "$record" == *"DREAM #0: filed"* ]]'
+  check "dream: the previous record is read" '[[ "$record" == *"DREAM 1 2: approved A"* ]]'
   check "dream: the tickets the record names are read, open or closed, and no others" \
     '[[ "$record" == *"t-k.1 | open"* && "$record" == *"t-k.2 | closed"* && "$record" != *t-k.3* ]]'
   check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'

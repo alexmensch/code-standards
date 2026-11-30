@@ -238,9 +238,14 @@ def retired_section(w):
     diff = sh("git", "diff", s0, s1, "--", "*.md")
     removed = collections.Counter(BACKTICK.findall(
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
-    retired = [t for t, _ in removed.most_common(200)
-               if not re.search(r"\s", t) and t not in w.tickets
-               and subprocess.run(["git", "grep", "-q", "-F", t, s1], capture_output=True).returncode == 1]
+    candidates = [t for t, _ in removed.most_common(200) if not re.search(r"\s", t) and t not in w.tickets]
+    retired = []
+    if candidates:
+        hits = subprocess.run(["git", "grep", "-h", "-F", "-f", "/dev/stdin", s1],
+                              input="\n".join(candidates), capture_output=True, text=True)
+        if hits.returncode > 1:
+            raise SystemExit(f"git grep failed: {hits.stderr.strip()}")
+        retired = [t for t in candidates if t not in hits.stdout]
     rows = [f"{t['id']} P{t['priority']} [{', '.join(found[:4])}] {t['title'][:90]}"
             for t in w.open_end if (found := [r for r in retired if r in text(t)])]
     return f"{title} ({len(retired)}): {' '.join(retired[:60])}; open tickets still citing one", rows

@@ -64,7 +64,7 @@ def window(spec):
 
 
 def when(stamp):
-    return datetime.fromisoformat(stamp) if stamp else None
+    return datetime.fromisoformat(stamp.replace("Z", "+00:00")) if stamp else None
 
 
 def load_prs(nums):

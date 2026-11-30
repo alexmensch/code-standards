@@ -106,9 +106,13 @@ def text(t):
     return " ".join(t.get(k) or "" for k in ("title", "description", "notes"))
 
 
+def squash(s):
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def identifiers(s, ticket_ids):
     s = ticket_ids.sub(" ", s)
-    found = {re.sub(r"\s+", " ", m) for m in IDENT.findall(s)}
+    found = {squash(m) for m in IDENT.findall(s)}
     return {t for t in found if not NOT_IDENT.match(t)} | set(BACKTICK.findall(s))
 
 
@@ -236,7 +240,7 @@ def retired_section(w):
 
 def followups_section(w):
     return "PR follow-ups sections", [
-        f"#{p['number']}: {re.sub(r'\s+', ' ', m.group(1)).strip()[:500]}"
+        f"#{p['number']}: {squash(m.group(1))[:500]}"
         for p in w.prs if (m := FOLLOWUPS.search(p.get("body") or ""))]
 
 

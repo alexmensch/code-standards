@@ -707,6 +707,8 @@ EOF
   check "dream: the tickets the record names are read, open or closed, and no others" \
     '[[ "$record" == *"t-k.1 | open"* && "$record" == *"t-k.2 | closed"* && "$record" != *t-k.3* ]]'
   check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'
+  [ -x /usr/bin/python3 ] && check "dream: the digest compiles under the system Python ($(/usr/bin/python3 --version 2>&1))" \
+    '/usr/bin/python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$dream/digest.py"'
   check "dream: an unknown kaizen epic is refused" '[[ "$(digest --kaizen t-none last 2)" == *"t-none not found"* ]]'
 else
   echo "skip dream: dream is not installed"

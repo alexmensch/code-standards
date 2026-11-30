@@ -36,17 +36,8 @@ and it names the skill to load for the full pass.
 
 ## Developing
 
-- `bash hooks/test.sh` — the hooks' behavioural tests, then the skill
-  checks: the bundle's skills are found, no skill body holds text the skill
-  loader substitutes, and every code fence is closed; then `pickup-task`'s
-  `scripts/sync-base.sh` against each lane history a `SYNC base` can meet
-  and `scripts/sync-only.sh` against each kind of head move, and
-  `pr-cleanup`'s `scripts/watch.sh` and `scripts/stack-pins.sh` against a
-  stubbed `gh`, and `pickup-epic`'s `scripts/usage-check.sh` against each
-  usage snapshot shape, `scripts/idle-age.sh` against each transcript
-  shape, and `scripts/descendants.sh` and `scripts/new-shells.sh` against a
-  live process tree, and `dream`'s `scripts/digest.py` against a stubbed `gh`,
-  a ticket export and a small repo.
+- `bash hooks/test.sh` — the hooks' behavioural tests, the skill checks,
+  and every skill script's tests; each check's name says what it covers.
 - `bash skills/pr-review/scripts/diff-shape.sh <base>` — run from inside any
   repo to check the bucketing.
 - Skills cross-reference each other and the fragment by section name. A

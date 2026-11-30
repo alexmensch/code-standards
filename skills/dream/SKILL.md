@@ -50,7 +50,9 @@ built to show, and leave the rest.
   candidate; a sample that turns up the window's few real problems beats an
   audit. Aim for about 25 tool calls after the digest.
 - **Confirm before proposing**: a lead becomes an item once a read or a
-  second signal backs it. Drop what you cannot confirm.
+  second signal backs it. Drop what you cannot confirm. Before reporting a
+  ticket as parked or held, read its epic's `pickup-epic` run state: the
+  coordinator's holds and relaunch events live there, not in the ticket.
 - **Ticket state is as of the window's end.** A problem resolved since is
   still worth a line saying so: that is calibration.
 - **Never re-litigate an owner decision recorded in the window.** A

@@ -51,7 +51,8 @@ built to show, and leave the rest.
   audit. Aim for about 25 tool calls after the digest.
 - **Confirm before proposing**: a lead becomes an item once a read or a
   second signal backs it. Drop what you cannot confirm. Before reporting a
-  ticket as parked or held, read its epic's `pickup-epic` run state: the
+  ticket as parked or held, read the `pickup-epic` run state on the epic
+  its run was named on — an ancestor, not always the parent: the
   coordinator's holds and relaunch events live there, not in the ticket.
 - **Ticket state is as of the window's end.** A problem resolved since is
   still worth a line saying so: that is calibration.

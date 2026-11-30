@@ -651,32 +651,34 @@ case "$1 $2" in
   "pr view") cat "$DREAM_STUB/pr-$3.json" ;;
 esac
 EOF
-  # bead <id> <parent> <P> <created> <closed|""> <text> [notes] [deps json]
-  bead() { jq -cn --arg i "$1" --arg p "$2" --argjson P "$3" --arg c "$4" --arg x "$5" --arg t "$6" --arg n "${7:-}" \
+  # ticket <id> <parent> <P> <created> <closed|""> <text> [notes] [deps json]
+  ticket() { jq -cn --arg i "$1" --arg p "$2" --argjson P "$3" --arg c "$4" --arg x "$5" --arg t "$6" --arg n "${7:-}" \
     --argjson d "${8:-[]}" '{id: $i, parent: $p, priority: $P, issue_type: "task", created_at: $c, title: $t,
     status: (if $x == "" then "open" else "closed" end), closed_at: (if $x == "" then null else $x end),
     notes: $n, dependencies: $d}'; }
   w=2026-01-02T12:00:00Z
   {
-    bead t-ep.1 t-ep 2 "$w" "" "HIP 27989 drawn twice; see a3f8" "2026-01-02 OWNER K1: keep HIP 27989
+    ticket t-ep.1 t-ep 2 "$w" "" "HIP 27989 drawn twice; see t-a3f8" "2026-01-02 OWNER K1: keep HIP 27989
 2025-06-01 OWNER Z9: an answer from before the window" \
       '[{"type": "caused-by", "depends_on_id": "t-mech"}]'
-    bead t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, a3f8 and K1" "2026-01-03 CORRECTION: was false"
-    bead t-other.1 t-other 3 2025-01-01T00:00:00Z "" "HIP 27989 in another epic, cites \`oldTerm\`, a3f8 and K1"
-    bead t-mech t-other 3 2025-01-01T00:00:00Z "" "the mechanism, t-a3f8 in full"
-    bead t-a3f8 t-other 3 2025-01-01T00:00:00Z "" "a bead cited by its short ID"
-    bead t-ep.1.1 t-ep.1 3 "$w" "" "GJ 551 under a task"
-    bead t-ep.3 t-ep 3 2025-01-01T00:00:00Z "" "GJ 551 under the epic"
-    bead t-k.1 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item" "2025-12-01 DREAM #1..#2 KAIZEN CHECK: no change"
-    bead t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item"
+    ticket t-ep.2 t-ep 2 2025-01-01T00:00:00Z "" "HIP 27989 again, t-a3f8 and K1" "2026-01-03 CORRECTION: was false"
+    ticket t-other.1 t-other 3 2025-01-01T00:00:00Z "" "HIP 27989 in another epic, cites \`oldTerm\`, t-a3f8 and K1"
+    ticket t-mech t-other 3 2025-01-01T00:00:00Z "" "the mechanism"
+    ticket t-a3f8 t-other 3 2025-01-01T00:00:00Z "" "a ticket cited by its ID"
+    ticket t-ep.1.1 t-ep.1 3 "$w" "" "GJ 551 under a task"
+    ticket t-ep.3 t-ep 3 2025-01-01T00:00:00Z "" "GJ 551 under the epic"
+    ticket t-ep.4 t-ep 3 2026-01-03T00:30:00Z "" "filed as the last PR landed"
+    ticket t-k.1 t-k 2 2025-01-01T00:00:00Z "" "an open kaizen item"
+    ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item"
+    ticket t-k.3 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item the record does not name"
     for e in t-ep t-other; do jq -cn --arg e "$e" '{id: $e, parent: "", priority: 2, issue_type: "epic",
       created_at: "2025-01-01T00:00:00Z", status: "open", title: $e}'; done
     jq -cn '{id: "t-k", parent: "", priority: 3, issue_type: "epic", created_at: "2025-01-01T00:00:00Z",
-      status: "open", title: "kaizen", metadata: {dream_record: "DREAM #0: rejected X"}}'
-  } | jq -s . > "$DS/d/beads.json"
-  printf '#!/usr/bin/env bash\ncat "$DREAM_STUB/beads.json"\n' > "$DS/bin/bd"
-  chmod +x "$DS/bin/gh" "$DS/bin/bd"
-  digest() (cd "$repo" && PATH="$DS/bin:$PATH" DREAM_STUB="$DS/d" python3 -I "$dream/digest.py" "$@" 2>&1)
+      status: "open", title: "kaizen", metadata: {dream_record: "DREAM #0: filed t-k.1, t-k.2; rejected X"}}'
+  } | jq -s . > "$DS/d/tickets.json"
+  chmod +x "$DS/bin/gh"
+  digest() (cd "$repo" && PATH="$DS/bin:$PATH" DREAM_STUB="$DS/d" \
+    python3 -I "$dream/digest.py" --tickets "$DS/d/tickets.json" "$@" 2>&1)
   in_section() { awk -v h="## $1" 'index($0, h) == 1 {on = 1; next} /^## / {on = 0} on' <<< "$2"; }
 
   out=$(digest --kaizen t-k last 2)
@@ -685,21 +687,26 @@ EOF
   check "dream: an unmerged PR is refused" '[[ "$(digest 1 4)" == *"not merged: #4"* ]]'
   check "dream: no window is a usage error" '[[ "$(digest)" == usage:* ]]'
   ids=$(in_section "Recurring identifiers" "$out")
-  check "dream: an identifier in 3 beads under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 beads, 2 epics)"* ]]'
+  check "dream: an identifier in 3 tickets under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 tickets, 2 epics)"* ]]'
   check "dream: two tasks under one epic are one epic" '[[ "$ids" != *"GJ 551"* ]]'
-  check "dream: bead IDs, short or full, and answer letters are no identifiers" '[[ "$ids" != *a3f8* && "$ids" != *K1* ]]'
-  check "dream: decision lines come from the window only" \
-    '[[ "$out" == *"OWNER K1: keep"* && "$out" != *"OWNER Z9"* ]]'
-  check "dream: a correction counts as a revision" \
-    '[[ "$(in_section Revisions "$out")" == *"t-ep.2: CORRECTION"* ]]'
+  check "dream: ticket IDs and answer letters are no identifiers" '[[ "$ids" != *a3f8* && "$ids" != *K1* ]]'
+  decisions=$(in_section "Decision notes" "$out")
+  check "dream: decision notes come from the window only" \
+    '[[ "$decisions" == *"OWNER K1: keep"* && "$decisions" != *"OWNER Z9"* ]]'
+  check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
+  check "dream: a ticket filed as the last PR lands is in the window" \
+    '[[ "$(in_section "Tickets created" "$out")" == *"t-ep.4 "* ]]'
   check "dream: an instance outranking its mechanism is an inversion" '[[ "$out" == *"t-ep.1 P2 -> mechanism t-mech P3"* ]]'
-  retired=$(in_section "Retired vocabulary" "$out")
+  retired_head=$(grep "^## Retired" <<< "$out")
   check "dream: a term gone from the tree is retired, one still in it is not" \
-    '[[ "$retired" == *oldTerm* && "$retired" != *keptTerm* ]]'
-  check "dream: an open bead citing a retired term is listed" '[[ "$retired" == *"t-other.1 P3 [oldTerm]"* ]]'
-  check "dream: the previous record is read" '[[ "$out" == *"DREAM #0: rejected X"* ]]'
-  check "dream: open kaizen beads with their checks, closed ones left out" \
-    '[[ "$(in_section "Open kaizen" "$out")" == *"t-k.1 | P2 | 1 |"* && "$out" != *t-k.2* ]]'
+    '[[ "$retired_head" == *oldTerm* && "$retired_head" != *keptTerm* ]]'
+  check "dream: an open ticket citing a retired term is listed" \
+    '[[ "$(in_section "Retired vocabulary" "$out")" == *"t-other.1 P3 [oldTerm]"* ]]'
+  record=$(in_section "Previous dream" "$out")
+  check "dream: the previous record is read" '[[ "$record" == *"DREAM #0: filed"* ]]'
+  check "dream: the tickets the record names are read, open or closed, and no others" \
+    '[[ "$record" == *"t-k.1 | open"* && "$record" == *"t-k.2 | closed"* && "$record" != *t-k.3* ]]'
+  check "dream: a run with no kaizen epic says so" '[[ "$(digest last 2)" == *"no kaizen epic given"* ]]'
   check "dream: an unknown kaizen epic is refused" '[[ "$(digest --kaizen t-none last 2)" == *"t-none not found"* ]]'
 else
   echo "skip dream: dream is not installed"

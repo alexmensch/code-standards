@@ -1,27 +1,22 @@
 #!/usr/bin/env python3
 """Raw cross-PR facts for a window of merged PRs, for a dream pass to read.
 
-Run from the repo root: digest.py [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)
+Run from the repo root: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)
 """
+import argparse
 import collections
 import json
 import re
 import subprocess
-import sys
 from dataclasses import dataclass
+from datetime import datetime, timedelta
 
-TRIVIAL_CLOSE = re.compile(r"^(Shipped|Landed|Merged) (in|by|via) .{0,60}$", re.I)
 DATED = re.compile(r"(\d{4}-\d{2}-\d{2})\b")
-OWNER = re.compile(r"\bOWNER\b|\(owner\b|owner answer|owner:", re.I)
-KINDS = (
-    ("ans", OWNER),
-    ("ask", re.compile(r"OPEN QUESTION|UNRESOLVED|SAVED_QUESTION|awaiting owner", re.I)),
-    ("fix", re.compile(r"CORRECTION|was false|supersede", re.I)),
-    ("ref", re.compile(r"refuted|premise", re.I)),
-)
-REVISION = re.compile(
-    r"supersede|overrides|re-ask|no longer|moves out of|moved to|instead of|CORRECTION|was false|"
-    r"refuted|will undo|impossible under", re.I)
+NOTE_KINDS = {
+    "answer": re.compile(r"^OWNER\b"),
+    "correction": re.compile(r"^CORRECTION\b"),
+    "question": re.compile(r"^(?:UNRESOLVED|SAVED_QUESTION)\b"),
+}
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
 NOT_IDENT = re.compile(
     r"^(?:[0-9a-f]{7,}|[A-Za-z]\d{1,2}|\d+(?:\.\d+)?[A-Za-z]{1,3}|PRs?\s?\d+|\d+x|x\d+)$")
@@ -29,110 +24,121 @@ BACKTICK = re.compile(r"`([^`\n]{3,60})`")
 PATH = re.compile(r"(?<![\w/:.])(?:[\w.-]+/)+[\w.-]+\.[A-Za-z]\w{0,5}\b")
 FOLLOWUPS = re.compile(r"^##\s*Follow-?ups?\s*$(.*?)(?=^##\s|\Z)", re.S | re.M | re.I)
 RECORD_KEY = "dream_record"
-CAPS = {"decisions": 80, "revisions": 60, "recurring": 15, "retired": 60}
+ROWS_PER_SECTION = 60
+LANDING_GRACE = timedelta(hours=1)
+USAGE = "usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)"
 
 
 def sh(*args, check=True):
     return subprocess.run(args, capture_output=True, text=True, check=check).stdout
 
 
-def gh_json(*args):
-    return json.loads(sh("gh", *args))
+def merged_prs(fields, limit, *search):
+    prs = json.loads(sh("gh", "pr", "list", "--state", "merged", "--limit", str(limit),
+                        "--json", fields, *search))
+    return prs, len(prs) < limit
+
+
+def cut_short():
+    raise SystemExit("gh's PR list stopped before the window's start; name its PRs instead")
 
 
 def window(spec):
     """The window's PR numbers from `last N`, `A..B` or a list of numbers."""
     if len(spec) == 2 and spec[0] == "last" and spec[1].isdigit():
         n = int(spec[1])
-        merged = gh_json("pr", "list", "--state", "merged", "--limit", str(max(100, 5 * n)),
-                         "--json", "number,mergedAt")
-        return [p["number"] for p in sorted(merged, key=lambda p: p["mergedAt"])[-n:]]
+        merged, whole = merged_prs("number,mergedAt,updatedAt", max(100, 5 * n), "--search", "sort:updated-desc")
+        latest = sorted(merged, key=lambda p: p["mergedAt"])[-n:]
+        if not whole and (len(latest) < n or min(p["updatedAt"] for p in merged) > latest[0]["mergedAt"]):
+            cut_short()
+        return [p["number"] for p in latest]
     if len(spec) == 1 and (m := re.fullmatch(r"#?(\d+)\.\.#?(\d+)", spec[0])):
         lo, hi = int(m.group(1)), int(m.group(2))
-        merged = gh_json("pr", "list", "--state", "merged", "--limit", "1000", "--json", "number")
+        merged, whole = merged_prs("number", 1000)
+        if not whole and min(p["number"] for p in merged) > lo:
+            cut_short()
         return [p["number"] for p in merged if lo <= p["number"] <= hi]
     if spec and all(re.fullmatch(r"#?\d+", a) for a in spec):
         return [int(a.lstrip("#")) for a in spec]
-    raise SystemExit("usage: digest.py [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)")
+    raise SystemExit(USAGE)
+
+
+def when(stamp):
+    return datetime.fromisoformat(stamp) if stamp else None
 
 
 def load_prs(nums):
-    prs = [gh_json("pr", "view", str(n), "--json",
-                   "number,title,body,additions,deletions,files,mergedAt,mergeCommit") for n in nums]
+    prs = [json.loads(sh("gh", "pr", "view", str(n), "--json",
+                         "number,title,body,additions,deletions,files,mergedAt,mergeCommit"))
+           for n in nums]
     unmerged = [p["number"] for p in prs if not p.get("mergedAt")]
     if unmerged:
         raise SystemExit(f"not merged: {' '.join(f'#{n}' for n in unmerged)}")
+    for p in prs:
+        p["mergedAt"] = when(p["mergedAt"])
     return sorted(prs, key=lambda p: p["mergedAt"])
 
 
-def open_at(b, end):
-    return b["created_at"] <= end and (not b.get("closed_at") or b["closed_at"] > end)
+def load_tickets(path):
+    with open(path) as f:
+        tickets = json.load(f)
+    for t in tickets:
+        t["created_at"], t["closed_at"] = when(t["created_at"]), when(t.get("closed_at"))
+    return {t["id"]: t for t in tickets}
 
 
-def parent_of(b):
-    if b.get("parent"):
-        return b["parent"]
-    for d in b.get("dependencies") or []:
-        if d.get("type") == "parent-child":
-            return d["depends_on_id"]
-    return "-"
+def parent_of(t):
+    return t.get("parent") or "-"
 
 
-def epic_of(b, beads):
+def epic_of(t, tickets):
     """The nearest ancestor epic, by the parent field."""
     seen = set()
-    while (p := parent_of(b)) in beads and p not in seen:
+    while (p := parent_of(t)) in tickets and p not in seen:
         seen.add(p)
-        b = beads[p]
-        if b.get("issue_type") == "epic":
+        t = tickets[p]
+        if t.get("issue_type") == "epic":
             return p
     return "-"
 
 
-def text(b):
-    return " ".join(b.get(k) or "" for k in ("title", "description", "notes"))
+def text(t):
+    return " ".join(t.get(k) or "" for k in ("title", "description", "notes"))
 
 
-def bead_id_pattern(beads):
-    """Any bead ID, written in full or without its prefix."""
-    roots = [i.split(".")[0].rsplit("-", 1) for i in beads if "-" in i]
-
-    def alt(parts):
-        return "|".join(sorted(map(re.escape, set(parts)), key=len, reverse=True)) or "(?!)"
-    return re.compile(rf"\b(?:(?:{alt(r[0] for r in roots)})-)?(?:{alt(r[1] for r in roots)})(?:\.\d+)*\b")
-
-
-def identifiers(s, bead_ids):
-    s = bead_ids.sub(" ", s)
+def identifiers(s, ticket_ids):
+    s = ticket_ids.sub(" ", s)
     found = {re.sub(r"\s+", " ", m) for m in IDENT.findall(s)}
     return {t for t in found if not NOT_IDENT.match(t)} | set(BACKTICK.findall(s))
-
-
-def capped(rows, cap):
-    return rows[:cap] + ([f"... {len(rows) - cap} more"] if len(rows) > cap else [])
 
 
 @dataclass
 class Window:
     prs: list
-    beads: dict
-    start: str
-    end: str
+    tickets: dict
+    start: datetime
+    end: datetime
 
     def __post_init__(self):
-        self.created = [b for b in self.beads.values() if self.start <= b["created_at"] <= self.end]
-        self.closed = [b for b in self.beads.values()
-                       if b.get("closed_at") and self.start <= b["closed_at"] <= self.end]
-        self.open_end = [b for b in self.beads.values() if open_at(b, self.end)]
-        self.active = {b["id"] for b in self.created + self.closed}
-        self.bead_ids = bead_id_pattern(self.beads)
+        self.tickets_end = self.end + LANDING_GRACE
+        ts = self.tickets.values()
+        self.created = [t for t in ts if self.start <= t["created_at"] <= self.tickets_end]
+        self.closed = [t for t in ts if t["closed_at"] and self.start <= t["closed_at"] <= self.tickets_end]
+        self.open_end = [t for t in ts if self.open_at(t)]
+        self.active = {t["id"] for t in self.created + self.closed}
+        ids = sorted(map(re.escape, self.tickets), key=len, reverse=True)
+        self.ticket_ids = re.compile(rf"(?<![\w.-])(?:{'|'.join(ids) or '(?!)'})(?![\w-])")
 
-    def lines(self, b, rx=None):
-        """Note lines dated inside the window, matching rx when given, without their date."""
-        for line in (b.get("notes") or "").splitlines():
+    def open_at(self, t):
+        return t["created_at"] <= self.tickets_end and (not t["closed_at"] or t["closed_at"] > self.tickets_end)
+
+    def notes(self, t):
+        """(kind, line) for each note line dated inside the window, its date stripped."""
+        for line in (t.get("notes") or "").splitlines():
             m = DATED.match(line)
-            if m and self.start[:10] <= m.group(1) <= self.end[:10] and (rx is None or rx.search(line)):
-                yield line[m.end():].strip()
+            if m and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date()):
+                body = line[m.end():].strip()
+                yield next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None), body
 
 
 def prs_section(w):
@@ -150,79 +156,65 @@ def hot_files_section(w):
 
 def flow_section(w):
     flow = collections.defaultdict(lambda: [0, 0])
-    for b in w.created:
-        flow[parent_of(b)][0] += 1
-    for b in w.closed:
-        flow[parent_of(b)][1] += 1
-    rows = ["per parent (created/closed), parents with >= 3 movements:"]
-    for k, (c, d) in sorted(flow.items(), key=lambda kv: -sum(kv[1])):
-        if c + d >= 3:
-            rows.append(f"  {k} +{c}/-{d}  {w.beads.get(k, {}).get('title', '')[:70]}")
-    return (f"Bead flow: created {len(w.created)}, closed {len(w.closed)}, "
-            f"open at window end {len(w.open_end)}"), rows
+    for t in w.created:
+        flow[parent_of(t)][0] += 1
+    for t in w.closed:
+        flow[parent_of(t)][1] += 1
+    rows = [f"{k} +{c}/-{d}  {w.tickets.get(k, {}).get('title', '')[:70]}"
+            for k, (c, d) in sorted(flow.items(), key=lambda kv: -sum(kv[1])) if c + d >= 3]
+    return (f"Ticket flow: created {len(w.created)}, closed {len(w.closed)}, open at window end "
+            f"{len(w.open_end)}; per parent (created/closed), parents with >= 3 movements"), rows
 
 
 def created_section(w):
-    return "Beads created in window: id | parent | type | P | status-at-end | title", [
-        f"{b['id']} | {parent_of(b)} | {b['issue_type']} | P{b['priority']} | "
-        f"{'open' if open_at(b, w.end) else 'closed'} | {b['title'][:110]}"
-        for b in sorted(w.created, key=lambda b: b["id"])]
+    return "Tickets created in window: id | parent | type | P | status-at-end | title", [
+        f"{t['id']} | {parent_of(t)} | {t.get('issue_type', '-')} | P{t.get('priority', '-')} | "
+        f"{'open' if w.open_at(t) else 'closed'} | {t['title'][:110]}"
+        for t in sorted(w.created, key=lambda t: t["id"])]
 
 
 def close_reasons_section(w):
-    return "Non-trivial close reasons in window", [
-        f"{b['id']}: {r[:220]}" for b in w.closed
-        if (r := (b.get("close_reason") or "").strip()) and not TRIVIAL_CLOSE.match(r)]
+    return "Close reasons in window", [
+        f"{t['id']}: {r[:220]}" for t in w.closed if (r := (t.get("close_reason") or "").strip())]
 
 
 def decisions_section(w):
-    tally = []
-    for b in w.beads.values():
-        lines = list(w.lines(b))
-        c = {k: sum(1 for l in lines if rx.search(l)) for k, rx in KINDS}
-        if sum(c.values()) >= 2:
-            tally.append((sum(c.values()), b["id"], c, b["title"][:80]))
-    rows = [f"{i} ans{c['ans']} ask{c['ask']} fix{c['fix']} ref{c['ref']}  {t}"
-            for _, i, c, t in sorted(tally, reverse=True)[:20]]
-    rows.append("decision lines (first 160 chars):")
-    lines = [f"{b['id']}: {l[:160]}" for b in w.beads.values() for l in w.lines(b, OWNER)]
-    lines += [f"{b['id']} [close]: {b['close_reason'][:200]}" for b in w.closed
-              if "owner" in (b.get("close_reason") or "").lower()]
-    return ("Mid-flight decisions per bead in window: owner answers / open questions / "
-            "corrections / refuted premises"), rows + capped(lines, CAPS["decisions"])
-
-
-def revisions_section(w):
-    return ("Revisions: decision lines in window that supersede, re-ask, correct or move scope "
-            "(classify the cause)"), capped(
-        [f"{b['id']}: {l[:240]}" for b in w.beads.values() for l in w.lines(b, REVISION)],
-        CAPS["revisions"])
+    tally, lines = [], []
+    for t in w.tickets.values():
+        notes = [(k, l) for k, l in w.notes(t) if k]
+        if notes:
+            c = collections.Counter(k for k, _ in notes)
+            tally.append((len(notes), t["id"], c))
+            lines += [f"{t['id']}: {l[:200]}" for _, l in notes]
+    rows = [f"{i} " + " ".join(f"{k}s {c[k]}" for k in NOTE_KINDS) for _, i, c in sorted(tally, reverse=True)]
+    return ("Decision notes in window: per ticket, then each line (OWNER answers, CORRECTIONs, "
+            "open questions)"), rows + ["lines:"] + lines
 
 
 def recurring(label, extract, mn):
     def section_(w):
         idx = collections.defaultdict(set)
-        for b in w.beads.values():
-            if b["id"] in w.active or open_at(b, w.end):
-                for tok in extract(w, text(b)):
-                    idx[tok].add(b["id"])
+        for t in w.tickets.values():
+            if t["id"] in w.active or w.open_at(t):
+                for tok in extract(w, text(t)):
+                    idx[tok].add(t["id"])
         rows = []
         for tok, ids in idx.items():
-            epics = {epic_of(w.beads[i], w.beads) for i in ids}
+            epics = {epic_of(w.tickets[i], w.tickets) for i in ids}
             if len(ids) >= mn and len(epics) >= 2 and ids & w.active:
                 rows.append((len(ids), tok, sorted(ids), len(epics)))
-        return f"{label}: in >= {mn} beads under >= 2 epics, >= 1 active in window", [
-            f"{tok} ({n} beads, {np} epics): {' '.join(ids[:10])}"
-            for n, tok, ids, np in sorted(rows, reverse=True)[:CAPS["recurring"]]]
+        return f"{label}: in >= {mn} tickets under >= 2 epics, >= 1 active in window", [
+            f"{tok} ({n} tickets, {ne} epics): {' '.join(ids[:10])}"
+            for n, tok, ids, ne in sorted(rows, reverse=True)]
     return section_
 
 
 def inversions_section(w):
     return "Priority inversions at window end: instance more urgent than its open caused-by mechanism", [
-        f"{b['id']} P{b['priority']} -> mechanism {m['id']} P{m['priority']} {m['title'][:80]}"
-        for b in w.open_end for d in b.get("dependencies") or []
-        if d.get("type") == "caused-by" and (m := w.beads.get(d["depends_on_id"]))
-        and open_at(m, w.end) and m["priority"] > b["priority"]]
+        f"{t['id']} P{t['priority']} -> mechanism {m['id']} P{m['priority']} {m['title'][:80]}"
+        for t in w.open_end for d in t.get("dependencies") or []
+        if d.get("type") == "caused-by" and (m := w.tickets.get(d["depends_on_id"]))
+        and w.open_at(m) and m["priority"] > t["priority"]]
 
 
 def retired_section(w):
@@ -235,14 +227,11 @@ def retired_section(w):
     removed = collections.Counter(BACKTICK.findall(
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
     retired = [t for t, _ in removed.most_common(200)
-               if not re.search(r"\s", t) and not w.bead_ids.fullmatch(t)
+               if not re.search(r"\s", t) and t not in w.tickets
                and subprocess.run(["git", "grep", "-q", "-F", t, s1], capture_output=True).returncode == 1]
-    rows = [" ".join(retired[:CAPS["retired"]]), "open beads still citing a retired term:"]
-    for b in w.open_end:
-        found = [t for t in retired if t in text(b)]
-        if found:
-            rows.append(f"{b['id']} P{b['priority']} [{', '.join(found[:4])}] {b['title'][:90]}")
-    return f"{title} ({len(retired)})", rows
+    rows = [f"{t['id']} P{t['priority']} [{', '.join(found[:4])}] {t['title'][:90]}"
+            for t in w.open_end if (found := [r for r in retired if r in text(t)])]
+    return f"{title} ({len(retired)}): {' '.join(retired[:60])}; open tickets still citing one", rows
 
 
 def followups_section(w):
@@ -251,55 +240,57 @@ def followups_section(w):
         for p in w.prs if (m := FOLLOWUPS.search(p.get("body") or ""))]
 
 
-def kaizen_sections(epic):
-    def record(w):
-        return (f"Previous dream's record ({epic} metadata {RECORD_KEY})",
-                [(w.beads[epic].get("metadata") or {}).get(RECORD_KEY) or "none: first run"])
-
-    def open_kaizen(w):
-        return "Open kaizen beads: id | P | dream checks so far | title", [
-            f"{b['id']} | P{b['priority']} | "
-            f"{sum('KAIZEN CHECK' in l for l in (b.get('notes') or '').splitlines())} | {b['title'][:110]}"
-            for b in sorted(w.beads.values(), key=lambda b: b["id"])
-            if parent_of(b) == epic and b["status"] != "closed"]
-    return [record, open_kaizen]
+def record_section(epic):
+    def section_(w):
+        if not epic:
+            return "Previous dream's record: no kaizen epic given", []
+        record = (w.tickets[epic].get("metadata") or {}).get(RECORD_KEY)
+        if not record:
+            return f"Previous dream's record ({epic}): none, first run", []
+        named = [w.tickets[i] for i in dict.fromkeys(w.ticket_ids.findall(record)) if i != epic]
+        return f"Previous dream's record ({epic}), then each ticket it names: id | status now | P | title", [
+            record, *(f"{t['id']} | {t['status']} | P{t.get('priority', '-')} | {t['title'][:110]}"
+                      for t in named)]
+    return section_
 
 
 SECTIONS = [
     prs_section, hot_files_section, flow_section, created_section, close_reasons_section,
-    decisions_section, revisions_section,
-    recurring("Recurring identifiers", lambda w, s: identifiers(s, w.bead_ids), 3),
-    recurring("Recurring code paths in bead text", lambda w, s: set(PATH.findall(s)), 4),
+    decisions_section,
+    recurring("Recurring identifiers", lambda w, s: identifiers(s, w.ticket_ids), 3),
+    recurring("Recurring code paths in ticket text", lambda w, s: set(PATH.findall(s)), 4),
     inversions_section, retired_section, followups_section,
 ]
 
 
-def digest(nums, kaizen=None):
+def digest(nums, tickets_path, kaizen=None):
     prs = load_prs(nums)
-    beads = {b["id"]: b for b in json.loads(sh("bd", "list", "--all", "--json", "--limit", "0"))}
-    if kaizen and kaizen not in beads:
+    tickets = load_tickets(tickets_path)
+    if kaizen and kaizen not in tickets:
         raise SystemExit(f"kaizen epic {kaizen} not found")
-    w = Window(prs, beads, prs[0]["mergedAt"], prs[-1]["mergedAt"])
+    w = Window(prs, tickets, prs[0]["mergedAt"], prs[-1]["mergedAt"])
     out = [f"# Dream digest: {len(prs)} PRs #{prs[0]['number']}..#{prs[-1]['number']}, "
-           f"window {w.start} .. {w.end}",
-           "Bead open/closed is as of window end; priority is current."]
-    for s in SECTIONS + (kaizen_sections(kaizen) if kaizen else []):
+           f"window {w.start:%Y-%m-%d %H:%M} .. {w.end:%Y-%m-%d %H:%M}",
+           f"Ticket state is as of window end plus {LANDING_GRACE}, so closes at landing count; "
+           f"priority is current. Each section stops at {ROWS_PER_SECTION} rows."]
+    for s in SECTIONS + [record_section(kaizen)]:
         title, rows = s(w)
-        out += [f"\n## {title}", *rows]
+        more = [f"... {len(rows) - ROWS_PER_SECTION} more"] if len(rows) > ROWS_PER_SECTION else []
+        out += [f"\n## {title}", *rows[:ROWS_PER_SECTION], *more]
     return "\n".join(out)
 
 
-def main(argv):
-    kaizen = None
-    if argv[:1] == ["--kaizen"]:
-        if len(argv) < 2:
-            raise SystemExit("--kaizen needs an epic id")
-        kaizen, argv = argv[1], argv[2:]
-    nums = window(argv)
+def main():
+    ap = argparse.ArgumentParser(usage=USAGE)
+    ap.add_argument("--tickets", required=True)
+    ap.add_argument("--kaizen")
+    ap.add_argument("window", nargs="*")
+    args = ap.parse_args()
+    nums = window(args.window)
     if not nums:
         raise SystemExit("no merged PRs in that window")
-    print(digest(nums, kaizen))
+    print(digest(nums, args.tickets, args.kaizen))
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    main()

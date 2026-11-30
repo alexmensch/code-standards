@@ -17,6 +17,7 @@ NOTE_KINDS = {
     "correction": re.compile(r"^CORRECTION\b"),
     "question": re.compile(r"^(?:UNRESOLVED|SAVED_QUESTION)\b"),
 }
+ANSWER_LETTER = re.compile(r"\b[A-Z]{1,2}\d\b")
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
 NOT_IDENT = re.compile(
     r"^(?:[0-9a-f]{7,}|[A-Za-z]\d{1,2}|\d+(?:\.\d+)?[A-Za-z]{1,3}|PRs?\s?\d+|\d+x|x\d+)$")
@@ -144,17 +145,21 @@ class Window:
         return t["created_at"] <= self.tickets_end and (not t["closed_at"] or t["closed_at"] > self.tickets_end)
 
     def notes(self, t):
-        """(kind, line) for each decision note: answers and corrections dated inside the window,
-        their date stripped; open questions, which carry no date, on a ticket active or open at its end."""
+        """(kind, count, line) for each decision note: answers and corrections dated inside the window,
+        their date stripped; undated questions no later OWNER note follows, on a ticket live in the window."""
         live = t["id"] in self.active or self.open_at(t)
+        parsed = []
         for line in (t.get("notes") or "").splitlines():
             m = DATED.match(line)
             body = line[m.end():].strip() if m else line.strip()
-            kind = next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None)
-            if kind == "question" and live and not m:
-                yield kind, body
+            parsed.append((m, body, next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None)))
+        last_answer = max((i for i, (_, _, k) in enumerate(parsed) if k == "answer"), default=-1)
+        for i, (m, body, kind) in enumerate(parsed):
+            if kind == "question" and live and not m and i > last_answer:
+                yield kind, 1, body
             elif kind and m and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date()):
-                yield kind, body
+                letters = set(ANSWER_LETTER.findall(body.split(":", 1)[0])) if kind == "answer" else ()
+                yield kind, len(letters) or 1, body
 
 
 def prs_section(w):
@@ -199,12 +204,14 @@ def decisions_section(w):
     for t in w.tickets.values():
         notes = list(w.notes(t))
         if notes:
-            c = collections.Counter(k for k, _ in notes)
-            tally.append((len(notes), t["id"], c))
-            lines += [f"{t['id']}: {l[:200]}" for _, l in notes]
+            c = collections.Counter()
+            for k, n, _ in notes:
+                c[k] += n
+            tally.append((sum(c.values()), t["id"], c))
+            lines += [f"{t['id']}: {l[:200]}" for _, _, l in notes]
     rows = [f"{i} " + " ".join(f"{k}s {c[k]}" for k in NOTE_KINDS) for _, i, c in sorted(tally, reverse=True)]
-    return ("Decision notes in window: per ticket, then each line (OWNER answers, CORRECTIONs, "
-            "open questions)"), rows + ["lines:"] + lines
+    return ("Decision notes in window: per ticket (answers counted by answer letter; questions still open, "
+            "no OWNER note after them), then each line"), rows + ["lines:"] + lines
 
 
 def recurring(label, extract, mn):

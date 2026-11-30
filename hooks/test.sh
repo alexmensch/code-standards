@@ -648,7 +648,7 @@ if [ -n "$dream" ]; then
   cat > "$DS/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 case "$1 $2" in
-  "pr list") cat "$DREAM_STUB/list.json" ;;
+  "pr list") cat "$DREAM_STUB/${DREAM_LIST:-list.json}" ;;
   "pr view") cat "$DREAM_STUB/pr-$3.json" ;;
 esac
 EOF
@@ -689,6 +689,13 @@ UNRESOLVED (preflight): which way"
   check "dream: an unmerged PR is refused" '[[ "$(digest 1 4)" == *"not merged: #4"* ]]'
   check "dream: no window is a usage error" '[[ "$(digest)" == usage:* ]]'
   check "dream: last 0 is a usage error" '[[ "$(digest last 0)" == usage:* ]]'
+  jq -n '[range(100) | {number: (. + 10), mergedAt: "2026-01-02T00:00:00Z", updatedAt: "2026-02-01T00:00:00Z"}]' \
+    > "$DS/d/full-recent.json"
+  jq -n '[range(1000) | {number: (. + 500)}]' > "$DS/d/full-range.json"
+  check "dream: last N refuses a full list that may miss an earlier merge" \
+    '[[ "$(DREAM_LIST=full-recent.json digest last 2)" == *"stopped before the window"* ]]'
+  check "dream: a range refuses a full list that starts above it" \
+    '[[ "$(DREAM_LIST=full-range.json digest 1..600)" == *"stopped before the window"* ]]'
   ids=$(in_section "Recurring identifiers" "$out")
   check "dream: an identifier in 3 tickets under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 tickets, 2 epics)"* ]]'
   check "dream: two tasks under one epic are one epic" '[[ "$ids" != *"GJ 551"* ]]'

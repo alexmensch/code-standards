@@ -688,6 +688,7 @@ UNRESOLVED (preflight): which way"
   check "dream: a range takes the merged PRs inside it" '[[ "$(digest 2..3)" == *"2 PRs #3..#2"* ]]'
   check "dream: an unmerged PR is refused" '[[ "$(digest 1 4)" == *"not merged: #4"* ]]'
   check "dream: no window is a usage error" '[[ "$(digest)" == usage:* ]]'
+  check "dream: last 0 is a usage error" '[[ "$(digest last 0)" == usage:* ]]'
   ids=$(in_section "Recurring identifiers" "$out")
   check "dream: an identifier in 3 tickets under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 tickets, 2 epics)"* ]]'
   check "dream: two tasks under one epic are one epic" '[[ "$ids" != *"GJ 551"* ]]'

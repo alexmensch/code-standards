@@ -48,7 +48,7 @@ def cut_short():
 
 def window(spec):
     """The window's PR numbers from `last N`, `A..B` or a list of numbers."""
-    if len(spec) == 2 and spec[0] == "last" and spec[1].isdigit():
+    if len(spec) == 2 and spec[0] == "last" and spec[1].isdigit() and int(spec[1]) > 0:
         n = int(spec[1])
         merged, whole = merged_prs("number,mergedAt,updatedAt", max(100, 5 * n), "--search", "sort:updated-desc")
         latest = sorted(merged, key=lambda p: p["mergedAt"])[-n:]

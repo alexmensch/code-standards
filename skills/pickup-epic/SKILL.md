@@ -647,7 +647,8 @@ cache, paces it.
    the user which tickets the dream filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
    its worktree if `git worktree list` shows one, otherwise on the main
-   checkout.
+   checkout. On a session with no worktree of its own, `claude rm` removes
+   only the session; the main checkout stays.
 3. Bring each ticket it filed into the run as an item from outside the tree,
    filed by the dream; it ranks with the rest (§ 2).
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the

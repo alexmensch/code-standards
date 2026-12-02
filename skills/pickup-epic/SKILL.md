@@ -500,6 +500,10 @@ version files and lockfiles conflict between any two PRs that both bump them.
    Landing
    never stops or removes the user's session, its worktree or its branch.
 
+   A landing subagent's return that is none of sub-step 5's is a landing
+   still in progress, never a finished one: check `gh pr view <N> --json
+   state,autoMergeRequest` yourself and resume it as a landing cut off,
+   where a resume at step 4 briefs a fresh landing subagent.
    A landing cut off resumes at step 5 when the session is gone from
    `claude agents --json --all` and its worktree is gone — `claude rm` ran;
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is

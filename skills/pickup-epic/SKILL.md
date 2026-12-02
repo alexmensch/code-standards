@@ -477,16 +477,17 @@ version files and lockfiles conflict between any two PRs that both bump them.
       .deleteBranchOnMerge` — `false` → report the remote branch left
       behind. `claude rm` already deleted the local branch.
    5. Return `merged`, `LANDING_FIX <failed checks | unresolved threads>`,
-      the check that failed, or the deviation `pr-cleanup` stopped on —
-      nothing else, so never while the PR is open and none of them holds.
+      the check that failed, the deviation `pr-cleanup` stopped on, or,
+      after `HOLD`, the step it stopped at — nothing else, so never while
+      the PR is open and none of them holds.
 
    **Hold.** The brief also gives the subagent its reply to the
    coordinator's `HOLD` and `RESUME`: on `HOLD`, finish the current command,
    then run nothing local — gates, builds, tests, worktree or session removal
    — until `RESUME`; a merge already armed on the host may complete, and a
    stack's `gh stack merge` not yet issued waits for `RESUME`, then for a
-   fresh `STACK GREEN` from the watch run again; reply with the step it
-   stopped at. A message reaches the subagent only between
+   fresh `STACK GREEN` from the watch run again; return the step it
+   stopped at (sub-step 5). A message reaches the subagent only between
    its tool calls, so `HOLD` takes effect up to one call late — one merge
    wait of at most ten minutes. That wait polls the host and is not local
    work. A project extension maps its own pauses onto this.

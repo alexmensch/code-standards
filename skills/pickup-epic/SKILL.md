@@ -465,8 +465,8 @@ version files and lockfiles conflict between any two PRs that both bump them.
    In order:
    1. `pr-cleanup`'s route for a caller-armed merge, its watch run in the
       foreground — never through `Monitor` or `run_in_background`, whose
-      exit does not wake a subagent that has returned: `PR_WATCH_PASSES=18`
-      on each Bash call with `timeout: 600000`, re-run on exit 3 (passes
+      exit does not wake a subagent that has returned: `PR_WATCH_SECONDS=540`
+      on each Bash call with `timeout: 600000`, re-run on exit 3 (budget
       spent, nothing terminal) until it prints what ended it.
    2. § Close the tickets.
    3. Remove the session: § Removing a worker's session, copied into the

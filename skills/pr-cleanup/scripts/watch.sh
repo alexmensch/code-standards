@@ -17,6 +17,7 @@ done
 if [ ${#pins[@]} = 0 ]; then [ ${#prs[@]} = 1 ] || usage; else [ ${#pins[@]} = ${#prs[@]} ] || usage; fi
 interval=${PR_WATCH_INTERVAL:-30}
 passes=${PR_WATCH_PASSES:-0}
+budget=${PR_WATCH_SECONDS:-0}
 
 # gh pr checks' buckets, computed from the rollup gh pr view returns.
 view='def state: if .__typename == "StatusContext" then .state
@@ -68,5 +69,6 @@ while true; do
   [ ${#pins[@]} = 0 ] || [ "$green" != ${#prs[@]} ] || { echo "STACK GREEN"; exit 0; }
   n=$((n + 1))
   [ "$passes" = 0 ] || [ "$n" -lt "$passes" ] || exit 3
+  [ "$budget" = 0 ] || [ $((SECONDS + interval)) -lt "$budget" ] || exit 3
   sleep "$interval"
 done

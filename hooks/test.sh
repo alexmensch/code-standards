@@ -536,6 +536,10 @@ exit 0" ]'
   member 1 "OPEN||false|a1" "${green[@]}"; member 2 "OPEN||false|b1" "${green[@]}"; rm -f "$WS/d/calls"
   watch 1=a1 2=b1 >/dev/null
   check "watch: one rules read, then two calls per member per pass" '[ "$(wc -l < "$WS/d/calls" | tr -d " ")" = 5 ]'
+  member 1 "OPEN||true|a1" "${green[@]}"; rm -f "$WS/d/calls"
+  check "watch: a pass that would overrun the time budget ends it" '[ "$(PR_WATCH_PASSES=2 PR_WATCH_INTERVAL=5 PR_WATCH_SECONDS=5 \
+    PATH="$WS/bin:$PATH" GH_STUB="$WS/d" bash "$pr_cleanup/watch.sh" main 1 2>/dev/null; echo "exit $?")" = "exit 3" ] \
+    && [ "$(wc -l < "$WS/d/calls" | tr -d " ")" = 3 ]'
   check "watch: two unpinned PRs are a usage error" '[ "$(watch 1 2)" = "exit 2" ]'
   check "watch: a stack pins every member" '[ "$(watch 1=a1 2)" = "exit 2" ]'
 

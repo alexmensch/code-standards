@@ -501,10 +501,11 @@ version files and lockfiles conflict between any two PRs that both bump them.
    Landing
    never stops or removes the user's session, its worktree or its branch.
 
-   A landing subagent's return that is none of sub-step 5's is a landing
-   still in progress, never a finished one: check `gh pr view <N> --json
-   state,autoMergeRequest` yourself and resume it as a landing cut off,
-   where a resume at step 4 briefs a fresh landing subagent.
+   A landing subagent's return that is none its brief's sub-step 5 lists
+   (a stack's adds the watch's exits, § Stacks' Landing step 3) is a
+   landing still in progress, never a finished one: check `gh pr view <N>
+   --json state,autoMergeRequest` yourself and resume it as a landing cut
+   off, where a resume at step 4 briefs a fresh landing subagent.
    A landing cut off resumes at step 5 when the session is gone from
    `claude agents --json --all` and its worktree is gone — `claude rm` ran;
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
@@ -608,11 +609,12 @@ skill holds, except:
      `pr-cleanup` for "a stack lands at pinned heads `<N>=<sha>`…",
      bottom first, with the heads pinned in step 2; it issues `gh stack
      merge` itself, and only on the watch's `STACK GREEN`; sub-steps 2–3
-     run for every member. It returns `merged`, or the watch's exit — a
-     moved head → back to step 1; a failed check, a required check never
-     reported (`missing checks`: a member linked after it opened has no run
-     on its head) or a thread → `LANDING_FIX` to that member's worker, and
-     the stack goes to the back of the queue.
+     run for every member. It returns as sub-step 5 says, with the
+     watch's exit in place of `LANDING_FIX` — a moved head → back to step
+     1; a failed check, a required check never reported (`missing
+     checks`: a member linked after it opened has no run on its head) or
+     a thread → `LANDING_FIX` to that member's worker, and the stack goes
+     to the back of the queue.
   4. § 7.5 once, for the whole stack.
 
 ## 8. Finish

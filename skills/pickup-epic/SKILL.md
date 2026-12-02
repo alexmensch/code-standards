@@ -467,7 +467,10 @@ version files and lockfiles conflict between any two PRs that both bump them.
       foreground — never through `Monitor` or `run_in_background`, whose
       exit does not wake a subagent that has returned: `PR_WATCH_SECONDS=540`
       on each Bash call with `timeout: 600000`, re-run on exit 3 (budget
-      spent, nothing terminal) until it prints what ended it.
+      spent, nothing terminal) until it prints what ended it. Every call
+      also carries `PR_WATCH_LIMIT=1800` and `PR_WATCH_SINCE=<date +%s>`,
+      taken before the first call and again after `RESUME`, so a watch
+      stuck pending ends as a deviation.
    2. § Close the tickets.
    3. Remove the session: § Removing a worker's session, copied into the
       brief, with § Worktree, branches, main's three landing checks as its

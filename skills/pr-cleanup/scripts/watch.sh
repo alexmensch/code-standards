@@ -18,6 +18,8 @@ if [ ${#pins[@]} = 0 ]; then [ ${#prs[@]} = 1 ] || usage; else [ ${#pins[@]} = $
 interval=${PR_WATCH_INTERVAL:-30}
 passes=${PR_WATCH_PASSES:-0}
 budget=${PR_WATCH_SECONDS:-0}
+limit=${PR_WATCH_LIMIT:-0}
+since=${PR_WATCH_SINCE:-$(date +%s)}
 
 # gh pr checks' buckets, computed from the rollup gh pr view returns.
 view='def state: if .__typename == "StatusContext" then .state
@@ -67,6 +69,10 @@ while true; do
   fi
   [ -z "$ended" ] || { printf %s "$ended"; exit 0; }
   [ ${#pins[@]} = 0 ] || [ "$green" != ${#prs[@]} ] || { echo "STACK GREEN"; exit 0; }
+  if [ "$limit" != 0 ] && [ $(($(date +%s) - since)) -ge "$limit" ]; then
+    if [ -n "$have_req" ]; then echo "PENDING PAST ${limit}s"; else echo "RULES UNREADABLE for ${limit}s"; fi
+    exit 0
+  fi
   n=$((n + 1))
   [ "$passes" = 0 ] || [ "$n" -lt "$passes" ] || exit 3
   [ "$budget" = 0 ] || [ $((SECONDS + interval)) -lt "$budget" ] || exit 3

@@ -267,8 +267,10 @@ bash <this skill's folder>/scripts/watch.sh <main> <N>=<pinned head>...
 
 It prints what ended it — for a stack, every member's: `MERGED`, `STACK
 GREEN`, or what stopped it — closed, auto-merge not armed, a moved head, a
-failed or cancelled check, an unresolved thread, or a required check that
-never reported.
+failed or cancelled check, an unresolved thread, a required check that
+never reported, or, given `PR_WATCH_LIMIT` seconds counted from
+`PR_WATCH_SINCE` (default: its own start), still pending or the branch rules
+still unreadable past that limit.
 
 `cancel` is a terminal bucket and is **not** `fail` — a cancelled required
 check blocks the merge for good while auto-merge stays armed, so a

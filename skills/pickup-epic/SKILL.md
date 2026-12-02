@@ -463,8 +463,14 @@ version files and lockfiles conflict between any two PRs that both bump them.
    never run `gh pr merge` except to disarm; skip the project extension's
    post-landing step (the coordinator runs it after the landing, step 5).
    In order:
-   1. `pr-cleanup`'s route for a caller-armed merge, waiting in foreground
-      calls of at most ten minutes each.
+   1. `pr-cleanup`'s route for a caller-armed merge, its watch run in the
+      foreground — never through `Monitor` or `run_in_background`, whose
+      exit does not wake a subagent that has returned: `PR_WATCH_SECONDS=540`
+      on each Bash call with `timeout: 600000`, re-run on exit 3 (budget
+      spent, nothing terminal) until it prints what ended it. Every call
+      also carries `PR_WATCH_LIMIT=1800` and `PR_WATCH_SINCE=<date +%s>`,
+      taken before the first call and again after `RESUME`, so a watch
+      stuck pending ends as a deviation.
    2. § Close the tickets.
    3. Remove the session: § Removing a worker's session, copied into the
       brief, with § Worktree, branches, main's three landing checks as its
@@ -474,15 +480,17 @@ version files and lockfiles conflict between any two PRs that both bump them.
       .deleteBranchOnMerge` — `false` → report the remote branch left
       behind. `claude rm` already deleted the local branch.
    5. Return `merged`, `LANDING_FIX <failed checks | unresolved threads>`,
-      the check that failed, or the deviation `pr-cleanup` stopped on.
+      the check that failed, the deviation `pr-cleanup` stopped on, or,
+      after `HOLD`, the step it stopped at — nothing else, so never while
+      the PR is open and none of them holds.
 
    **Hold.** The brief also gives the subagent its reply to the
    coordinator's `HOLD` and `RESUME`: on `HOLD`, finish the current command,
    then run nothing local — gates, builds, tests, worktree or session removal
    — until `RESUME`; a merge already armed on the host may complete, and a
    stack's `gh stack merge` not yet issued waits for `RESUME`, then for a
-   fresh `STACK GREEN` from the watch run again; reply with the step it
-   stopped at. A message reaches the subagent only between
+   fresh `STACK GREEN` from the watch run again; return the step it
+   stopped at (sub-step 5). A message reaches the subagent only between
    its tool calls, so `HOLD` takes effect up to one call late — one merge
    wait of at most ten minutes. That wait polls the host and is not local
    work. A project extension maps its own pauses onto this.
@@ -496,6 +504,10 @@ version files and lockfiles conflict between any two PRs that both bump them.
    Landing
    never stops or removes the user's session, its worktree or its branch.
 
+   A landing subagent's return that is none its brief's sub-step 5 lists
+   (a stack's adds the watch's exits, § Stacks' Landing step 3) is a
+   landing still in progress, never a finished one: resume it as a landing
+   cut off, where a resume at step 4 briefs a fresh landing subagent.
    A landing cut off resumes at step 5 when the session is gone from
    `claude agents --json --all` and its worktree is gone — `claude rm` ran;
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
@@ -599,11 +611,12 @@ skill holds, except:
      `pr-cleanup` for "a stack lands at pinned heads `<N>=<sha>`…",
      bottom first, with the heads pinned in step 2; it issues `gh stack
      merge` itself, and only on the watch's `STACK GREEN`; sub-steps 2–3
-     run for every member. It returns `merged`, or the watch's exit — a
-     moved head → back to step 1; a failed check, a required check never
-     reported (`missing checks`: a member linked after it opened has no run
-     on its head) or a thread → `LANDING_FIX` to that member's worker, and
-     the stack goes to the back of the queue.
+     run for every member. It returns as sub-step 5 says, with the
+     watch's exit in place of `LANDING_FIX` — a moved head → back to step
+     1; a failed check, a required check never reported (`missing
+     checks`: a member linked after it opened has no run on its head) or
+     a thread → `LANDING_FIX` to that member's worker, and the stack goes
+     to the back of the queue.
   4. § 7.5 once, for the whole stack.
 
 ## 8. Finish

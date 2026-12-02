@@ -503,9 +503,8 @@ version files and lockfiles conflict between any two PRs that both bump them.
 
    A landing subagent's return that is none its brief's sub-step 5 lists
    (a stack's adds the watch's exits, § Stacks' Landing step 3) is a
-   landing still in progress, never a finished one: check `gh pr view <N>
-   --json state,autoMergeRequest` yourself and resume it as a landing cut
-   off, where a resume at step 4 briefs a fresh landing subagent.
+   landing still in progress, never a finished one: resume it as a landing
+   cut off, where a resume at step 4 briefs a fresh landing subagent.
    A landing cut off resumes at step 5 when the session is gone from
    `claude agents --json --all` and its worktree is gone — `claude rm` ran;
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is

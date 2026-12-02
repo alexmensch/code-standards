@@ -463,8 +463,11 @@ version files and lockfiles conflict between any two PRs that both bump them.
    never run `gh pr merge` except to disarm; skip the project extension's
    post-landing step (the coordinator runs it after the landing, step 5).
    In order:
-   1. `pr-cleanup`'s route for a caller-armed merge, waiting in foreground
-      calls of at most ten minutes each.
+   1. `pr-cleanup`'s route for a caller-armed merge, its watch run in the
+      foreground — never through `Monitor` or `run_in_background`, whose
+      exit does not wake a subagent that has returned: `PR_WATCH_PASSES=18`
+      on each Bash call with `timeout: 600000`, re-run on exit 3 (passes
+      spent, nothing terminal) until it prints what ended it.
    2. § Close the tickets.
    3. Remove the session: § Removing a worker's session, copied into the
       brief, with § Worktree, branches, main's three landing checks as its
@@ -474,7 +477,8 @@ version files and lockfiles conflict between any two PRs that both bump them.
       .deleteBranchOnMerge` — `false` → report the remote branch left
       behind. `claude rm` already deleted the local branch.
    5. Return `merged`, `LANDING_FIX <failed checks | unresolved threads>`,
-      the check that failed, or the deviation `pr-cleanup` stopped on.
+      the check that failed, or the deviation `pr-cleanup` stopped on —
+      nothing else, so never while the PR is open and none of them holds.
 
    **Hold.** The brief also gives the subagent its reply to the
    coordinator's `HOLD` and `RESUME`: on `HOLD`, finish the current command,

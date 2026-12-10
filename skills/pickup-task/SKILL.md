@@ -32,6 +32,15 @@ to make a reasonable assumption, note it, and keep going.
   that § Disposition's "One fix, or a decision" does not call a decision —
   ranked or tie-broken — takes the fix it names; asking hands the requester
   a choice the rules already made.
+- **Research before asking.** Before a question goes out, verify every fact
+  it states — what the code does, what main does, a count, a source's value
+  — from the code, the tracker, the built artifacts or a probe of the source
+  (a trace, a query, a test run), and gather the evidence each option rests
+  on: its measured cost, the rows or outputs it moves, what enforces it. A
+  fact that cannot be checked before asking is marked unverified in the
+  question, with what would check it. Finding after the answer, by research
+  available before asking, that the question's premise or options were
+  wrong is the failure this rule prevents.
 - **Only the requester answers a question.** Listing it next to work that
   went ahead as if it were answered, noting it in a commit or PR body, or
   leaving it out of a summary does not answer it.
@@ -166,6 +175,10 @@ line, the PR is not ready to land.
 
 ### Asking about a finding
 
+**Research first**, as § Never decide for the requester says: every fact a
+question states is verified, or marked unverified with what would check it,
+and every option's evidence gathered, before it goes out.
+
 **How any question reaches the requester** — from this skill or from
 `pickup-epic`'s coordinator:
 
@@ -192,6 +205,12 @@ each one stands alone:
   a test, a convention), and what it costs — a force-push, a wider diff, a
   second copy kept in step. Offer only the options `pr-review`'s decision
   test names.
+- **The ranking step that fails to separate the top two options** — one
+  owner over copies, then compiler over test over convention, then fixed in
+  this PR over deferred (`pr-review` § Disposition). No step fails → the
+  finding is not a decision: apply the top fix under § 5, unasked. An option
+  that leaves the defect in place — leave it, defer it, file it, record it
+  in prose — is never listed beside a fix the rules accept.
 - **Recommended option first**, marked, with the reason in its description.
 
 Each answer is approval for that finding's fix: apply it under the rules

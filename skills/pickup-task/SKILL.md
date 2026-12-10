@@ -203,12 +203,12 @@ each one stands alone:
   a test, a convention), and what it costs — a force-push, a wider diff, a
   second copy kept in step. Offer only the options `pr-review`'s decision
   test names.
-- **The ranking step that fails to separate the top two options** — one
-  owner over copies, then compiler over test over convention, then fixed in
-  this PR over deferred (`pr-review` § Disposition). No step fails → the
-  finding is not a decision: apply the top fix under § 5, unasked. An option
-  that leaves the defect in place — leave it, defer it, file it, record it
-  in prose — is never listed beside a fix the rules accept.
+- **Which `pr-review` § Disposition decision condition it meets** — a tie,
+  a cost borne outside the codebase, or a mechanism ticket. A tie counts
+  only when no ranking step (one owner over copies, then compiler over test
+  over convention, then fixed in this PR over deferred) separates the top
+  two options. For a review finding that meets no
+  condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
 Each answer is approval for that finding's fix: apply it under the rules

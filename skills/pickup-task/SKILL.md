@@ -205,10 +205,8 @@ each one stands alone:
   test names.
 - **Which `pr-review` § Disposition decision condition it meets** — a tie,
   a cost borne outside the codebase, or a mechanism ticket. A tie counts
-  only when no ranking step (one owner over copies, then compiler over test
-  over convention, then fixed in this PR over deferred) separates the top
-  two options. For a review finding that meets no
-  condition, apply the top fix under § 5, unasked.
+  only when no ranking step separates the top two options. For a review
+  finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
 Each answer is approval for that finding's fix: apply it under the rules

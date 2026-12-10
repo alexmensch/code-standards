@@ -175,9 +175,7 @@ line, the PR is not ready to land.
 
 ### Asking about a finding
 
-**Research first**, as § Never decide for the requester says: every fact a
-question states is verified, or marked unverified with what would check it,
-and every option's evidence gathered, before it goes out.
+**Research first** — § Never decide for the requester.
 
 **How any question reaches the requester** — from this skill or from
 `pickup-epic`'s coordinator:

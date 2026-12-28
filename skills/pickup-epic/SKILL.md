@@ -29,6 +29,7 @@ on the critical path.
 | An item's code, branch, worktree, PR, handoff | its worker |
 | Findings and new items filed mid-work | the worker that found them |
 | `UNRESOLVED` notes (§ 3) | the coordinator at preflight |
+| The answer, in an item's notes, to a question this session asked about that item | the coordinator |
 | `SAVED_QUESTION` notes | the worker, on `WIND_DOWN`, `HIBERNATE` or `RELEASED` (`pickup-task` § Hand off) |
 | A dream's ticket edits, the tickets it files, its record | the dream session (`dream` § 4–5) |
 | The main checkout, merges, post-landing steps | the coordinator |
@@ -76,64 +77,106 @@ compaction summary, re-run § 1 before acting on anything, and restart the
 watchers (§ Watchers).
 
 The run state is one record on the named epic, **replaced** (not appended)
-after every event that changes it — the tracker skill maps the operation. It
-holds what exists nowhere else:
+after every event that changes it. It says how the run stands now, never how
+it got there:
 
-- items in the run from outside the tree, and why;
-- the kaizen tickets in the run (§ Dream), on one line of its own that
+- **Under the fixed headings below**, each used at most once, exactly as
+  written, and left out while it has nothing under it. No other heading, and
+  no text above the first.
+- **One entry per item under a heading, rewritten in place.** An entry is one
+  line, `- <key>: <text>`, further lines indented; its key is the item, PR,
+  question letter or session it is about, written the same way each time. A
+  new head, hold, session or answer replaces the old text; nothing is marked
+  as superseded or as outranking other text.
+- **An item's entries are deleted** when it lands — its PR stays under
+  `## Landed since the last dream` — or leaves the run, unless its heading
+  below says it stays longer.
+- **An answered question's entry is deleted** once the answer is in the
+  item's notes, or where § 3 or § 7.1 records it instead; one about no item,
+  once the answer is acted on, or is under `## User instructions` when it
+  still binds the run.
+
+**Writing it.** Stage the whole text to a file, then write it in one command,
+which writes only when the check passes:
+
+```bash
+f=${TMPDIR:-/tmp}/pickup-epic-<epic>-run-state.md
+bash <this skill's folder>/scripts/run-state-check.sh "$f" && <the tracker skill's replace operation, from "$f">
+```
+
+A fault printed → nothing was written: remove superseded text from the file
+and run it again. Never move that text elsewhere to pass, raise the limit or
+write around the check. Nothing superseded left and still refused → ask the
+user; during a hibernate, remove no further session until a write passes, and
+say so in the final message instead of asking.
+
+The headings, each with what goes under it — what exists nowhere else:
+
+- `## User instructions` — the parallel cap, and each standing instruction
+  the user gave for this run, until it is met or withdrawn;
+- `## Outside the tree` — items in the run from outside the tree, and why;
+- `## Kaizen` — the kaizen tickets in the run (§ Dream), on one line that
   `scripts/unnamed-tickets.sh` reads: `KAIZEN: <full ID>, <full ID>…`, or
   `KAIZEN: none`. Each stays on it until it closes;
-- items whose work is in another repo, each with that repo's main checkout,
-  until it lands;
-- the user's own items: worked interactively in the user's own session,
+- `## Other repos` — items whose work is in another repo, each with that
+  repo's main checkout, until it lands;
+- `## The user's own items` — worked interactively in the user's own session,
   each with that session's worktree. Brought into the run and claimed, held
   and given shared resources like any item, never launched; their PRs land
   through § 7 when the user says so;
-- holds, each with its reason and what lifts it;
-- workers waiting on the user: a `NEEDS_INPUT` with no later `UNBLOCKED`;
-- workers in a pull wait: a `PULL_WAIT` with no later `PULL_DONE`, each as
-  `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or `PULL_ETA`;
-- workers asked their state (§ Watchers' `background`), each with the
-  pids it was asked about;
-- workers awaiting smoke that the user asked to keep warm (§ Smoke wait),
-  each as `kept warm — awaiting smoke`. A worker in a pull wait or on this
-  list is **kept warm**: the pull timer pings it and the idle watcher never
-  times it;
-- questions this session put to the user (§ Asking the user), each with its
-  letter, or held back during a hibernate (§ Hibernate), and not yet
-  answered;
-- landing approvals given and the landing queue;
-- stacks the user chose (§ Stacks): each one's members bottom first — item,
-  PR, branch — the items the user named to land in it, each unlinked
-  item with the PR it is built on, and `re-opened for <item>` for each item
-  the user adds to a closed one (§ Stacks). A restructure
+- `## Holds` — each with its reason and what lifts it;
+- `## Shared resources` — each request, grant and pause a project extension
+  tracks, until it ends;
+- `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
+  `UNBLOCKED`;
+- `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
+  as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
+  `PULL_ETA`;
+- `## Asked their state` — workers sent `STATE_CHECK` (§ Watchers'
+  `background`), each with the pids it was asked about;
+- `## Kept warm` — workers awaiting smoke that the user asked to keep warm
+  (§ Smoke wait), each as `kept warm — awaiting smoke`. A worker here or in a
+  pull wait is **kept warm**: the pull timer pings it and the idle watcher
+  never times it;
+- `## Questions` — those this session put to the user (§ Asking the user),
+  each with its letter, or held back during a hibernate (§ Hibernate), and
+  not yet answered;
+- `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
+  `REVIEWED:` list, the `SMOKE:` steps owed, and the approval once given,
+  with the head approved; one stopped at a safe point (§ Hibernate) also
+  names the step it stopped at;
+- `## Stacks` — those the user chose (§ Stacks): each one's members bottom
+  first — item, PR, branch — the items the user named to land in it, each
+  unlinked item with the PR it is built on, and `re-opened for <item>` for
+  each item the user adds to a closed one (§ Stacks). A restructure
   re-allocates a stack's number, so it is read from any member when needed
   (`gh-stack` § Finding the stack);
-- pre-merges sent (§ 7 Pre-merge): each later item, the approved PR, and
-  the head sent — or `told the user` for one of the user's own items —
-  dropped when that item lands, on `UNMERGED`, or on a `SYNCED` in place
-  of `PREMERGED`;
-- workers sent `WIND_DOWN`, and those sent `HIBERNATE`, each until its
-  session is removed (§ Hand-off) or it is sent `CONTINUE` (§ Usage
-  limits);
-- hibernated items (§ Hand-off), each with its branch, PR, handoff phase and
-  what relaunches it: `resume`, `<X> lands` (met at X's approval, § 1), or
-  for one hibernated idle the event § Watchers names. Idle ones are marked
-  `idle`; § 6's fill step says which of them hold a slot under the cap;
-- sessions stopped by a failed removal check (§ Removing a worker's
-  session), each with its item, id and worktree, until the user's answer
-  settles it;
-- the mark `WINDING DOWN` from a hibernate's start, and `HIBERNATED` in its
-  place once the whole run is hibernated (§ Hibernate);
-- the mark `USAGE PAUSE until <time>` from a usage pause's start until its
-  reset, `usage high` while the usage watcher runs in its high band, and
+- `## Pre-merges` — those sent (§ 7 Pre-merge): each later item, the approved
+  PR, and the head sent — or `told the user` for one of the user's own
+  items — dropped when that later item lands, on `UNMERGED`, or on a `SYNCED`
+  in place of `PREMERGED`;
+- `## Winding down` — workers sent `WIND_DOWN`, and those sent `HIBERNATE`,
+  each until its session is removed (§ Hand-off) or it is sent `CONTINUE`
+  (§ Usage limits);
+- `## Hibernated items` — (§ Hand-off) each with its branch, PR, handoff
+  phase and what relaunches it: `resume`, `<X> lands` (met at X's approval,
+  § 1), or for one hibernated idle the event § Watchers names. Idle ones are
+  marked `idle`; § 6's fill step says which of them hold a slot under the
+  cap;
+- `## Stopped sessions` — those a failed removal check stopped (§ Removing a
+  worker's session), each with its item, id and worktree, until the user's
+  answer settles it;
+- `## Run mark` — `WINDING DOWN` from a hibernate's start, and `HIBERNATED`
+  in its place once the whole run is hibernated (§ Hibernate);
+- `## Usage` — `USAGE PAUSE until <time>` from a usage pause's start until
+  its reset, `usage high` while the usage watcher runs in its high band, and
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
-- the PRs landed since the last dream, in landing order (§ Dream);
-- the mark `DREAM PAUSE — <its window's PR numbers>` from a dream's launch
-  until the user says it is done, and the reports that arrived meanwhile and
-  wait for its end (§ Dream);
-- a landing in progress, and its step;
-- the last commit main's post-landing step ran on.
+- `## Landed since the last dream` — the PRs, in landing order (§ Dream);
+- `## Dream pause` — `DREAM PAUSE — <its window's PR numbers>` from a dream's
+  launch until the user says it is done, and the reports that arrived
+  meanwhile and wait for its end (§ Dream);
+- `## Landing in progress` — the PR or stack, and its step;
+- `## Post-landing` — the last commit main's post-landing step ran on.
 
 ## The coordinator field
 
@@ -530,9 +573,9 @@ version files and lockfiles conflict between any two PRs that both bump them.
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
-   dream, start the project's post-landing step on the
-   new main with `run_in_background`, so its exit re-invokes this session,
-   then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
+   dream and its items' entries deleted, start the project's post-landing
+   step on the new main with `run_in_background`, so its exit re-invokes this
+   session, then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
    deviation. Run it without a pipe on its output, or with `set -o
    pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.
@@ -1136,6 +1179,10 @@ is § Hibernate's trigger. Then:
 - this session's name differs from the coordinator field → if that name is
   another live session, it is a deviation; otherwise `NOTE` every live worker
   with the new name, and set the field to it;
+- the run state, read back into a file, fails `scripts/run-state-check.sh` →
+  rewrite it to the fixed headings (§ The run state) before launching
+  anything: every fact still true, checked against the tracker, the PRs and
+  the session list, and nothing they show is over;
 - subscribe to each live worker's idle notice once;
 - clear any `usage unwatched` mark, then start the watchers (§ Watchers);
 - a post-landing step may have been cut off → run it before any launch;

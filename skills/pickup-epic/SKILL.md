@@ -425,8 +425,7 @@ work § The run state lists for it. Then reply, in the same turn:
 - **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
   the run state's entry naming the work.
 - **One has it, or has asked for it and is not answered** → `MOVE_CHECK
-  <item> — held by <X>: <where X has it>`, and nothing to the user: the worker
-  withdraws the question or sends `NEEDS_INPUT` again without the line.
+  <item> — held by <X>: <where X has it>`, and nothing to the user.
 
 Report to the user only what changes what they do next: a question, a
 landing to approve, a hold, a deviation, a free slot left empty. Never

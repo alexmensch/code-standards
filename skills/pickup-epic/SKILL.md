@@ -603,9 +603,10 @@ skill holds, except:
   An item the user named for it that has no linked
   PR yet does not hold it open: at the closing, tell the user which items it
   leaves out. It re-opens only when a member's approval is withdrawn, or
-  when the user, told that it is closed, names an item to add: record
-  `re-opened for <item>`, dropped once that item's PR is linked or the item
-  leaves the run, and tell them which approved PRs will wait for it. A
+  when the user insists that it wait for an item, at the closing, later or
+  in advance: warn them which approved PRs will wait for that item, and
+  record `re-opened for <item>`, dropped once that item's PR is linked or
+  the item leaves the run. Naming an item for the stack is not insisting. A
   re-opened stack leaves the landing queue. A PR whose linking crossed the
   closing is no addition: its worker unstacks the stack and links the
   approved members again without it (the `gh-stack` skill), and it is an

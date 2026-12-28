@@ -104,8 +104,9 @@ holds what exists nowhere else:
   answered;
 - landing approvals given and the landing queue;
 - stacks the user chose (§ Stacks): each one's members bottom first — item,
-  PR, branch — the items the user named to land in it, and each unlinked
-  item with the PR it is built on. A restructure
+  PR, branch — the items the user named to land in it, each unlinked
+  item with the PR it is built on, and `re-opened for <item>` for each item
+  the user adds to a closed one (§ Stacks). A restructure
   re-allocates a stack's number, so it is read from any member when needed
   (`gh-stack` § Finding the stack);
 - pre-merges sent (§ 7 Pre-merge): each later item, the approved PR, and
@@ -596,12 +597,14 @@ skill holds, except:
   stack's top at launch, or the PR it starts from. The worker builds on #M's
   branch and links its PR above #M (`pickup-task` § The launch prompt).
 - **A closed stack takes no new member.** A stack is **closed** while every
-  open member is approved. An item the user named for it that has no linked
+  open member is approved and its run-state entry has no `re-opened for`.
+  An item the user named for it that has no linked
   PR yet does not hold it open: at the closing, tell the user which items it
   leaves out. It re-opens only when a member's approval is withdrawn, or
-  when the user, told that it is closed, names an item to add; then tell
-  them which approved PRs will wait for that item, and take the stack out of
-  the landing queue.
+  when the user, told that it is closed, names an item to add: record
+  `re-opened for <item>`, dropped once that item's PR is linked or the item
+  leaves the run, and tell them which approved PRs will wait for it. A
+  re-opened stack leaves the landing queue.
 - **Building on a closed stack.** The item launches, or relaunches with no
   PR open, with ` — stacked on #<M>, unlinked`, `#<M>` being the stack's top
   or the highest unlinked PR already on it: its PR is based on #M's branch

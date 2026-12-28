@@ -216,8 +216,8 @@ read at, or the time for a tracker or outside source. An option's cost is checke
 one measures it, never estimated. A fact that could not be checked is listed
 as `unverified`, with what would check it.
 
-**A question not asked as soon as it was checked — saved or held back — is
-re-checked first**: re-run each check on its `Checked:` line against the
+**A question asked later than it was checked — saved, held back, or asked
+again after a resume — is re-checked first**: re-run each check on its `Checked:` line against the
 current heads of the default branch, this branch and every PR the question
 names, and the current tracker state of every item it names. A check read
 at a commit that is still that head holds without a re-run. With no such

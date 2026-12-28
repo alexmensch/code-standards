@@ -128,7 +128,8 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
 - `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
-  `UNBLOCKED`;
+  `UNBLOCKED`, each with the work its `MOVES:` line names, if any (§ 6 Move
+  check);
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
   `PULL_ETA`;
@@ -397,7 +398,7 @@ dream's end (§ Dream).
 | Event | Coordinator |
 | --- | --- |
 | `PR_OPEN` | lanes now use that PR's diff |
-| `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it |
+| `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it. With a `MOVES:` line, the move check below comes first |
 | `UNBLOCKED` | clear that worker's "waiting on the user" |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
@@ -414,6 +415,18 @@ dream's end (§ Dream).
 | `HIBERNATED` | § Hand-off, steps 2–3 |
 | Idle notice with no report | ask the user to look at that worker |
 | A watcher exits printing | § Watchers |
+
+**Move check** — a `NEEDS_INPUT` whose `MOVES:` line names another item's
+work. Look for the same work, under any ticket ID, in every other item of the
+run that is live, hibernated or the user's own: its description, its notes
+(an `OWNER` answer that moved the work there), its PR's diff, and the `MOVES:`
+work § The run state lists for it. Then reply, in the same turn:
+
+- **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
+  the run state's entry naming the work.
+- **One has it, or has asked for it and is not answered** → `MOVE_CHECK
+  <item> — held by <X>: <where X has it>`, and nothing to the user: the worker
+  withdraws the question or sends `NEEDS_INPUT` again without the line.
 
 Report to the user only what changes what they do next: a question, a
 landing to approve, a hold, a deviation, a free slot left empty. Never

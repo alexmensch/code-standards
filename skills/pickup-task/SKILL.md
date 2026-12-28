@@ -345,7 +345,8 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   OWNER <letter><option>: <the answer>`; a recorded answer or fact later
   found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`.
   A saved question's names it, `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION
-  <letter>: <what changed>`, with the whole corrected question below;
+  <letter>: <changed since | wrong when written> — <what>`, with the whole
+  corrected question below;
   one withdrawn gets `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION <letter>
   withdrawn: <why>`, which settles it as an answer does.
   `dream` reads its decisions from these shapes.

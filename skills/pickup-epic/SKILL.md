@@ -127,8 +127,9 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Holds` — each with its reason and what lifts it;
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
-- `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
-  `UNBLOCKED`;
+- `## Waiting on the user` — workers with a `NEEDS_INPUT` the user was
+  told of and no later `UNBLOCKED`, each with the work its `MOVES:` line
+  names, if any (§ 6 Move check), kept until that question is settled;
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
   `PULL_ETA`;
@@ -397,7 +398,7 @@ dream's end (§ Dream).
 | Event | Coordinator |
 | --- | --- |
 | `PR_OPEN` | lanes now use that PR's diff |
-| `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it |
+| `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it. With a `MOVES:` line, the move check below comes first |
 | `UNBLOCKED` | clear that worker's "waiting on the user" |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
@@ -414,6 +415,25 @@ dream's end (§ Dream).
 | `HIBERNATED` | § Hand-off, steps 2–3 |
 | Idle notice with no report | ask the user to look at that worker |
 | A watcher exits printing | § Watchers |
+
+**Move check** — a `NEEDS_INPUT` whose `MOVES:` line names another item's
+work. Look for the same work, under any ticket ID, in every item of the run
+that is live, hibernated or the user's own, except the asking one and those
+the line already names: its description, its notes (an `OWNER` answer that
+moved the work there), its PR's diff, and the `MOVES:` work § The run state
+lists for it. A subagent does the reading, so notes and diffs stay out of
+this context: its brief gives the `MOVES:` line, those items with their PRs,
+and the pending `MOVES:` work; it reads a PR's file list first, then only the
+hunks of files the work would touch, and returns `clear`, or each holder and
+where it has the work. One check at a time, the next only once this one is
+answered and recorded: two at once would each miss the other's request. On
+its return, reply:
+
+- **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
+  the run state's entry naming the work.
+- **One has it, or has asked for it and is not answered** → `MOVE_CHECK
+  <item> — held by <X>: <where X has it>`, and nothing to the user or in
+  the run state.
 
 Report to the user only what changes what they do next: a question, a
 landing to approve, a hold, a deviation, a free slot left empty. Never

@@ -36,11 +36,11 @@ to make a reasonable assumption, note it, and keep going.
   it states — what the code does, what main does, a count, a source's value
   — from the code, the tracker, the built artifacts or a probe of the source
   (a trace, a query, a test run), and gather the evidence each option rests
-  on: its measured cost, the rows or outputs it moves, what enforces it. A
-  fact that cannot be checked before asking is marked unverified in the
-  question, with what would check it. Finding after the answer, by research
-  available before asking, that the question's premise or options were
-  wrong is the failure this rule prevents.
+  on: its measured cost, the rows or outputs it moves, what enforces it. The
+  question's `Checked:` line shows each check (§ Asking about a finding).
+  Finding after the answer, by research available before asking, that the
+  question's premise or options were wrong is the failure this rule
+  prevents.
 - **Only the requester answers a question.** Listing it next to work that
   went ahead as if it were answered, noting it in a commit or PR body, or
   leaving it out of a summary does not answer it.
@@ -209,6 +209,31 @@ each one stands alone:
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
+**Every question, about a finding or not, ends with a line starting
+`Checked:`.** For each fact the question or an option states, it names the
+fact and the command, file or probe that showed it, with the commit it was
+read at, or the time for a tracker or outside source. An option's cost is
+checked by the full build or test suite where one measures it, never
+estimated. A fact that could not be checked is listed as `unverified`, with
+what would check it. Any record of a question not yet answered — a
+`SAVED_QUESTION` note, the coordinator's run state — keeps the line.
+
+**A question asked later than it was checked — saved, held back, or asked
+again after a resume — is re-checked first**: re-run each check on its
+`Checked:` line against the current heads of the default branch, this branch
+and every PR the question names, and the current tracker state of every item
+it names. A check read at a commit that is still that head holds without a
+re-run. With no such line, check its facts as for a new question.
+
+- **All hold** → ask the text as written, without re-opening its options.
+- **One changed** → correct the question and its `Checked:` line where it is
+  recorded — a saved question by a `CORRECTION` note (§ Reporting to the
+  coordinator), the coordinator's in its run state — then ask that.
+- **No longer a question** — the change makes it moot, or the written rules
+  now settle it → do not ask, and carry on. A saved question is withdrawn by
+  a `CORRECTION` note; the coordinator's entry is deleted, as an answered
+  one's is.
+
 Each answer is approval for that finding's fix: apply it under the rules
 above, one commit per finding.
 
@@ -278,9 +303,10 @@ prompt started, not requests from a third party. Load the project's
   § Never decide for the requester; a later note recording their answer
   settles it. An open decision so noted does not fail § 2: it is asked, not
   refused.
-- **A `SAVED_QUESTION` note with no later answer is a saved question** (§ Hand
-  off), on any launch, a resume or a fresh one. Ask its text as written —
-  never investigate it again — `NEEDS_INPUT` first.
+- **A `SAVED_QUESTION` note not since answered or withdrawn is a saved
+  question** (§ Hand off), on any launch, a resume or a fresh one. Its text
+  is the note's, or that of a later `CORRECTION` to it. Re-check it as §
+  Asking about a finding says, then ask it, `NEEDS_INPUT` first.
 - **Never merge, and never touch the main checkout.** Landing belongs to the
   coordinator, one PR at a time.
 
@@ -293,7 +319,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
 | `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below) |
-| `UNBLOCKED` | as part of recording the requester's answer (below) |
+| `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
 | `FILED` | new work was filed under the epic — each ID with one line, and whether this item now waits on it |
@@ -312,12 +338,17 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   dialog is open the turn has not ended: this session reads no message and
   is never idle, so the coordinator can neither hand it off nor keep its
   prompt cache warm. The answer arrives as a later message in this session.
-- **Recording the requester's answer is one step**: write it into the
-  item's notes, then send `UNBLOCKED`, before acting on it. An answer
-  written without the message is not recorded. The note reads `<YYYY-MM-DD>
-  OWNER <letter><option>: <the answer>`; a recorded answer or fact later
-  found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`.
-  `dream` reads its decisions from these two shapes.
+- **Recording the requester's answer is one step**: write it into the item's
+  notes, then send `UNBLOCKED`, before acting on it. An answer written
+  without the message is not recorded. The note reads `<YYYY-MM-DD> OWNER
+  <letter><option>: <the answer>`; a recorded answer or fact later found
+  wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`. A
+  saved question's names it, `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION
+  <letter>: <changed since | wrong when written> — <what>`, with the whole
+  corrected question below; one withdrawn gets `<YYYY-MM-DD> CORRECTION:
+  SAVED_QUESTION <letter> withdrawn: <why>`, then `UNBLOCKED`: it settles
+  the question as an answer does. `dream` reads its decisions from these
+  shapes.
 - **A wait on another item is recorded before it is reported**: record the
   dependency in the tracker, then send the message saying this item now
   waits on it. The coordinator picks pre-merge recipients from the tracker.
@@ -408,8 +439,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   and answered with `WOUND_DOWN` in place of `NEEDS_INPUT`.
   A pull that exits meanwhile gets its `PULL_DONE`, and the worker stays
   paused: the step its result calls for goes into the handoff's `next:`.
-- **`CONTINUE <item>`** → the pause is over. Ask each held-back question,
-  `NEEDS_INPUT` first, then carry on with the work.
+- **`CONTINUE <item>`** → the pause is over. Re-check each held-back question
+  (§ Asking about a finding), ask it, `NEEDS_INPUT` first, then carry on
+  with the work.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.
@@ -428,13 +460,14 @@ held back, and asked at `CONTINUE` or by the next session on the item.
 
 **Saved questions.** Every question open to the requester — asked and not
 yet answered, or held back — goes into the item's notes, one note each,
-starting `SAVED_QUESTION`: the question word for word, with its options and the
-evidence behind them, as § Asking about a finding wrote it. Only
-`WIND_DOWN`, `HIBERNATE` and `RELEASED` write them — at the message, and
-for each question held back after it — never ordinary work. A question
-already in a `SAVED_QUESTION` note with no later answer is not written again.
-The answer is recorded as any is (§ Reporting to the coordinator), and that note
-settles it.
+starting `<YYYY-MM-DD> SAVED_QUESTION <letter>:`, one with no letter yet
+taking the next unused letter: the question word for word, with its options,
+the evidence behind them and its `Checked:` line, as § Asking about a
+finding wrote it. Only `WIND_DOWN`, `HIBERNATE` and `RELEASED` write them —
+at the message, and for each question held back after it — never ordinary
+work. A question already in a `SAVED_QUESTION` note not since answered or
+withdrawn is not written again. The answer is recorded as any is (§
+Reporting to the coordinator), and that note settles it.
 
 1. **Reach the next commit boundary** without asking: finish the
    commit-sized chunk in progress, or the review or triage step this session
@@ -459,7 +492,7 @@ settles it.
    premerged: <each #M and the head merged, from PREMERGE> | none
    done: <what is committed and pushed>
    next: <the next step, concrete enough to start on>
-   question: <the first line of each unanswered `SAVED_QUESTION` note> | none
+   question: <the letter of each `SAVED_QUESTION` note not since answered or withdrawn> | none
    findings: <each review finding: number, one line, fixed in <sha> | awaiting answer | deferred to <id>> | none
    ```
 
@@ -491,6 +524,6 @@ check passed. Never `main` or `master`.
    ```
 
    No `on pushed head` → stop and ask.
-3. A `question:` → ask each saved question (§ The launch prompt), and end
-   the turn.
+3. A `question:` → re-check and ask each saved question (§ The launch
+   prompt). Any asked → end the turn.
 4. Continue from `next`, in the stage `phase` names.

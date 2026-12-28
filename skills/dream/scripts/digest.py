@@ -5,6 +5,7 @@ Run from the repo root: digest.py --tickets <export.json> [--kaizen <epic>] (las
 """
 import argparse
 import collections
+import itertools
 import json
 import re
 import subprocess
@@ -17,6 +18,10 @@ NOTE_KINDS = {
     "correction": re.compile(r"^CORRECTION\b"),
     "question": re.compile(r"^(?:UNRESOLVED|SAVED_QUESTION)\b"),
 }
+SAVED = re.compile(r"^SAVED_QUESTION\b\s*([A-Z]{1,2}\b)?")
+WITHDRAWN = re.compile(r"^CORRECTION: SAVED_QUESTION ([A-Z]{1,2}) withdrawn\b")
+CHECKED = re.compile(r"^(?:[-*]\s+)?\**Checked:")
+ANSWERED = re.compile(r"\b([A-Z]{1,2})\d*\b")
 ANSWER_LETTER = re.compile(r"\b[A-Z]{1,2}\d\b")
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
 NOT_IDENT = re.compile(
@@ -95,6 +100,29 @@ def load_tickets(path):
     return {t["id"]: t for t in tickets}
 
 
+def parsed_notes(t):
+    """(date match, line without its date, note kind or None) for each line of the ticket's notes."""
+    parsed = []
+    for line in (t.get("notes") or "").splitlines():
+        m = DATED.match(line)
+        body = line[m.end():].strip() if m else line.strip()
+        parsed.append((m, body, next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None)))
+    return parsed
+
+
+def settled(question, later):
+    """Whether a later note withdraws the question or answers it: by its letter when both carry one, else any answer."""
+    letter = (saved := SAVED.match(question)) and saved.group(1)
+    for _, body, kind in later:
+        if letter and (w := WITHDRAWN.match(body)) and w.group(1) == letter:
+            return True
+        if kind == "answer":
+            named = ANSWERED.findall(body.split(":", 1)[0])
+            if not letter or not named or letter in named:
+                return True
+    return False
+
+
 def parent_of(t):
     return t.get("parent") or "-"
 
@@ -144,20 +172,31 @@ class Window:
     def open_at(self, t):
         return t["created_at"] <= self.tickets_end and (not t["closed_at"] or t["closed_at"] > self.tickets_end)
 
+    def dated_inside(self, m):
+        return bool(m) and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date())
+
+    def unchecked(self, t):
+        """Saved questions with no `Checked:` line before the next note, answered or not: dated inside the
+        window, or undated on a ticket live in it."""
+        live = t["id"] in self.active or self.open_at(t)
+        parsed = parsed_notes(t)
+        for i, (m, body, _) in enumerate(parsed):
+            if SAVED.match(body) and (self.dated_inside(m) if m else live):
+                rest = itertools.takewhile(lambda n: not n[2] and n[1] != "HANDOFF", parsed[i + 1:])
+                if not any(CHECKED.match(b) for _, b, _ in rest):
+                    yield body if m else f"(undated) {body}"
+
     def notes(self, t):
         """(kind, count, line) for each decision note: answers and corrections dated inside the window,
-        their date stripped; undated questions no later OWNER note follows, on a ticket live in the window."""
+        their date stripped; questions not settled since, on a ticket live in it."""
         live = t["id"] in self.active or self.open_at(t)
-        parsed = []
-        for line in (t.get("notes") or "").splitlines():
-            m = DATED.match(line)
-            body = line[m.end():].strip() if m else line.strip()
-            parsed.append((m, body, next((k for k, rx in NOTE_KINDS.items() if rx.match(body)), None)))
-        last_answer = max((i for i, (_, _, k) in enumerate(parsed) if k == "answer"), default=-1)
+        end = str(self.tickets_end.date())
+        parsed = parsed_notes(t)
         for i, (m, body, kind) in enumerate(parsed):
-            if kind == "question" and live and not m and i > last_answer:
-                yield kind, 1, body
-            elif kind and m and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date()):
+            if kind == "question":
+                if live and not (m and m.group(1) > end) and not settled(body, parsed[i + 1:]):
+                    yield kind, 1, body
+            elif kind and self.dated_inside(m):
                 letters = set(ANSWER_LETTER.findall(body.split(":", 1)[0])) if kind == "answer" else ()
                 yield kind, len(letters) or 1, body
 
@@ -172,7 +211,7 @@ def hot_files_section(w):
     filecount = collections.Counter(path for p in w.prs for path in {f["path"] for f in p["files"]})
     hot_min = max(3, round(len(w.prs) * 0.3))
     return f"Hot files (touched by >= {hot_min} PRs)", [
-        f"{c} {path}" for path, c in filecount.most_common() if c >= hot_min]
+        f"{c} {path}" for path, c in sorted(filecount.items(), key=lambda kv: (-kv[1], kv[0])) if c >= hot_min]
 
 
 def flow_section(w):
@@ -211,7 +250,12 @@ def decisions_section(w):
             lines += [f"{t['id']}: {l[:200]}" for _, _, l in notes]
     rows = [f"{i} " + " ".join(f"{k}s {c[k]}" for k in NOTE_KINDS) for _, i, c in sorted(tally, reverse=True)]
     return ("Decision notes in window: per ticket (answers counted by answer letter; questions still open, "
-            "no OWNER note after them), then each line"), rows + ["lines:"] + lines
+            "neither answered nor withdrawn), then each line"), rows + ["lines:"] + lines
+
+
+def unchecked_section(w):
+    return "Saved questions with no `Checked:` line, answered or not: dated in window, or undated on a live ticket", [
+        f"{t['id']}: {body[:200]}" for t in w.tickets.values() for body in w.unchecked(t)]
 
 
 def recurring(label, extract, mn):
@@ -285,7 +329,7 @@ def record_section(epic):
 
 SECTIONS = [
     prs_section, hot_files_section, flow_section, created_section, close_reasons_section,
-    decisions_section,
+    decisions_section, unchecked_section,
     recurring("Recurring identifiers", lambda w, s: identifiers(s, w.ticket_ids), 3),
     recurring("Recurring code paths in ticket text", lambda w, s: set(PATH.findall(s)), 4),
     inversions_section, retired_section, followups_section,

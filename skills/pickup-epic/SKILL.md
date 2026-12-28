@@ -140,7 +140,7 @@ The headings, each with what goes under it — what exists nowhere else:
   never times it;
 - `## Questions` — those this session put to the user (§ Asking the user),
   each with its letter, or held back during a hibernate (§ Hibernate), and
-  not yet answered;
+  not yet answered; each with its text and its `Checked:` line;
 - `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
   `REVIEWED:` list, the `SMOKE:` steps owed, and the approval once given,
   with the head approved; one stopped at a safe point (§ Hibernate) also
@@ -258,8 +258,8 @@ decisions to the user. A gap is any of:
 Write each gap into the item's notes, one note each, starting `UNRESOLVED`:
 the open decision quoted, or what conflicts with what with a pointer to
 each side — item IDs, files, the owner decision's text — and no proposed
-answer. A gap already in an `UNRESOLVED` or `SAVED_QUESTION` note with no later
-answer is not noted again. Launch it with
+answer. A gap already in an `UNRESOLVED` or `SAVED_QUESTION` note not since
+answered or withdrawn is not noted again. Launch it with
 ` — UNRESOLVED in notes` (§ 5); the worker investigates each and asks the
 user itself.
 

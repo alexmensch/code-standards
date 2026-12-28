@@ -231,8 +231,9 @@ line, check its facts as for a new question.
   recorded — a saved question by a `CORRECTION` note (§ Reporting to the
   coordinator), the coordinator's in its run state — then ask that.
 - **No longer a question** — the change makes it moot, or the written rules
-  now settle it → do not ask. Record it as withdrawn, and why, in the same
-  place, and carry on.
+  now settle it → do not ask, and carry on. A saved question is withdrawn by
+  a `CORRECTION` note; the coordinator's entry is deleted, as an answered
+  one's is.
 
 Each answer is approval for that finding's fix: apply it under the rules
 above, one commit per finding.

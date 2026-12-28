@@ -331,7 +331,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | Kind | Send when |
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
-| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, and the item it belongs to — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator) |
+| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator) |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
@@ -378,8 +378,8 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   with work that doesn't depend on them, or end the turn. `clear` → ask them.
   `held by <X>` → correct the question with that fact, as § Asking about a
   finding does for a changed one. No longer a question → withdraw it with
-  `UNBLOCKED`. Still one → it names X as holding the work: send
-  `NEEDS_INPUT` again without the `MOVES:` line, and ask.
+  `UNBLOCKED`. Still one → it names X and where X has the work: add X to the
+  `MOVES:` line, send `NEEDS_INPUT` again, and wait for its `MOVE_CHECK`.
 - **`PULL_PING <item>`** → in a pull wait, reply `PULL_ETA` with the
   command's current ETA, from its progress output; awaiting smoke with no
   command running, `PULL_ETA <item> — awaiting smoke`. End the turn.

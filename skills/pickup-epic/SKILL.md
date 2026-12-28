@@ -417,8 +417,9 @@ dream's end (§ Dream).
 | A watcher exits printing | § Watchers |
 
 **Move check** — a `NEEDS_INPUT` whose `MOVES:` line names another item's
-work. Look for the same work, under any ticket ID, in every other item of the
-run that is live, hibernated or the user's own: its description, its notes
+work. Look for the same work, under any ticket ID, in every item of the run
+that is live, hibernated or the user's own, except the asking one and those
+the line already names: its description, its notes
 (an `OWNER` answer that moved the work there), its PR's diff, and the `MOVES:`
 work § The run state lists for it. Then reply, in the same turn:
 

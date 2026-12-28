@@ -20,6 +20,7 @@ NOTE_KINDS = {
 }
 SAVED = re.compile(r"^SAVED_QUESTION\b\s*([A-Z]{1,2}\b)?")
 WITHDRAWN = re.compile(r"^CORRECTION: SAVED_QUESTION ([A-Z]{1,2}) withdrawn\b")
+CHECKED = re.compile(r"^(?:[-*]\s+)?\**Checked:")
 ANSWERED = re.compile(r"\b([A-Z]{1,2})\d*\b")
 ANSWER_LETTER = re.compile(r"\b[A-Z]{1,2}\d\b")
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
@@ -182,7 +183,7 @@ class Window:
         for i, (m, body, _) in enumerate(parsed):
             if SAVED.match(body) and (self.dated_inside(m) if m else live):
                 rest = itertools.takewhile(lambda n: not n[2] and n[1] != "HANDOFF", parsed[i + 1:])
-                if not any(b.startswith("Checked:") for _, b, _ in rest):
+                if not any(CHECKED.match(b) for _, b, _ in rest):
                     yield body if m else f"(undated) {body}"
 
     def notes(self, t):

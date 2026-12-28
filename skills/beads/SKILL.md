@@ -258,7 +258,12 @@ Reasons map **positionally** to IDs, regardless of where the flags sit on the
 command line. Supply either one `-r` for all IDs, or exactly one per ID.
 
 `--suggest-next` lists newly unblocked beads · `--claim-next` claims the next
-one · `-f/--force` closes pinned beads or unsatisfied gates.
+one · `-f/--force` closes pinned beads, unsatisfied gates, a bead with open
+blockers, or an epic with open children. Plain `bd close` refuses a pinned bead,
+open blockers (an open gate counts) and open children with exit 1, but a
+multi-ID close exits 0 if any ID closed: read its output for `cannot`. For an
+epic, move or close the children first: a forced close leaves them open under
+it.
 
 ### There is no close type — the reason IS the type
 
@@ -266,7 +271,7 @@ one · `-f/--force` closes pinned beads or unsatisfied gates.
 carries no `wont_do`. Valid statuses: `open in_progress blocked deferred closed
 pinned hooked`. So a close that is *not* a completion — abandoned, superseded,
 invalid, obsoleted — has only one place to say so: say it in the first line of
-`-r`, since that line is what `bd show` and `bd list` surface.
+`-r`, since that line is what `bd show` surfaces.
 
 Asked for "the appropriate close type", answer with a reason whose opening
 words name the outcome, and pick the operation that matches the intent:
@@ -276,13 +281,18 @@ words name the outcome, and pick the operation that matches the intent:
 | Shipped | `bd close <id> -r "Shipped in PR #N"` |
 | Abandoned, may return | `bd close <id> -r "Not done — abandoned unshipped. <why>"` |
 | Coming back on a known date | `bd defer <id> --until=<date>` — stays open, hidden from `bd ready` |
-| Replaced by another bead | `bd supersede <id> --with=<new-id>`, then `bd close <id> -r ...` |
+| Replaced by another bead | `bd close <id> -r "Superseded by <new-id> — ..."`, then `bd dep add <id> <new-id> -t supersedes` |
 
-**`bd supersede` closes the bead with an EMPTY `close_reason`.** It writes the
-replacement link and nothing a reader sees in `bd show` / `bd list`, which is
-where a close's outcome is meant to live. Follow it with
-`bd close <id> -r "Superseded by <new-id> — ..."`; `bd close` accepts an
-already-closed bead and fills the reason in place, no reopen needed.
+**`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
+with the new reason.** The stored reason stays as it was, empty included. To
+change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
+survive both, and `closed_at` resets to now, which moves an old close into the
+current `dream` window. Check the close: one that needs `-f` (above) is refused
+after the reopen succeeded, leaving the bead open with no reason.
+
+**`bd supersede` closes an open bead with an EMPTY `close_reason`**, even one
+plain `bd close` refuses, and resets `closed_at` on a closed one. The table's
+two commands store the same link with neither effect.
 
 Before closing unshipped, append the findings with `bd note` — a close reason
 is one paragraph, and whatever a future attempt would otherwise re-derive

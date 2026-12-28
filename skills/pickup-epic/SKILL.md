@@ -569,9 +569,9 @@ version files and lockfiles conflict between any two PRs that both bump them.
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
-   dream and its items' entries deleted, start the project's post-landing step on the
-   new main with `run_in_background`, so its exit re-invokes this session,
-   then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
+   dream and its items' entries deleted, start the project's post-landing
+   step on the new main with `run_in_background`, so its exit re-invokes this
+   session, then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
    deviation. Run it without a pipe on its output, or with `set -o
    pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.

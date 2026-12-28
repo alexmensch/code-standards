@@ -285,7 +285,8 @@ words name the outcome, and pick the operation that matches the intent:
 **`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
 with the new reason.** The stored reason stays as it was, empty included. To
 change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
-survive both. Check the close: one that needs `-f` (above) is refused after the
+survive both, and `closed_at` resets to now, which moves an old close into the
+current `dream` window. Check the close: one that needs `-f` (above) is refused after the
 reopen succeeded, leaving the bead open with no reason.
 
 **`bd supersede` closes an open bead with an EMPTY `close_reason`**, even one

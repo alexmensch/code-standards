@@ -1,6 +1,6 @@
 ---
 name: dream
-description: Step back from a window of merged PRs and find what no single session saw — trends, repeated mistakes, inefficiencies, stale context, plan problems — plus direct feedback on the owner's own consistency, as a short lettered report the owner approves by letter. Approved items become tracker edits or new tickets under a standing kaizen (continuous-improvement) epic, each re-checked by the next two dreams. Needs a tracker skill that maps its ticket export, and GitHub. Use for "/dream last <N>", "/dream <A>..<B>", "/dream <PR numbers>", and when `pickup-epic` launches it every 10 landings.
+description: Step back from a window of merged PRs and find what no single session saw — trends, repeated mistakes, inefficiencies, stale context, plan problems — plus direct feedback on the owner's own consistency, kept apart from feedback on the process, as a short lettered report the owner approves by letter. Approved items become tracker edits or new tickets under a standing kaizen (continuous-improvement) epic, each re-checked by the next two dreams. Needs a tracker skill that maps its ticket export, and GitHub. Use for "/dream last <N>", "/dream <A>..<B>", "/dream <PR numbers>", and when `pickup-epic` launches it every 10 landings.
 ---
 
 # Dream
@@ -70,14 +70,21 @@ session; the same mistake three or more times wanting a mechanism
 (`code-craft` § Bug classes); a process costing time; a README, skill or
 ticket the window made false. One item per run may prune the kaizen epic.
 
-**Owner feedback** — direct, not softened. From the decision notes: how
-many answers, which revisions had which cause (new evidence is healthy;
-others seen so far: a worker's count or premise was wrong, scope moved, an
-answer contradicted a written rule, an answer recorded before the owner's
-follow-up was settled, a stale description). Then the one to three
-inconsistencies or avoidable questions most worth fixing, each attributed —
-owner, worker or the question's format — with the process change that would
-have prevented it.
+**Feedback, in two blocks** — direct, not softened, from the decision notes.
+Each point goes in one block, by who could have acted differently:
+
+- **For you** — only what the owner did and could do differently: an answer
+  that contradicted a written rule or their own earlier answer when the
+  question showed it, say. `none` is valid. Plus the volume of answers.
+- **For the process** — which revisions had which cause (new evidence is
+  healthy; others seen so far: a worker's count or premise was wrong, scope
+  moved, an answer contradicted a written rule, an answer recorded before the
+  owner's follow-up was settled, a stale description). Then the one to three
+  inconsistencies or avoidable questions most worth fixing that a worker, the
+  coordinator or the question's format caused, each with the process change
+  that would have prevented it. A conflict the question did not show the
+  owner belongs here. A change the owner should decide on is a lettered item,
+  so approving it files it; its line here gives the letter.
 
 **Kaizen check** — for each kaizen ticket the previous record carries, open
 or closed: did the problem it targets recur in this window? `worked`, `no
@@ -100,11 +107,15 @@ A. <one-line headline>
 
 B. ...
 
-OWNER FEEDBACK
+FOR YOU
    Volume: <owner answers in the window; how many tickets needed 3+>
+   <a line per thing the owner did and could do differently, with IDs;
+   or "none">
+
+FOR THE PROCESS
    Revisions by cause: <only causes that occurred, with counts>
-   <1–3 lines, each an inconsistency or avoidable question, with IDs and
-   the process change that would have prevented it; "none" is valid>
+   <1–3 lines, each a worker, coordinator or question-format point, with IDs
+   and its process change, or "→ <letter>" when that is an item; or "none">
 
 KAIZEN CHECK: <each carried ticket: worked | no change | regressed; "first run"; or "no kaizen epic">
 

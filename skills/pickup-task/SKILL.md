@@ -320,7 +320,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
 | `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below) |
-| `UNBLOCKED` | as part of recording the requester's answer (below) |
+| `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
 | `FILED` | new work was filed under the epic — each ID with one line, and whether this item now waits on it |
@@ -348,7 +348,8 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   <letter>: <changed since | wrong when written> — <what>`, with the whole
   corrected question below;
   one withdrawn gets `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION <letter>
-  withdrawn: <why>`, which settles it as an answer does.
+  withdrawn: <why>`, then `UNBLOCKED`: it settles the question as an answer
+  does.
   `dream` reads its decisions from these shapes.
 - **A wait on another item is recorded before it is reported**: record the
   dependency in the tracker, then send the message saying this item now

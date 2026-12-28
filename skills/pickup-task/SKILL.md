@@ -380,7 +380,10 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 - **`UNMERGE #M`** → PR #M will not land. At the next commit boundary,
   `git revert -m 1 <each merge commit of a #M head>` (`-m 1` keeps this
   branch's side), run the gates, push, and reply `UNMERGED #M`. The revert
-  is sync work too.
+  is sync work too. A branch started from #M's (`, unlinked`) has no merge
+  commit for the head it started from, `<start>`: after those reverts, take
+  #M's own changes out in one commit, `git diff --binary <start> <the head
+  of #M's base branch that <start> contains> | git apply --3way --index`.
 - **`LANDING_FIX #N <failed checks | missing checks | unresolved threads>`**
   → the landing found them. Fix a failed check in the PR as a review
   finding; triage the threads under § 5's Review threads. A stack member

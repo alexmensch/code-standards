@@ -92,7 +92,9 @@ it got there:
   `## Landed since the last dream` — or leaves the run, unless its heading
   below says it stays longer.
 - **An answered question's entry is deleted** once the answer is in the
-  item's notes, or where § 3 or § 7.1 records it instead.
+  item's notes, or where § 3 or § 7.1 records it instead; one about no item,
+  once the answer is acted on, or is under `## User instructions` when it
+  still binds the run.
 
 **Writing it.** Stage the whole text to a file, then write it in one command,
 which writes only when the check passes:

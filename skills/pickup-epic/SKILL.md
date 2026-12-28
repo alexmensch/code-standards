@@ -419,14 +419,15 @@ dream's end (§ Dream).
 **Move check** — a `NEEDS_INPUT` whose `MOVES:` line names another item's
 work. Look for the same work, under any ticket ID, in every item of the run
 that is live, hibernated or the user's own, except the asking one and those
-the line already names: its description, its notes
-(an `OWNER` answer that moved the work there), its PR's diff, and the `MOVES:`
-work § The run state lists for it. A
-subagent does the reading, so notes and diffs stay out of this context: its
-brief gives the `MOVES:` line, those items with their PRs, and the pending
-`MOVES:` work; it reads a PR's file list first, then only the hunks of files
-the work would touch, and returns `clear`, or each holder and where it has the
-work. On its return, reply:
+the line already names: its description, its notes (an `OWNER` answer that
+moved the work there), its PR's diff, and the `MOVES:` work § The run state
+lists for it. A subagent does the reading, so notes and diffs stay out of
+this context: its brief gives the `MOVES:` line, those items with their PRs,
+and the pending `MOVES:` work; it reads a PR's file list first, then only the
+hunks of files the work would touch, and returns `clear`, or each holder and
+where it has the work. One check at a time, the next only once this one is
+answered and recorded: two at once would each miss the other's request. On
+its return, reply:
 
 - **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
   the run state's entry naming the work.

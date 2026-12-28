@@ -696,6 +696,24 @@ exit 1" ]'
 KAIZEN: k.1
 - KAIZEN: k.10")" = "repeated entry under ## Kaizen: KAIZEN
 exit 1" ]'
+  check "run-state-check: questions with a Checked: line pass" \
+    '[ "$(state_check "## Questions
+- A: which
+  Checked: main at abc
+- B: held back
+  1. one
+  - **Checked:** main at abc
+
+## Holds
+- k.1: no line needed")" = "exit 0" ]'
+  check "run-state-check: each question with no Checked: line is refused, named" \
+    '[ "$(state_check "## Questions
+- A: which
+  Checked: main at abc
+- B: held back
+- C: last")" = "no Checked: line on the question: B: held back
+no Checked: line on the question: C: last
+exit 1" ]'
   # sized <characters> — a record of exactly that many, the newline included, in two-byte characters
   sized() { printf '## Holds\n%s' "$(jq -nr --argjson n "$(($1 - 10))" '"é" * $n')"; }
   check "run-state-check: the size limit counts characters, not bytes" '[ "$(state_check "$(sized 16000)")" = "exit 0" ]'

@@ -689,6 +689,8 @@ $sample")" == "text before the first heading: CURRENT"*"exit 1" ]]'
 exit 1" ]'
   : > "$RS"
   check "run-state-check: an empty file is refused, never written" '! bash "$pickup_epic/run-state-check.sh" "$RS" >/dev/null'
+  check "run-state-check: a file of blank lines is refused" '[ "$(state_check "")" = "no heading in the run state
+exit 1" ]'
   check "run-state-check: a missing file is refused" '! bash "$pickup_epic/run-state-check.sh" "$RS.none" >/dev/null'
 else
   echo "skip usage-check: pickup-epic is not installed"

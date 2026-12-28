@@ -21,7 +21,8 @@ faults=$(
       else if (++seen[$0] == 2) print "repeated heading: " $0
       next
     }
-    !headed && /[^ \t]/ {print "text before the first heading: " substr($0, 1, 80); headed = 1}' "$1" \
+    !headed && /[^ \t]/ {print "text before the first heading: " substr($0, 1, 80); headed = 1}
+    END {if (!headed) print "no heading in the run state"}' "$1" \
     || echo "could not read the headings of $1"
   # Dropping UTF-8 continuation bytes counts characters in any locale; jq -Rs miscounts one split across its read buffer.
   size=$(LC_ALL=C tr -d '\200-\277' < "$1" | wc -c | tr -d ' ') || size=''

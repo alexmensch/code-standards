@@ -290,7 +290,8 @@ reason.
 
 **`bd supersede` closes an open bead with an EMPTY `close_reason`**, so close
 with the reason first; superseding a closed bead adds the link and keeps the
-reason. Check that the close succeeded before superseding: a bead with open
+reason, but resets `closed_at` to now, which moves a bead closed earlier into
+the current `dream` window. Check that the close succeeded before superseding: a bead with open
 blockers or open children refuses it without `-f`, while `bd supersede` closes
 that bead regardless.
 

@@ -175,13 +175,15 @@ class Window:
         return bool(m) and str(self.start.date()) <= m.group(1) <= str(self.tickets_end.date())
 
     def unchecked(self, t):
-        """Saved questions dated inside the window, answered or not, with no `Checked:` line before the next note."""
+        """Saved questions with no `Checked:` line before the next note, answered or not: dated inside the
+        window, or undated on a ticket live in it."""
+        live = t["id"] in self.active or self.open_at(t)
         parsed = parsed_notes(t)
         for i, (m, body, _) in enumerate(parsed):
-            if SAVED.match(body) and self.dated_inside(m):
+            if SAVED.match(body) and (self.dated_inside(m) if m else live):
                 rest = itertools.takewhile(lambda n: not n[2] and n[1] != "HANDOFF", parsed[i + 1:])
                 if not any(b.startswith("Checked:") for _, b, _ in rest):
-                    yield body
+                    yield body if m else f"(undated) {body}"
 
     def notes(self, t):
         """(kind, count, line) for each decision note: answers and corrections dated inside the window,
@@ -251,7 +253,7 @@ def decisions_section(w):
 
 
 def unchecked_section(w):
-    return "Saved questions dated in window with no `Checked:` line, answered or not", [
+    return "Saved questions with no `Checked:` line, answered or not: dated in window, or undated on a live ticket", [
         f"{t['id']}: {body[:200]}" for t in w.tickets.values() for body in w.unchecked(t)]
 
 

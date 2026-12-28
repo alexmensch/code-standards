@@ -804,8 +804,8 @@ Checked: main at abc
   check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
     '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'
   check "dream: a question is open until its own letter is answered or withdrawn" '[[ "$decisions" == *"t-ep.3 answers 1 corrections 1 questions 2"* ]]'
-  check "dream: saved questions with no Checked: line are listed, answered or not, from the window only" \
-    '[[ "$(in_section "Saved questions dated" "$out")" == "t-ep.3: SAVED_QUESTION A: unchecked, answered"$'"'\\n'"'"t-ep.3: SAVED_QUESTION C: unchecked, withdrawn" ]]'
+  check "dream: saved questions with no Checked: line are listed, answered or not; undated ones on a live ticket too" \
+    '[[ "$(in_section "Saved questions with" "$out")" == "t-ep.1: (undated) SAVED_QUESTION K: keep or drop HIP 27989"$'"'\\n'"'"t-ep.3: SAVED_QUESTION A: unchecked, answered"$'"'\\n'"'"t-ep.3: SAVED_QUESTION C: unchecked, withdrawn" ]]'
   check "dream: a ticket filed as the last PR lands is in the window" \
     '[[ "$(in_section "Tickets created" "$out")" == *"t-ep.4 "* ]]'
   check "dream: an instance outranking its mechanism is an inversion" '[[ "$out" == *"t-ep.1 P2 -> mechanism t-mech P3"* ]]'

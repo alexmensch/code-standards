@@ -35,7 +35,7 @@ python3 -I <this skill's folder>/scripts/digest.py --tickets <export> [--kaizen 
 
 Read all of it. It is raw material: PRs and hot files, the ticket flow,
 dated decision notes (`pickup-task`'s `OWNER` and `CORRECTION` lines, open
-questions), identifiers and code paths recurring across epics, `caused-by`
+questions), saved questions with no `Checked:` line, identifiers and code paths recurring across epics, `caused-by`
 priority inversions, doc terms retired while open tickets still cite them,
 PR follow-ups, and the previous dream's record with every ticket it names.
 None of it is a checklist and none of it carries an expected finding.

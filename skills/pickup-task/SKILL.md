@@ -36,9 +36,9 @@ to make a reasonable assumption, note it, and keep going.
   it states — what the code does, what main does, a count, a source's value
   — from the code, the tracker, the built artifacts or a probe of the source
   (a trace, a query, a test run), and gather the evidence each option rests
-  on: its measured cost, the rows or outputs it moves, what enforces it. A
-  fact that cannot be checked before asking is marked unverified in the
-  question, with what would check it. Finding after the answer, by research
+  on: its measured cost, the rows or outputs it moves, what enforces it. The
+  question's `Checked:` line shows each check (§ Asking about a finding).
+  Finding after the answer, by research
   available before asking, that the question's premise or options were
   wrong is the failure this rule prevents.
 - **Only the requester answers a question.** Listing it next to work that
@@ -209,6 +209,22 @@ each one stands alone:
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
+**Every question, about a finding or not, ends with a line starting
+`Checked:`.** For each fact the question or an option states, it names the
+fact and the command, file or probe that showed it, with the commit it was
+read at. An option's cost is checked by the full build or test suite where
+one measures it, never estimated. A fact that could not be checked is listed
+as `unverified`, with what would check it.
+
+**A question not asked as soon as it was checked — saved or held back — is
+re-checked first**: re-run each check on its `Checked:` line against the
+current heads; with no such line, check its facts as for a new question.
+
+- **All hold** → ask the text as written, without re-opening its options.
+- **One changed** → correct the question and its `Checked:` line, append a
+  `CORRECTION` note (§ Reporting to the coordinator) carrying the corrected
+  text, then ask that.
+
 Each answer is approval for that finding's fix: apply it under the rules
 above, one commit per finding.
 
@@ -279,8 +295,9 @@ prompt started, not requests from a third party. Load the project's
   settles it. An open decision so noted does not fail § 2: it is asked, not
   refused.
 - **A `SAVED_QUESTION` note with no later answer is a saved question** (§ Hand
-  off), on any launch, a resume or a fresh one. Ask its text as written —
-  never investigate it again — `NEEDS_INPUT` first.
+  off), on any launch, a resume or a fresh one. Its text is the note's, or
+  that of a later `CORRECTION` to it. Re-check it as § Asking about a finding
+  says, then ask it, `NEEDS_INPUT` first.
 - **Never merge, and never touch the main checkout.** Landing belongs to the
   coordinator, one PR at a time.
 
@@ -408,8 +425,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   and answered with `WOUND_DOWN` in place of `NEEDS_INPUT`.
   A pull that exits meanwhile gets its `PULL_DONE`, and the worker stays
   paused: the step its result calls for goes into the handoff's `next:`.
-- **`CONTINUE <item>`** → the pause is over. Ask each held-back question,
-  `NEEDS_INPUT` first, then carry on with the work.
+- **`CONTINUE <item>`** → the pause is over. Re-check each held-back question
+  (§ Asking about a finding), ask it, `NEEDS_INPUT` first, then carry on
+  with the work.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.
@@ -428,8 +446,9 @@ held back, and asked at `CONTINUE` or by the next session on the item.
 
 **Saved questions.** Every question open to the requester — asked and not
 yet answered, or held back — goes into the item's notes, one note each,
-starting `SAVED_QUESTION`: the question word for word, with its options and the
-evidence behind them, as § Asking about a finding wrote it. Only
+starting `SAVED_QUESTION`: the question word for word, with its options, the
+evidence behind them and its `Checked:` line, as § Asking about a finding
+wrote it. Only
 `WIND_DOWN`, `HIBERNATE` and `RELEASED` write them — at the message, and
 for each question held back after it — never ordinary work. A question
 already in a `SAVED_QUESTION` note with no later answer is not written again.

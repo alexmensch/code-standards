@@ -258,7 +258,10 @@ Reasons map **positionally** to IDs, regardless of where the flags sit on the
 command line. Supply either one `-r` for all IDs, or exactly one per ID.
 
 `--suggest-next` lists newly unblocked beads · `--claim-next` claims the next
-one · `-f/--force` closes pinned beads or unsatisfied gates.
+one · `-f/--force` closes pinned beads, unsatisfied gates, a bead with open
+blockers, or an epic with open children. Plain `bd close` refuses the last two
+with exit 1. For an epic, move or close the children first: a forced close
+leaves them open under it.
 
 ### There is no close type — the reason IS the type
 
@@ -281,11 +284,15 @@ words name the outcome, and pick the operation that matches the intent:
 **`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
 with the new reason.** The stored reason stays as it was, empty included. To
 change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
-survive both.
+survive both. Check that the close succeeded: a bead with open blockers or open
+children reopens, then refuses a close without `-f`, and stays open with no
+reason.
 
 **`bd supersede` closes an open bead with an EMPTY `close_reason`**, so close
 with the reason first; superseding a closed bead adds the link and keeps the
-reason.
+reason. Check that the close succeeded before superseding: a bead with open
+blockers or open children refuses it without `-f`, while `bd supersede` closes
+that bead regardless.
 
 Before closing unshipped, append the findings with `bd note` — a close reason
 is one paragraph, and whatever a future attempt would otherwise re-derive

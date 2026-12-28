@@ -279,7 +279,7 @@ words name the outcome, and pick the operation that matches the intent:
 | Shipped | `bd close <id> -r "Shipped in PR #N"` |
 | Abandoned, may return | `bd close <id> -r "Not done — abandoned unshipped. <why>"` |
 | Coming back on a known date | `bd defer <id> --until=<date>` — stays open, hidden from `bd ready` |
-| Replaced by another bead | `bd close <id> -r "Superseded by <new-id> — ..."`, then `bd supersede <id> --with=<new-id>` |
+| Replaced by another bead | `bd close <id> -r "Superseded by <new-id> — ..."`, then `bd dep add <id> <new-id> -t supersedes` |
 
 **`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
 with the new reason.** The stored reason stays as it was, empty included. To
@@ -287,11 +287,9 @@ change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
 survive both. Check the close: one that needs `-f` (above) is refused after the
 reopen succeeded, leaving the bead open with no reason.
 
-**`bd supersede` closes an open bead with an EMPTY `close_reason`**, so close
-with the reason first; superseding a closed bead adds the link and keeps the
-reason, but resets `closed_at` to now, which moves a bead closed earlier into
-the current `dream` window. Check the close before superseding: one that needs
-`-f` (above) is refused, and `bd supersede` then closes the bead anyway.
+**`bd supersede` closes an open bead with an EMPTY `close_reason`**, even one
+plain `bd close` refuses, and resets `closed_at` on a closed one. The table's
+two commands store the same link with neither effect.
 
 Before closing unshipped, append the findings with `bd note` — a close reason
 is one paragraph, and whatever a future attempt would otherwise re-derive

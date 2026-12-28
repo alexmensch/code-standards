@@ -691,8 +691,8 @@ cache, paces it.
    its worktree if `git worktree list` shows one, otherwise on the main
    checkout. On a session with no worktree of its own, `claude rm` removes
    only the session; the main checkout stays.
-3. Bring every open ticket under the kaizen epic into the run, whichever
-   dream filed it, without asking the user: an item from outside the tree,
+3. Bring every open ticket under the kaizen epic into the run, a deferred
+   one excepted, whichever dream filed it, without asking the user: an item from outside the tree,
    and one whose work is in another repo with that repo's main checkout
    (§ The run state). They launch ahead of every other item, whatever their
    priority; those sharing files go one after another, the next as soon as

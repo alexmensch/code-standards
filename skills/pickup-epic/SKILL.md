@@ -80,6 +80,9 @@ after every event that changes it — the tracker skill maps the operation. It
 holds what exists nowhere else:
 
 - items in the run from outside the tree, and why;
+- the kaizen tickets in the run (§ Dream), on one line of its own that
+  `scripts/unnamed-tickets.sh` reads: `KAIZEN: <full ID>, <full ID>…`, or
+  `KAIZEN: none`. Each stays on it until it closes;
 - items whose work is in another repo, each with that repo's main checkout,
   until it lands;
 - the user's own items: worked interactively in the user's own session,
@@ -700,7 +703,7 @@ cache, paces it.
    dream filed.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
    dream changed this item: <what the record says>`.
-5. Write the run state, each ticket by its full ID, then check it names
+5. Write the run state, then check its `KAIZEN:` line names
    every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
    temp file, and the run state read back from the tracker on stdin of
 

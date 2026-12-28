@@ -639,16 +639,20 @@ if [ -n "$pickup_epic" ]; then
   UT="$STATE/unnamed.json"
   jq -n '[["k", null, "epic", "open"], ["k.1", "k", "task", "open"], ["k.10", "k", "task", "in_progress"],
     ["k.2", "k", "task", "closed"], ["k.3", "k", "epic", "open"], ["moved", "k.3", "task", "open"], ["k.4", "x", "task", "open"],
-    ["k.5", "k", "task", "deferred"]]
+    ["k.5", "k", "task", "deferred"], ["t#1", "k", "task", "open"]]
     | map({id: .[0], parent: .[1], issue_type: .[2], status: .[3], title: "t"})' > "$UT"
   unnamed() { bash "$pickup_epic/unnamed-tickets.sh" "$UT" "${2:-k}" <<< "$1" | cut -f1 | paste -sd' ' -; }
-  check "unnamed-tickets: open tickets at any depth, by parent, epics, closed and deferred left out" '[ "$(unnamed "HOLDS: none")" = "k.1 k.10 moved" ]'
-  check "unnamed-tickets: a longer ID does not name a shorter one" '[ "$(unnamed "k.10, moved")" = "k.1" ]'
-  check "unnamed-tickets: an ID ending a sentence is named" '[ -z "$(unnamed "(k.1) moved: k.10.")" ]'
-  check "unnamed-tickets: an unknown epic is printed, not passed" '[[ "$(unnamed "k.1" none)" == "could not read"*"epic none is not in the export"* ]]'
+  check "unnamed-tickets: open tickets at any depth, by parent, epics, closed and deferred left out" \
+    '[ "$(unnamed "KAIZEN: none")" = "k.1 k.10 moved t#1" ]'
+  check "unnamed-tickets: a longer ID does not name a shorter one" '[ "$(unnamed "KAIZEN: k.10, moved, t#1")" = "k.1" ]'
+  check "unnamed-tickets: a ticket named on another line has not joined" '[ "$(unnamed "Dream filed k.1
+- KAIZEN: k.10 moved t#1")" = "k.1" ]'
+  check "unnamed-tickets: every ticket on the line passes" '[ -z "$(unnamed "KAIZEN: k.1, k.10, moved, t#1")" ]'
+  check "unnamed-tickets: a run state with no KAIZEN line is printed, not passed" '[[ "$(unnamed "k.1 k.10")" == *"0 KAIZEN: lines"* ]]'
+  check "unnamed-tickets: an unknown epic is printed, not passed" '[[ "$(unnamed "KAIZEN: k.1" none)" == "could not read"*"epic none is not in the export"* ]]'
   : > "$STATE/empty.json"
   check "unnamed-tickets: an empty export is printed, not passed" \
-    '[[ "$(bash "$pickup_epic/unnamed-tickets.sh" "$STATE/empty.json" k <<< "k.1")" == "could not read"* ]]'
+    '[[ "$(bash "$pickup_epic/unnamed-tickets.sh" "$STATE/empty.json" k <<< "KAIZEN: k.1")" == "could not read"* ]]'
   check "unnamed-tickets: an empty run state is printed, not passed" '[[ "$(unnamed "")" == "empty run state"* ]]'
 else
   echo "skip usage-check: pickup-epic is not installed"

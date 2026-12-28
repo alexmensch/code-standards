@@ -618,7 +618,8 @@ skill holds, except:
   and § Pre-merge sends it their later heads. Once every PR below
   the lowest unlinked one has landed: that one approved → it lands alone,
   and this step runs again once it has. Not approved → it is the bottom of a
-  new stack, which items join as members: for each unlinked PR already above
+  new stack, which items join as members: `SYNC` it, which also moves its
+  base to `<main>`, then for each unlinked PR already above
   it, bottom up, send `NOTE <item> — link your PR above #<M>` and drop its
   pre-merge entries for the new stack's members.
 - **No pre-merge inside a stack.** A member is built on every member below

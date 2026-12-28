@@ -756,10 +756,10 @@ UNRESOLVED (preflight): which way"
     ticket t-a3f8 t-other 3 2025-01-01T00:00:00Z "" "a ticket cited by its ID"
     ticket t-ep.1.1 t-ep.1 3 "$w" "" "GJ 551 under a task"
     ticket t-ep.3 t-ep 3 2025-01-01T00:00:00Z "" "GJ 551 under the epic" "2026-01-02 SAVED_QUESTION A: unchecked, answered
-2026-01-02 OWNER A1: yes
 2026-01-02 SAVED_QUESTION B: checked
 Options: 1
 Checked: main at abc
+2026-01-02 OWNER A1: yes
 2026-01-02 SAVED_QUESTION C: unchecked, withdrawn
 2026-01-03 CORRECTION: SAVED_QUESTION C withdrawn: moot
 2025-06-01 SAVED_QUESTION D: unchecked, before the window"
@@ -802,7 +802,7 @@ Checked: main at abc
   check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
   check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
     '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'
-  check "dream: a withdrawn question is not open" '[[ "$decisions" == *"t-ep.3 answers 1 corrections 1 questions 2"* ]]'
+  check "dream: a question is open until its own letter is answered or withdrawn" '[[ "$decisions" == *"t-ep.3 answers 1 corrections 1 questions 2"* ]]'
   check "dream: saved questions with no Checked: line are listed, answered or not, from the window only" \
     '[[ "$(in_section "Saved questions dated" "$out")" == "t-ep.3: SAVED_QUESTION A: unchecked, answered"$'"'\\n'"'"t-ep.3: SAVED_QUESTION C: unchecked, withdrawn" ]]'
   check "dream: a ticket filed as the last PR lands is in the window" \

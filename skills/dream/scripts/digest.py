@@ -20,6 +20,7 @@ NOTE_KINDS = {
 }
 SAVED = re.compile(r"^SAVED_QUESTION\b\s*([A-Z]{1,2}\b)?")
 WITHDRAWN = re.compile(r"^CORRECTION: SAVED_QUESTION ([A-Z]{1,2}) withdrawn\b")
+ANSWERED = re.compile(r"\b([A-Z]{1,2})\d*\b")
 ANSWER_LETTER = re.compile(r"\b[A-Z]{1,2}\d\b")
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
 NOT_IDENT = re.compile(
@@ -108,6 +109,19 @@ def parsed_notes(t):
     return parsed
 
 
+def settled(question, later):
+    """Whether a later note withdraws the question or answers it: by its letter when both carry one, else any answer."""
+    letter = (saved := SAVED.match(question)) and saved.group(1)
+    for _, body, kind in later:
+        if letter and (w := WITHDRAWN.match(body)) and w.group(1) == letter:
+            return True
+        if kind == "answer":
+            named = ANSWERED.findall(body.split(":", 1)[0])
+            if not letter or not named or letter in named:
+                return True
+    return False
+
+
 def parent_of(t):
     return t.get("parent") or "-"
 
@@ -171,15 +185,12 @@ class Window:
 
     def notes(self, t):
         """(kind, count, line) for each decision note: answers and corrections dated inside the window,
-        their date stripped; questions neither withdrawn nor followed by an OWNER note, on a ticket live in it."""
+        their date stripped; questions not settled since, on a ticket live in it."""
         live = t["id"] in self.active or self.open_at(t)
         parsed = parsed_notes(t)
-        withdrawn = {w.group(1): i for i, (_, body, _) in enumerate(parsed) if (w := WITHDRAWN.match(body))}
-        last_answer = max((i for i, (_, _, k) in enumerate(parsed) if k == "answer"), default=-1)
         for i, (m, body, kind) in enumerate(parsed):
             if kind == "question":
-                saved = SAVED.match(body)
-                if live and i > last_answer and not (saved and withdrawn.get(saved.group(1), -1) > i):
+                if live and not settled(body, parsed[i + 1:]):
                     yield kind, 1, body
             elif kind and self.dated_inside(m):
                 letters = set(ANSWER_LETTER.findall(body.split(":", 1)[0])) if kind == "answer" else ()
@@ -235,7 +246,7 @@ def decisions_section(w):
             lines += [f"{t['id']}: {l[:200]}" for _, _, l in notes]
     rows = [f"{i} " + " ".join(f"{k}s {c[k]}" for k in NOTE_KINDS) for _, i, c in sorted(tally, reverse=True)]
     return ("Decision notes in window: per ticket (answers counted by answer letter; questions still open, "
-            "not withdrawn, no OWNER note after them), then each line"), rows + ["lines:"] + lines
+            "neither answered nor withdrawn), then each line"), rows + ["lines:"] + lines
 
 
 def unchecked_section(w):

@@ -339,7 +339,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   written without the message is not recorded. The note reads `<YYYY-MM-DD>
   OWNER <letter><option>: <the answer>`; a recorded answer or fact later
   found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`.
-  `dream` reads its decisions from these two shapes.
+  A saved question's names it, `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION
+  <letter>: <what changed>`, with the whole corrected question below.
+  `dream` reads its decisions from these shapes.
 - **A wait on another item is recorded before it is reported**: record the
   dependency in the tracker, then send the message saying this item now
   waits on it. The coordinator picks pre-merge recipients from the tracker.
@@ -451,7 +453,8 @@ held back, and asked at `CONTINUE` or by the next session on the item.
 
 **Saved questions.** Every question open to the requester — asked and not
 yet answered, or held back — goes into the item's notes, one note each,
-starting `SAVED_QUESTION`: the question word for word, with its options, the
+starting `SAVED_QUESTION <letter>:`, a question never asked taking the next
+unused letter: the question word for word, with its options, the
 evidence behind them and its `Checked:` line, as § Asking about a finding
 wrote it. Only
 `WIND_DOWN`, `HIBERNATE` and `RELEASED` write them — at the message, and

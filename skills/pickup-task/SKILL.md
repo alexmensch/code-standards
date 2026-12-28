@@ -210,8 +210,9 @@ each one stands alone:
 - **Recommended option first**, marked, with the reason in its description.
 
 **Two checks against earlier answers, for every question, about a finding or
-not.** Search the tracker's `OWNER` notes, on every item, closed included, for
-the thing the question is about:
+not.** Search the tracker's `OWNER` and `CORRECTION` notes, on every item,
+closed included, for the thing the question is about. Only an answer in force
+counts: the latest, which no later note on any item supersedes.
 
 - **An option would change or conflict with an earlier answer**, on this item
   or another → the question names that answer, by item and letter, and what

@@ -228,8 +228,8 @@ fact and the command, file or probe that showed it, with the commit it was
 read at, or the time for a tracker or outside source. An option's cost is
 checked by the full build or test suite where one measures it, never
 estimated. The search for earlier answers is on the line too, with what it
-found or `none`. A fact that could not be checked is listed as `unverified`, with
-what would check it. Any record of a question not yet answered — a
+found or `none`. A fact that could not be checked is listed as `unverified`,
+with what would check it. Any record of a question not yet answered — a
 `SAVED_QUESTION` note, the coordinator's run state — keeps the line.
 
 **A question asked later than it was checked — saved, held back, or asked

@@ -528,6 +528,6 @@ check passed. Never `main` or `master`.
    ```
 
    No `on pushed head` → stop and ask.
-3. A `question:` → ask each saved question (§ The launch prompt), and end
-   the turn.
+3. A `question:` → re-check and ask each saved question (§ The launch
+   prompt). Any asked → end the turn.
 4. Continue from `next`, in the stage `phase` names.

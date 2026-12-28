@@ -211,7 +211,7 @@ def hot_files_section(w):
     filecount = collections.Counter(path for p in w.prs for path in {f["path"] for f in p["files"]})
     hot_min = max(3, round(len(w.prs) * 0.3))
     return f"Hot files (touched by >= {hot_min} PRs)", [
-        f"{c} {path}" for path, c in filecount.most_common() if c >= hot_min]
+        f"{c} {path}" for path, c in sorted(filecount.items(), key=lambda kv: (-kv[1], kv[0])) if c >= hot_min]
 
 
 def flow_section(w):

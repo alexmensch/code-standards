@@ -742,9 +742,9 @@ if [ -n "$dream" ]; then
     body: "## Follow-ups\nfile hooj.9", additions: 1, deletions: 0, files: [$f[] | {path: .}],
     mergedAt: (if $m == "" then null else $m end), mergeCommit: (if $o == "" then null else {oid: $o} end)}' \
     --args "${@:4}" > "$DS/d/pr-$1.json"; }
-  pr 1 2026-01-02T00:00:00Z "$one" a.ts README.md
-  pr 2 2026-01-03T00:00:00Z "$two" README.md
-  pr 3 2026-01-01T00:00:00Z "$one" a.ts
+  pr 1 2026-01-02T00:00:00Z "$one" a.ts README.md b.ts c.ts d.ts
+  pr 2 2026-01-03T00:00:00Z "$two" README.md a.ts b.ts c.ts d.ts
+  pr 3 2026-01-01T00:00:00Z "$one" a.ts README.md b.ts c.ts d.ts
   pr 4 "" "" a.ts
   pr 5 2026-01-04T00:00:00Z 0123456789abcdef0123456789abcdef01234567 a.ts
   jq -s '[.[] | {number, mergedAt}]' "$DS/d"/pr-[123].json > "$DS/d/list.json"
@@ -811,6 +811,8 @@ Checked: main at abc
     '[[ "$(DREAM_LIST=full-recent.json digest last 2)" == *"stopped before the window"* ]]'
   check "dream: a range refuses a full list that starts above it" \
     '[[ "$(DREAM_LIST=full-range.json digest 1..600)" == *"stopped before the window"* ]]'
+  check "dream: tied hot files are listed by path" \
+    '[ "$(in_section "Hot files" "$(digest 1..3)" | tr "\n" " " | xargs)" = "3 README.md 3 a.ts 3 b.ts 3 c.ts 3 d.ts" ]'
   ids=$(in_section "Recurring identifiers" "$out")
   check "dream: an identifier in 3 tickets under 2 epics recurs" '[[ "$ids" == "HIP 27989 (3 tickets, 2 epics)"* ]]'
   check "dream: two tasks under one epic are one epic" '[[ "$ids" != *"GJ 551"* ]]'

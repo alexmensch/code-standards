@@ -259,10 +259,11 @@ command line. Supply either one `-r` for all IDs, or exactly one per ID.
 
 `--suggest-next` lists newly unblocked beads · `--claim-next` claims the next
 one · `-f/--force` closes pinned beads, unsatisfied gates, a bead with open
-blockers, or an epic with open children. Plain `bd close` refuses these with
-exit 1, but a multi-ID close exits 0 if any ID closed: read its output for
-`cannot`. For an epic, move or close the children first: a forced close leaves
-them open under it.
+blockers, or an epic with open children. Plain `bd close` refuses a pinned bead,
+open blockers (an open gate counts) and open children with exit 1, but a
+multi-ID close exits 0 if any ID closed: read its output for `cannot`. For an
+epic, move or close the children first: a forced close leaves them open under
+it.
 
 ### There is no close type — the reason IS the type
 
@@ -286,8 +287,8 @@ words name the outcome, and pick the operation that matches the intent:
 with the new reason.** The stored reason stays as it was, empty included. To
 change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
 survive both, and `closed_at` resets to now, which moves an old close into the
-current `dream` window. Check the close: one that needs `-f` (above) is refused after the
-reopen succeeded, leaving the bead open with no reason.
+current `dream` window. Check the close: one that needs `-f` (above) is refused
+after the reopen succeeded, leaving the bead open with no reason.
 
 **`bd supersede` closes an open bead with an EMPTY `close_reason`**, even one
 plain `bd close` refuses, and resets `closed_at` on a closed one. The table's

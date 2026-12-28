@@ -35,7 +35,8 @@ on the critical path.
 | Claims, the dependencies the user approves and the epic goals the user gives at preflight (§ 3), closing a sub-epic once all its children are closed, the run state, the coordinator field | the coordinator |
 
 Invoking this authorises only the coordinator's rows, for items in the tree under
-the named epic and items the user brings into the run, and: filing an item
+the named epic, items the user brings into the run and the kaizen epic's
+open tickets (§ Dream), and: filing an item
 under the named epic for such work that has none (§ 5), launching workers
 and dream sessions (§ Dream),
 stopping and removing their sessions (§ Removing a worker's session), and
@@ -157,6 +158,11 @@ The tracker skill maps all three operations.
   satisfied** everywhere this skill ranks, fills or relaunches: its content
   is final, and § Pre-merge carries it into the dependent's branch. A PR
   awaiting smoke (§ Smoke wait) is not approved.
+- **The kaizen epic's open tickets**, at every depth, when the project has a
+  `*-dream` extension: load it for the kaizen (continuous-improvement)
+  epic's ID. One not yet in the run — left over, or filed since — joins it
+  as § Dream's **Done** step 3 says, except while the run state is marked
+  `DREAM PAUSE`.
 - **Open PRs** naming an item in the tree or the run:
   `gh pr list --state open --json number,title,headRefName,body`. Also
   **merged PRs whose items are still open or whose worker still runs**: a
@@ -172,7 +178,9 @@ the user's-own list → ask the user whether it is another session's work or sho
 
 ## 2. Rank
 
-Among items with no open blocker (§ 1 says which count as satisfied):
+Among items with no open blocker (§ 1 says which count as satisfied), kaizen
+tickets come before every other item (§ Dream, **Done** step 3). Then, and
+among themselves:
 
 1. **Unblocks the most** — open items waiting on it, directly or through
    others. Priority alone often ties across a whole epic.
@@ -377,7 +385,8 @@ mid-work — until it is awaiting smoke or its PR is approved (§ 7.1). From
 then until it lands its pace is the user's, and it holds none, whatever it
 still owes: a smoke's fix, a `LANDING_FIX`, a `SYNC` whose conflict goes to
 the user. A slot is free while the items
-holding one number fewer than the cap. Fill it: first hibernated items
+holding one number fewer than the cap. Fill it: first kaizen tickets
+(§ Dream), then hibernated items
 whose relaunch event has happened, then rank, preflight, launch. A slot still free with nothing launching → tell the user each
 candidate and why it cannot start: blocked by X, not ready (§ 3), a lane
 hold, parked on X. Nothing in the tree launchable → also propose the items
@@ -682,11 +691,26 @@ cache, paces it.
    its worktree if `git worktree list` shows one, otherwise on the main
    checkout. On a session with no worktree of its own, `claude rm` removes
    only the session; the main checkout stays.
-3. Bring each ticket it filed into the run as an item from outside the tree,
-   filed by the dream; it ranks with the rest (§ 2).
+3. Bring every open ticket under the kaizen epic into the run, whichever
+   dream filed it, without asking the user: an item from outside the tree,
+   and one whose work is in another repo with that repo's main checkout
+   (§ The run state). They launch ahead of every other item, whatever their
+   priority; those sharing files go one after another, the next as soon as
+   the one before lands. With no kaizen epic, the same for each ticket this
+   dream filed.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
    dream changed this item: <what the record says>`.
-5. Clear `DREAM PAUSE`, act on the recorded reports, then § 1.
+5. Write the run state, each ticket by its full ID, then check it names
+   every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
+   temp file, and the run state read back from the tracker on stdin of
+
+   ```bash
+   bash <this skill's folder>/scripts/unnamed-tickets.sh <export> <kaizen epic>
+   ```
+
+   A ticket printed → step 3 for it, and check again; a failure printed →
+   ask the user. Nothing printed, or no kaizen epic to check → clear
+   `DREAM PAUSE`, act on the recorded reports, then § 1.
 
 **Hibernated while paused**, by request or a usage limit: § Hibernate step 2
 also removes `dream-<epic>` (§ Removing a worker's session), and the run
@@ -1113,8 +1137,7 @@ is § Hibernate's trigger. Then:
   `dream-<epic>` → § Dream's hibernated-while-paused step;
 - the run state is marked `WINDING DOWN` or `HIBERNATED` → clear the mark, and relaunch (§ 5)
   each item hibernated with `resume`, and each whose relaunch event
-  happened meanwhile, ahead of new items, while a slot is free (§ 6 fill
-  step).
+  happened meanwhile, in the fill step's order, while a slot is free (§ 6).
 
 ## Deviations — stop and ask
 

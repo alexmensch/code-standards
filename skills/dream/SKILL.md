@@ -147,7 +147,7 @@ was interrupted: carry on from it — never redo a write it names — and read
 its carried entries as the previous record's.
 
 The record is the only history the next dream reads, and what
-`pickup-epic` reads to bring the filed tickets into its run.
+`pickup-epic` reads to learn which tickets the dream filed and wrote.
 
 Launched by `pickup-epic`, end by telling the owner to tell the coordinator
 the dream is done.

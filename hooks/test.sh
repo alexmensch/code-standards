@@ -644,7 +644,10 @@ if [ -n "$pickup_epic" ]; then
   check "unnamed-tickets: open tickets at any depth, by parent, epics and closed left out" '[ "$(unnamed "HOLDS: none")" = "k.1 k.10 moved" ]'
   check "unnamed-tickets: a longer ID does not name a shorter one" '[ "$(unnamed "k.10, moved")" = "k.1" ]'
   check "unnamed-tickets: an ID ending a sentence is named" '[ -z "$(unnamed "(k.1) moved: k.10.")" ]'
-  check "unnamed-tickets: an unknown epic is printed, not passed" '[[ "$(unnamed "k.1" none)" == "could not read"* ]]'
+  check "unnamed-tickets: an unknown epic is printed, not passed" '[[ "$(unnamed "k.1" none)" == "could not read"*"epic none is not in the export"* ]]'
+  : > "$STATE/empty.json"
+  check "unnamed-tickets: an empty export is printed, not passed" \
+    '[[ "$(bash "$pickup_epic/unnamed-tickets.sh" "$STATE/empty.json" k <<< "k.1")" == "could not read"* ]]'
   check "unnamed-tickets: an empty run state is printed, not passed" '[[ "$(unnamed "")" == "empty run state"* ]]'
 else
   echo "skip usage-check: pickup-epic is not installed"

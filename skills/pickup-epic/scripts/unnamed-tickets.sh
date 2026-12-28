@@ -7,11 +7,12 @@ set -uo pipefail
 [ $# -eq 2 ] || { echo "usage: unnamed-tickets.sh <export.json> <epic> < <run state>"; exit 1; }
 state=$(cat)
 [ -n "$state" ] || { echo "empty run state on stdin"; exit 1; }
-jq -r --arg epic "$2" --arg state "$state" '
-  . as $all
-  | if any($all[]; .id == $epic) then . else error("epic not in the export") end
+out=$(jq -nr --arg epic "$2" --rawfile state /dev/stdin '
+  input as $all
+  | if any($all[]; .id == $epic) then . else error("epic \($epic) is not in the export") end
   | def under: .id as $id | $all[] | select(.parent == $id) | ., under;
   ($state | [scan("[A-Za-z0-9_-]+(?:\\.[A-Za-z0-9_-]+)*")]) as $named
   | $all[] | select(.id == $epic) | under
   | select(.issue_type != "epic" and .status != "closed") | select(.id | IN($named[]) | not)
-  | "\(.id)\t\(.title)"' "$1" 2>/dev/null || { echo "could not read $2's tickets from $1"; exit 1; }
+  | "\(.id)\t\(.title)"' "$1" <<< "$state" 2>&1) || { echo "could not read $2's tickets from $1: $out"; exit 1; }
+[ -z "$out" ] || printf '%s\n' "$out"

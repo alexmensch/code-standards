@@ -209,12 +209,25 @@ each one stands alone:
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
+**Two checks against earlier answers, for every question, about a finding or
+not.** Search the tracker's `OWNER` notes, on every item, closed included, for
+the thing the question is about:
+
+- **An option would change or conflict with an earlier answer**, on this item
+  or another → the question names that answer, by item and letter, and what
+  the option changes in it.
+- **An earlier question already asked which source, or which option, comes
+  first for another field of the same thing** → this is a design question.
+  Ask for one order shared by all its fields, or for a design ticket, never
+  for this field alone.
+
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
 fact and the command, file or probe that showed it, with the commit it was
 read at, or the time for a tracker or outside source. An option's cost is
 checked by the full build or test suite where one measures it, never
-estimated. A fact that could not be checked is listed as `unverified`, with
+estimated. The search for earlier answers is on the line too, with what it
+found or `none`. A fact that could not be checked is listed as `unverified`, with
 what would check it. Any record of a question not yet answered — a
 `SAVED_QUESTION` note, the coordinator's run state — keeps the line.
 
@@ -318,7 +331,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | Kind | Send when |
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
-| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below) |
+| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, and the item it belongs to — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator) |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
@@ -359,6 +372,14 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   item and carry on under it as it now reads. A change that conflicts with
   work already done is a question for the requester (§ Asking about a
   finding).
+- **`MOVE_CHECK <item> — clear | held by <X>: <where X has it>`** → the
+  coordinator's reply to a `NEEDS_INPUT` with a `MOVES:` line. Until it
+  arrives, put none of that message's questions to the requester; carry on
+  with work that doesn't depend on them, or end the turn. `clear` → ask them.
+  `held by <X>` → correct the question with that fact, as § Asking about a
+  finding does for a changed one. No longer a question → withdraw it with
+  `UNBLOCKED`. Still one → it names X as holding the work: send
+  `NEEDS_INPUT` again without the `MOVES:` line, and ask.
 - **`PULL_PING <item>`** → in a pull wait, reply `PULL_ETA` with the
   command's current ETA, from its progress output; awaiting smoke with no
   command running, `PULL_ETA <item> — awaiting smoke`. End the turn.

@@ -284,16 +284,14 @@ words name the outcome, and pick the operation that matches the intent:
 **`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
 with the new reason.** The stored reason stays as it was, empty included. To
 change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
-survive both. Check that the close succeeded: a bead with open blockers or open
-children reopens, then refuses a close without `-f`, and stays open with no
-reason.
+survive both. Check the close: one that needs `-f` (above) is refused after the
+reopen succeeded, leaving the bead open with no reason.
 
 **`bd supersede` closes an open bead with an EMPTY `close_reason`**, so close
 with the reason first; superseding a closed bead adds the link and keeps the
 reason, but resets `closed_at` to now, which moves a bead closed earlier into
-the current `dream` window. Check that the close succeeded before superseding: a bead with open
-blockers or open children refuses it without `-f`, while `bd supersede` closes
-that bead regardless.
+the current `dream` window. Check the close before superseding: one that needs
+`-f` (above) is refused, and `bd supersede` then closes the bead anyway.
 
 Before closing unshipped, append the findings with `bd note` — a close reason
 is one paragraph, and whatever a future attempt would otherwise re-derive

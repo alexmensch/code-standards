@@ -267,7 +267,7 @@ prompt started, not requests from a third party. Load the project's
   `PREMERGE` comes from #M or
   the PRs below it: this branch is built on them.
   **` — stacked on #<M>, unlinked`**, or a `NOTE` that the stack closed
-  before this item's PR opened: the same branch and `--base <base>`, but link
+  before this item's PR was linked: the same branch and `--base <base>`, but link
   the PR into no stack until a `NOTE` says to link it above a named PR. Until
   then #M and the PRs below it count as pre-merged into this branch, and
   `PREMERGE` comes from them as from any PR.

@@ -604,13 +604,16 @@ skill holds, except:
   when the user, told that it is closed, names an item to add: record
   `re-opened for <item>`, dropped once that item's PR is linked or the item
   leaves the run, and tell them which approved PRs will wait for it. A
-  re-opened stack leaves the landing queue.
+  re-opened stack leaves the landing queue. A PR whose linking crossed the
+  closing is no addition: its worker unstacks the stack and links the
+  approved members again without it (the `gh-stack` skill), and it is an
+  unlinked item from then on.
 - **Building on a closed stack.** The item launches, or relaunches with no
   PR open, with ` — stacked on #<M>, unlinked`, `#<M>` being the stack's top
   or the highest unlinked PR already on it: its PR is based on #M's branch
-  and joins no stack. A worker already launched as a member, with no PR open
-  when the stack closes, gets `NOTE <item> — the stack closed: open your PR
-  unlinked`. Record every unlanded PR below an unlinked item as pre-merged
+  and joins no stack. A worker already launched as a member, its PR not
+  linked when the stack closes, gets `NOTE <item> — the stack closed: leave
+  your PR unlinked`. Record every unlanded PR below an unlinked item as pre-merged
   into it, at the head its branch contains: § 7.2 then lands it after them,
   and § Pre-merge sends it their later heads. Once the closed stack lands,
   the lowest unlinked PR is the bottom of a new stack, which items join as

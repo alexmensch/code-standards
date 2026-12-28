@@ -269,7 +269,7 @@ leaves them open under it.
 carries no `wont_do`. Valid statuses: `open in_progress blocked deferred closed
 pinned hooked`. So a close that is *not* a completion — abandoned, superseded,
 invalid, obsoleted — has only one place to say so: say it in the first line of
-`-r`, since that line is what `bd show` and `bd list` surface.
+`-r`, since that line is what `bd show` surfaces.
 
 Asked for "the appropriate close type", answer with a reason whose opening
 words name the outcome, and pick the operation that matches the intent:

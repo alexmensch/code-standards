@@ -83,9 +83,11 @@ it got there:
 - **Under the fixed headings below**, each used at most once, exactly as
   written, and left out while it has nothing under it. No other heading, and
   no text above the first.
-- **One entry per item under a heading, rewritten in place.** A new head,
-  hold, session or answer replaces the old text; nothing is marked as
-  superseded or as outranking other text.
+- **One entry per item under a heading, rewritten in place.** An entry is one
+  line, `- <key>: <text>`, further lines indented; its key is the item, PR,
+  question letter or session it is about, written the same way each time. A
+  new head, hold, session or answer replaces the old text; nothing is marked
+  as superseded or as outranking other text.
 - **An item's entries are deleted** when it lands — its PR stays under
   `## Landed since the last dream` — or leaves the run.
 - **An answered question's entry is deleted** once the answer is in the

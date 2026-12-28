@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks a staged run state against the fixed headings SKILL.md § The run state lists, and the size limit.
+# Checks a staged run state against SKILL.md § The run state: its fixed headings, one entry per key under each, and the size limit.
 # Usage: run-state-check.sh <file>   prints each fault and exits 1; prints nothing and exits 0 when it may be written.
 
 set -uo pipefail
@@ -19,7 +19,12 @@ faults=$(
       headed = 1
       if (!($0 in known)) print "unknown heading: " $0
       else if (++seen[$0] == 2) print "repeated heading: " $0
+      heading = $0
       next
+    }
+    headed && /^[^ \t:][^:]*:/ {
+      key = $0; sub(/^- /, "", key); sub(/:.*/, "", key)
+      if (++entries[heading, key] == 2) print "repeated entry under " heading ": " key
     }
     !headed && /[^ \t]/ {print "text before the first heading: " substr($0, 1, 80); headed = 1}
     END {if (!headed) print "no heading in the run state"}' "$1" \

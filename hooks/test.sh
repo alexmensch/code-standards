@@ -681,6 +681,21 @@ exit 1" ]'
   check "run-state-check: text above the first heading is refused" \
     '[[ "$(state_check "CURRENT, outranks everything below
 $sample")" == "text before the first heading: CURRENT"*"exit 1" ]]'
+  check "run-state-check: a second entry for one key under a heading is refused, named" \
+    '[ "$(state_check "$sample
+- k.10: held again")" = "repeated entry under ## Holds: k.10
+exit 1" ]'
+  check "run-state-check: one key under two headings passes, as do indented lines" \
+    '[ "$(state_check "$sample
+  note: a
+  note: b
+## Hibernated items
+- k.10: resume")" = "exit 0" ]'
+  check "run-state-check: a second KAIZEN line is refused" \
+    '[ "$(state_check "## Kaizen
+KAIZEN: k.1
+- KAIZEN: k.10")" = "repeated entry under ## Kaizen: KAIZEN
+exit 1" ]'
   # sized <characters> — a record of exactly that many, the newline included, in two-byte characters
   sized() { printf '## Holds\n%s' "$(jq -nr --argjson n "$(($1 - 10))" '"é" * $n')"; }
   check "run-state-check: the size limit counts characters, not bytes" '[ "$(state_check "$(sized 16000)")" = "exit 0" ]'

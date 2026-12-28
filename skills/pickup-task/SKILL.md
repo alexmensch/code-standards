@@ -462,7 +462,7 @@ held back, and asked at `CONTINUE` or by the next session on the item.
 
 **Saved questions.** Every question open to the requester — asked and not
 yet answered, or held back — goes into the item's notes, one note each,
-starting `<YYYY-MM-DD> SAVED_QUESTION <letter>:`, a question never asked
+starting `<YYYY-MM-DD> SAVED_QUESTION <letter>:`, one with no letter yet
 taking the next unused letter: the question word for word, with its options, the
 evidence behind them and its `Checked:` line, as § Asking about a finding
 wrote it. Only

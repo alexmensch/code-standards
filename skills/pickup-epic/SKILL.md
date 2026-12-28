@@ -615,10 +615,11 @@ skill holds, except:
   linked when the stack closes, gets `NOTE <item> — the stack closed: leave
   your PR unlinked`. Record every unlanded PR below an unlinked item as pre-merged
   into it, at the head its branch contains: § 7.2 then lands it after them,
-  and § Pre-merge sends it their later heads. Once the closed stack lands,
-  the lowest unlinked PR is the bottom of a new stack, which items join as
-  members while it is not approved. For each unlinked PR already above it,
-  bottom up, send `NOTE <item> — link your PR above #<M>` and drop its
+  and § Pre-merge sends it their later heads. Once every PR below
+  the lowest unlinked one has landed: that one approved → it lands alone,
+  and this step runs again once it has. Not approved → it is the bottom of a
+  new stack, which items join as members: for each unlinked PR already above
+  it, bottom up, send `NOTE <item> — link your PR above #<M>` and drop its
   pre-merge entries for the new stack's members.
 - **No pre-merge inside a stack.** A member is built on every member below
   it. In place of `PREMERGE`, § Pre-merge's procedure for an approved

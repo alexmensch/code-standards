@@ -276,13 +276,16 @@ words name the outcome, and pick the operation that matches the intent:
 | Shipped | `bd close <id> -r "Shipped in PR #N"` |
 | Abandoned, may return | `bd close <id> -r "Not done — abandoned unshipped. <why>"` |
 | Coming back on a known date | `bd defer <id> --until=<date>` — stays open, hidden from `bd ready` |
-| Replaced by another bead | `bd supersede <id> --with=<new-id>`, then `bd close <id> -r ...` |
+| Replaced by another bead | `bd close <id> -r "Superseded by <new-id> — ..."`, then `bd supersede <id> --with=<new-id>` |
 
-**`bd supersede` closes the bead with an EMPTY `close_reason`.** It writes the
-replacement link and nothing a reader sees in `bd show` / `bd list`, which is
-where a close's outcome is meant to live. Follow it with
-`bd close <id> -r "Superseded by <new-id> — ..."`; `bd close` accepts an
-already-closed bead and fills the reason in place, no reopen needed.
+**`bd close` on an already-closed bead changes nothing, yet prints `✓ Closed`
+with the new reason.** The stored reason stays as it was, empty included. To
+change it: `bd reopen <id>`, then `bd close <id> -r "..."`; dependency links
+survive both.
+
+**`bd supersede` closes an open bead with an EMPTY `close_reason`**, so close
+with the reason first; superseding a closed bead adds the link and keeps the
+reason.
 
 Before closing unshipped, append the findings with `bd note` — a close reason
 is one paragraph, and whatever a future attempt would otherwise re-derive

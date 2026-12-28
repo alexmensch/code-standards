@@ -229,6 +229,9 @@ line, check its facts as for a new question.
 - **One changed** → correct the question and its `Checked:` line where it is
   recorded — a saved question by a `CORRECTION` note (§ Reporting to the
   coordinator), the coordinator's in its run state — then ask that.
+- **No longer a question** — the change makes it moot, or the written rules
+  now settle it → do not ask. Record it as withdrawn, and why, in the same
+  place, and carry on.
 
 Each answer is approval for that finding's fix: apply it under the rules
 above, one commit per finding.
@@ -299,8 +302,8 @@ prompt started, not requests from a third party. Load the project's
   § Never decide for the requester; a later note recording their answer
   settles it. An open decision so noted does not fail § 2: it is asked, not
   refused.
-- **A `SAVED_QUESTION` note with no later answer is a saved question** (§ Hand
-  off), on any launch, a resume or a fresh one. Its text is the note's, or
+- **A `SAVED_QUESTION` note not since answered or withdrawn is a saved
+  question** (§ Hand off), on any launch, a resume or a fresh one. Its text is the note's, or
   that of a later `CORRECTION` to it. Re-check it as § Asking about a finding
   says, then ask it, `NEEDS_INPUT` first.
 - **Never merge, and never touch the main checkout.** Landing belongs to the
@@ -340,7 +343,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   OWNER <letter><option>: <the answer>`; a recorded answer or fact later
   found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`.
   A saved question's names it, `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION
-  <letter>: <what changed>`, with the whole corrected question below.
+  <letter>: <what changed>`, with the whole corrected question below;
+  one withdrawn gets `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION <letter>
+  withdrawn: <why>`, which settles it as an answer does.
   `dream` reads its decisions from these shapes.
 - **A wait on another item is recorded before it is reported**: record the
   dependency in the tracker, then send the message saying this item now
@@ -459,7 +464,8 @@ evidence behind them and its `Checked:` line, as § Asking about a finding
 wrote it. Only
 `WIND_DOWN`, `HIBERNATE` and `RELEASED` write them — at the message, and
 for each question held back after it — never ordinary work. A question
-already in a `SAVED_QUESTION` note with no later answer is not written again.
+already in a `SAVED_QUESTION` note not since answered or withdrawn is not
+written again.
 The answer is recorded as any is (§ Reporting to the coordinator), and that note
 settles it.
 
@@ -486,7 +492,7 @@ settles it.
    premerged: <each #M and the head merged, from PREMERGE> | none
    done: <what is committed and pushed>
    next: <the next step, concrete enough to start on>
-   question: <the first line of each unanswered `SAVED_QUESTION` note> | none
+   question: <the first line of each `SAVED_QUESTION` note not since answered or withdrawn> | none
    findings: <each review finding: number, one line, fixed in <sha> | awaiting answer | deferred to <id>> | none
    ```
 

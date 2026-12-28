@@ -127,9 +127,9 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Holds` — each with its reason and what lifts it;
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
-- `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
-  `UNBLOCKED`, each with the work its `MOVES:` line names, if any (§ 6 Move
-  check);
+- `## Waiting on the user` — workers with a `NEEDS_INPUT` the user was
+  told of and no later `UNBLOCKED`, each with the work its `MOVES:` line
+  names, if any (§ 6 Move check), kept until that question is settled;
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
   `PULL_ETA`;
@@ -426,7 +426,8 @@ work § The run state lists for it. Then reply, in the same turn:
 - **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
   the run state's entry naming the work.
 - **One has it, or has asked for it and is not answered** → `MOVE_CHECK
-  <item> — held by <X>: <where X has it>`, and nothing to the user.
+  <item> — held by <X>: <where X has it>`, and nothing to the user or in
+  the run state.
 
 Report to the user only what changes what they do next: a question, a
 landing to approve, a hold, a deviation, a free slot left empty. Never

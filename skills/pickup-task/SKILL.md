@@ -331,7 +331,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | Kind | Send when |
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
-| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator) |
+| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator). It goes in a `NEEDS_INPUT` of its own; other questions are sent and asked as usual |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
@@ -374,11 +374,12 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   finding).
 - **`MOVE_CHECK <item> — clear | held by <X>: <where X has it>`** → the
   coordinator's reply to a `NEEDS_INPUT` with a `MOVES:` line. Until it
-  arrives, put none of that message's questions to the requester; carry on
-  with work that doesn't depend on them, or end the turn. `clear` → ask them.
+  arrives, do not put that question to the requester; carry on with work that
+  doesn't depend on it, or end the turn. `clear` → ask it.
   `held by <X>` → correct the question with that fact, as § Asking about a
-  finding does for a changed one. No longer a question → withdraw it with
-  `UNBLOCKED`. Still one → it names X and where X has the work: add X to the
+  finding does for a changed one. No longer a question → withdraw it, with
+  `UNBLOCKED` only if a handoff named it: the coordinator recorded nothing
+  else for it. Still one → it names X and where X has the work: add X to the
   `MOVES:` line, send `NEEDS_INPUT` again, and wait for its `MOVE_CHECK`.
 - **`PULL_PING <item>`** → in a pull wait, reply `PULL_ETA` with the
   command's current ETA, from its progress output; awaiting smoke with no

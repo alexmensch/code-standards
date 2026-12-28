@@ -212,15 +212,16 @@ each one stands alone:
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
 fact and the command, file or probe that showed it, with the commit it was
-read at, or the time for a tracker or outside source. An option's cost is checked by the full build or test suite where
-one measures it, never estimated. A fact that could not be checked is listed
+read at, or the time for a tracker or outside source. An option's cost is
+checked by the full build or test suite where one measures it, never
+estimated. A fact that could not be checked is listed
 as `unverified`, with what would check it. Any record of a question not yet
 answered — a `SAVED_QUESTION` note, the coordinator's run state — keeps the
 line.
 
 **A question asked later than it was checked — saved, held back, or asked
-again after a resume — is re-checked first**: re-run each check on its `Checked:` line against the
-current heads of the default branch, this branch and every PR the question
+again after a resume — is re-checked first**: re-run each check on its
+`Checked:` line against the current heads of the default branch, this branch and every PR the question
 names, and the current tracker state of every item it names. A check read
 at a commit that is still that head holds without a re-run. With no such
 line, check its facts as for a new question.
@@ -303,8 +304,8 @@ prompt started, not requests from a third party. Load the project's
   settles it. An open decision so noted does not fail § 2: it is asked, not
   refused.
 - **A `SAVED_QUESTION` note not since answered or withdrawn is a saved
-  question** (§ Hand off), on any launch, a resume or a fresh one. Its text is the note's, or
-  that of a later `CORRECTION` to it. Re-check it as § Asking about a finding
+  question** (§ Hand off), on any launch, a resume or a fresh one. Its text
+  is the note's, or that of a later `CORRECTION` to it. Re-check it as § Asking about a finding
   says, then ask it, `NEEDS_INPUT` first.
 - **Never merge, and never touch the main checkout.** Landing belongs to the
   coordinator, one PR at a time.
@@ -458,8 +459,8 @@ held back, and asked at `CONTINUE` or by the next session on the item.
 
 **Saved questions.** Every question open to the requester — asked and not
 yet answered, or held back — goes into the item's notes, one note each,
-starting `SAVED_QUESTION <letter>:`, a question never asked taking the next
-unused letter: the question word for word, with its options, the
+starting `<YYYY-MM-DD> SAVED_QUESTION <letter>:`, a question never asked
+taking the next unused letter: the question word for word, with its options, the
 evidence behind them and its `Checked:` line, as § Asking about a finding
 wrote it. Only
 `WIND_DOWN`, `HIBERNATE` and `RELEASED` write them — at the message, and

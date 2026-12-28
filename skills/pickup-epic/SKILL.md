@@ -32,10 +32,11 @@ on the critical path.
 | `SAVED_QUESTION` notes | the worker, on `WIND_DOWN`, `HIBERNATE` or `RELEASED` (`pickup-task` § Hand off) |
 | A dream's ticket edits, the tickets it files, its record | the dream session (`dream` § 4–5) |
 | The main checkout, merges, post-landing steps | the coordinator |
-| Claims, the dependencies the user approves and the epic goals the user gives at preflight (§ 3), closing a sub-epic once all its children are closed, the run state, the coordinator field | the coordinator |
+| Claims, the dependencies the user approves and the epic goals the user gives at preflight (§ 3), closing a sub-epic once all its children are closed (§ 8), the run state, the coordinator field | the coordinator |
 
 Invoking this authorises only the coordinator's rows, for items in the tree under
-the named epic and items the user brings into the run, and: filing an item
+the named epic, items the user brings into the run and the kaizen epic's
+open tickets (§ Dream), and: filing an item
 under the named epic for such work that has none (§ 5), launching workers
 and dream sessions (§ Dream),
 stopping and removing their sessions (§ Removing a worker's session), and
@@ -79,6 +80,9 @@ after every event that changes it — the tracker skill maps the operation. It
 holds what exists nowhere else:
 
 - items in the run from outside the tree, and why;
+- the kaizen tickets in the run (§ Dream), on one line of its own that
+  `scripts/unnamed-tickets.sh` reads: `KAIZEN: <full ID>, <full ID>…`, or
+  `KAIZEN: none`. Each stays on it until it closes;
 - items whose work is in another repo, each with that repo's main checkout,
   until it lands;
 - the user's own items: worked interactively in the user's own session,
@@ -100,7 +104,9 @@ holds what exists nowhere else:
   answered;
 - landing approvals given and the landing queue;
 - stacks the user chose (§ Stacks): each one's members bottom first — item,
-  PR, branch — and the items the user named to land in it. A restructure
+  PR, branch — the items the user named to land in it, each unlinked
+  item with the PR it is built on, and `re-opened for <item>` for each item
+  the user adds to a closed one (§ Stacks). A restructure
   re-allocates a stack's number, so it is read from any member when needed
   (`gh-stack` § Finding the stack);
 - pre-merges sent (§ 7 Pre-merge): each later item, the approved PR, and
@@ -156,6 +162,11 @@ The tracker skill maps all three operations.
   satisfied** everywhere this skill ranks, fills or relaunches: its content
   is final, and § Pre-merge carries it into the dependent's branch. A PR
   awaiting smoke (§ Smoke wait) is not approved.
+- **The kaizen epic's open tickets**, at every depth, when the project has a
+  `*-dream` extension: load it for the kaizen (continuous-improvement)
+  epic's ID. One not yet in the run — left over, or filed since — joins it
+  as § Dream's **Done** step 3 says, except while the run state is marked
+  `DREAM PAUSE`.
 - **Open PRs** naming an item in the tree or the run:
   `gh pr list --state open --json number,title,headRefName,body`. Also
   **merged PRs whose items are still open or whose worker still runs**: a
@@ -171,7 +182,9 @@ the user's-own list → ask the user whether it is another session's work or sho
 
 ## 2. Rank
 
-Among items with no open blocker (§ 1 says which count as satisfied):
+Among items with no open blocker (§ 1 says which count as satisfied), kaizen
+tickets come before every other item (§ Dream, **Done** step 3). Then, and
+among themselves:
 
 1. **Unblocks the most** — open items waiting on it, directly or through
    others. Priority alone often ties across a whole epic.
@@ -271,8 +284,9 @@ measured from real diffs as workers push, and a merge conflict is reported
 only when git reports one. A lane the run state lists as holding an
 unlanded pre-merge shows that PR's files as its own: take its files from
 `git diff --no-renames --name-only <the pre-merged head>...origin/<its
-branch>` instead. A stack member's worktree
-and branch lines show every member below it as its own the same way: take
+branch>` instead. The worktree
+and branch lines of a stack member, or of an unlinked item (§ Stacks), show
+every PR below it as its own the same way: take
 them from `origin/<its base branch>...` in place of `origin/<main>...`.
 
 ## 4. Kickoff
@@ -311,7 +325,9 @@ gets ` — UNRESOLVED in notes` appended after any ` — tracker in` and
 
 A hibernated item (§ Hand-off) keeps its claim and was preflighted at its
 first launch: relaunch it with ` — resume from handoff` appended to that
-prompt, and check only its lane, from its pushed branch.
+prompt, and check only its lane, from its pushed branch. Its ` — stacked on`
+suffix is the one the run state's stack entry gives now, not the first
+launch's.
 
 Right after any launch, send the worker `PREMERGE` for each approved,
 unlanded PR it waits on or shares a file with (§ 7 Pre-merge) whose head it
@@ -375,7 +391,8 @@ mid-work — until it is awaiting smoke or its PR is approved (§ 7.1). From
 then until it lands its pace is the user's, and it holds none, whatever it
 still owes: a smoke's fix, a `LANDING_FIX`, a `SYNC` whose conflict goes to
 the user. A slot is free while the items
-holding one number fewer than the cap. Fill it: first hibernated items
+holding one number fewer than the cap. Fill it: first kaizen tickets
+(§ Dream), then hibernated items
 whose relaunch event has happened, then rank, preflight, launch. A slot still free with nothing launching → tell the user each
 candidate and why it cannot start: blocked by X, not ready (§ 3), a lane
 hold, parked on X. Nothing in the tree launchable → also propose the items
@@ -581,6 +598,33 @@ skill holds, except:
   ` — tracker in` suffix, `#<M>` being the member directly below it — the
   stack's top at launch, or the PR it starts from. The worker builds on #M's
   branch and links its PR above #M (`pickup-task` § The launch prompt).
+- **A closed stack takes no new member.** A stack is **closed** while every
+  open member is approved and its run-state entry has no `re-opened for`.
+  An item the user named for it that has no linked
+  PR yet does not hold it open: at the closing, tell the user which items it
+  leaves out. It re-opens only when a member's approval is withdrawn, or
+  when the user insists that it wait for an item, at the closing, later or
+  in advance: warn them which approved PRs will wait for that item, and
+  record `re-opened for <item>`, dropped once that item's PR is linked or
+  the item leaves the run. Naming an item for the stack is not insisting. A
+  re-opened stack leaves the landing queue. A PR whose linking crossed the
+  closing is no addition: its worker unstacks the stack and links the
+  approved members again without it (the `gh-stack` skill), and it is an
+  unlinked item from then on.
+- **Building on a closed stack.** The item launches, or relaunches with no
+  PR open, with ` — stacked on #<M>, unlinked`, `#<M>` being the stack's top
+  or the highest unlinked PR already on it: its PR is based on #M's branch
+  and joins no stack. A worker already launched as a member, its PR not
+  linked when the stack closes, gets `NOTE <item> — the stack closed: leave
+  your PR unlinked`. Record every unlanded PR below an unlinked item as pre-merged
+  into it, at the head its branch contains: § 7.2 then lands it after them,
+  and § Pre-merge sends it their later heads. Once every PR below
+  the lowest unlinked one has landed: that one approved → it lands alone,
+  and this step runs again once it has. Not approved → it is the bottom of a
+  new stack, which items join as members: `SYNC` it, which also moves its
+  base to `<main>`, then for each unlinked PR already above
+  it, bottom up, send `NOTE <item> — link your PR above #<M>` and drop its
+  pre-merge entries for the new stack's members.
 - **No pre-merge inside a stack.** A member is built on every member below
   it. In place of `PREMERGE`, § Pre-merge's procedure for an approved
   member #N sends `SYNC #<member>` to each member above it whose branch
@@ -592,9 +636,8 @@ skill holds, except:
   `origin/<#N's base branch>` as the main ref, for § Pre-merge's reason.
   Lanes outside the stack get `PREMERGE` as usual.
 - **Approval.** Each member is asked at its `READY_TO_LAND` (§ 7.1) and
-  held. A stack lands whole: it takes one place in the landing queue once
-  the user has named every open member and each is approved, and lands every
-  one of them; none lands alone.
+  held. A stack lands whole: it takes one place in the landing queue as soon
+  as it is closed, and lands every open member; none lands alone.
 - **Landing**, in place of § 7.2–7.4; a § 7 reference to its steps 2, 3
   and 4 means this landing's steps 1, 2 and 3:
   1. § 7.2 for each member, bottom up — its pre-merged PRs first, then
@@ -621,8 +664,10 @@ skill holds, except:
 
 ## 8. Finish
 
-When every item under the epic is closed: close each sub-epic whose children
-are all closed, bottom up, and ask before closing the named epic (it may be
+When every item under the epic and every other item in the run is closed:
+close each sub-epic whose children
+are all closed, bottom up, never the kaizen epic, which stands open between
+dreams, and ask before closing the named epic (it may be
 standing open on purpose). Report: landed PRs → items · items still open, and
 why (held, outside blocker, abandoned) · items filed during the run. Then
 end the run (§ The coordinator field).
@@ -662,11 +707,26 @@ cache, paces it.
    its worktree if `git worktree list` shows one, otherwise on the main
    checkout. On a session with no worktree of its own, `claude rm` removes
    only the session; the main checkout stays.
-3. Bring each ticket it filed into the run as an item from outside the tree,
-   filed by the dream; it ranks with the rest (§ 2).
+3. Bring every open ticket under the kaizen epic into the run, a deferred
+   one excepted, whichever dream filed it, without asking the user: an item from outside the tree,
+   and one whose work is in another repo with that repo's main checkout
+   (§ The run state). They launch ahead of every other item, whatever their
+   priority; those sharing files go one after another, the next as soon as
+   the one before lands. With no kaizen epic, the same for each ticket this
+   dream filed.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
    dream changed this item: <what the record says>`.
-5. Clear `DREAM PAUSE`, act on the recorded reports, then § 1.
+5. Write the run state, then check its `KAIZEN:` line names
+   every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
+   temp file, and the run state read back from the tracker on stdin of
+
+   ```bash
+   bash <this skill's folder>/scripts/unnamed-tickets.sh <export> <kaizen epic>
+   ```
+
+   A ticket printed → step 3 for it, and check again; a failure printed →
+   ask the user. Nothing printed, or no kaizen epic to check → clear
+   `DREAM PAUSE`, act on the recorded reports, then § 1.
 
 **Hibernated while paused**, by request or a usage limit: § Hibernate step 2
 also removes `dream-<epic>` (§ Removing a worker's session), and the run
@@ -1093,8 +1153,7 @@ is § Hibernate's trigger. Then:
   `dream-<epic>` → § Dream's hibernated-while-paused step;
 - the run state is marked `WINDING DOWN` or `HIBERNATED` → clear the mark, and relaunch (§ 5)
   each item hibernated with `resume`, and each whose relaunch event
-  happened meanwhile, ahead of new items, while a slot is free (§ 6 fill
-  step).
+  happened meanwhile, in the fill step's order, while a slot is free (§ 6).
 
 ## Deviations — stop and ask
 

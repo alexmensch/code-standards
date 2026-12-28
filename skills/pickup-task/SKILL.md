@@ -266,6 +266,12 @@ prompt started, not requests from a third party. Load the project's
   member carrying no checks says. `PR_OPEN`'s detail names the stack. No
   `PREMERGE` comes from #M or
   the PRs below it: this branch is built on them.
+  **` — stacked on #<M>, unlinked`**, or a `NOTE` that the stack closed
+  before this item's PR was linked: the same branch and `--base <base>`, but link
+  the PR into no stack until a `NOTE` says to link it above a named PR. Until
+  then #M and the PRs below it count as pre-merged into this branch, and
+  `PREMERGE` comes from them as from any PR. Resumed without `, unlinked`
+  while its open PR is in no stack → link it above #M.
 - **An `UNRESOLVED` note is an open question, never settled** — whether or
   not the launch prompt carries ` — UNRESOLVED in notes`. Investigate it,
   then ask the requester under
@@ -332,7 +338,8 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   command → send the `PULL_WAIT` the turn's end owed. Otherwise reply
   `IDLE`. End the turn.
 - **`SYNC #N`** → bring the PR's base branch, `<base>` (`gh pr view <N>
-  --json baseRefName`: `<main>` unless stacked), into this branch as
+  --json baseRefName`: `<main>` unless stacked; a base branch whose own PR
+  has merged is replaced first, `gh pr edit <N> --base <main>`), into this branch as
   `pr-cleanup` § Bring main in does with `origin/<main>`, under the
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
   for a conflict no rule settles. **`SYNC #N base <sha>...`** → the
@@ -373,7 +380,10 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 - **`UNMERGE #M`** → PR #M will not land. At the next commit boundary,
   `git revert -m 1 <each merge commit of a #M head>` (`-m 1` keeps this
   branch's side), run the gates, push, and reply `UNMERGED #M`. The revert
-  is sync work too.
+  is sync work too. A branch started from #M's (`, unlinked`) has no merge
+  commit for the head it started from, `<start>`: after those reverts, take
+  #M's own changes out in one commit, `git diff --binary <start> <the head
+  of #M's base branch that <start> contains> | git apply --3way --index`.
 - **`LANDING_FIX #N <failed checks | missing checks | unresolved threads>`**
   → the landing found them. Fix a failed check in the PR as a review
   finding; triage the threads under § 5's Review threads. A stack member

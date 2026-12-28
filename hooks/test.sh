@@ -762,7 +762,8 @@ Checked: main at abc
 2026-01-02 OWNER A1: yes
 2026-01-02 SAVED_QUESTION C: unchecked, withdrawn
 2026-01-03 CORRECTION: SAVED_QUESTION C withdrawn: moot
-2025-06-01 SAVED_QUESTION D: unchecked, before the window"
+2025-06-01 SAVED_QUESTION D: unchecked, before the window
+2026-03-01 SAVED_QUESTION E: after the window"
     ticket t-ep.4 t-ep 3 2026-01-03T00:30:00Z "" "filed as the last PR landed"
     ticket t-k.1 t-k 2 2025-01-01T00:00:00Z "" "an open kaizen item"
     ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item" "SAVED_QUESTION A: long settled"

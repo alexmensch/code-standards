@@ -187,10 +187,11 @@ class Window:
         """(kind, count, line) for each decision note: answers and corrections dated inside the window,
         their date stripped; questions not settled since, on a ticket live in it."""
         live = t["id"] in self.active or self.open_at(t)
+        end = str(self.tickets_end.date())
         parsed = parsed_notes(t)
         for i, (m, body, kind) in enumerate(parsed):
             if kind == "question":
-                if live and not settled(body, parsed[i + 1:]):
+                if live and not (m and m.group(1) > end) and not settled(body, parsed[i + 1:]):
                     yield kind, 1, body
             elif kind and self.dated_inside(m):
                 letters = set(ANSWER_LETTER.findall(body.split(":", 1)[0])) if kind == "answer" else ()

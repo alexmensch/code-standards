@@ -22,7 +22,7 @@ faults=$(
       heading = $0
       next
     }
-    headed && /^[^ \t:][^:]*:/ {
+    heading != "" && /^[^ \t:][^:]*:/ {
       key = $0; sub(/^- /, "", key); sub(/:.*/, "", key)
       if (++entries[heading, key] == 2) print "repeated entry under " heading ": " key
     }

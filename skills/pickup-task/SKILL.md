@@ -212,13 +212,15 @@ each one stands alone:
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
 fact and the command, file or probe that showed it, with the commit it was
-read at. An option's cost is checked by the full build or test suite where
+read at, or the time for a tracker or outside source. An option's cost is checked by the full build or test suite where
 one measures it, never estimated. A fact that could not be checked is listed
 as `unverified`, with what would check it.
 
 **A question not asked as soon as it was checked — saved or held back — is
 re-checked first**: re-run each check on its `Checked:` line against the
-current heads; with no such line, check its facts as for a new question.
+current heads of the default branch, this branch and every PR the question
+names, and the current tracker state of every item it names. With no such
+line, check its facts as for a new question.
 
 - **All hold** → ask the text as written, without re-opening its options.
 - **One changed** → correct the question and its `Checked:` line, append a

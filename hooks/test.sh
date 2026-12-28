@@ -654,6 +654,59 @@ if [ -n "$pickup_epic" ]; then
   check "unnamed-tickets: an empty export is printed, not passed" \
     '[[ "$(bash "$pickup_epic/unnamed-tickets.sh" "$STATE/empty.json" k <<< "KAIZEN: k.1")" == "could not read"* ]]'
   check "unnamed-tickets: an empty run state is printed, not passed" '[[ "$(unnamed "")" == "empty run state"* ]]'
+
+  RS="$STATE/run-state.md"
+  # state_check <text> — the check's output, then its exit code
+  state_check() { printf '%s\n' "$1" > "$RS"; bash "$pickup_epic/run-state-check.sh" "$RS"; echo "exit $?"; }
+  sample="## Kaizen
+KAIZEN: k.1, k.10, moved, t#1
+
+## Holds
+- k.10: waits on #872
+#872 opens a line with a PR number"
+  check "run-state-check: a well-formed record passes" '[ "$(state_check "$sample")" = "exit 0" ]'
+  check "run-state-check: the KAIZEN line under its heading still reads" '[ -z "$(unnamed "$sample")" ]'
+  every=$(sed -n '/^## The run state/,/^## The coordinator field/s/^- `\(## [^`]*\)`.*/\1/p' "$pickup_epic/../SKILL.md")
+  check "run-state-check: every heading SKILL.md lists passes, once each" \
+    '[ "$(wc -l <<< "$every")" -ge 20 ] && [ "$(state_check "$every")" = "exit 0" ]'
+  check "run-state-check: a repeated heading is refused, named" \
+    '[ "$(state_check "$sample
+## Holds")" = "repeated heading: ## Holds
+exit 1" ]'
+  check "run-state-check: an unknown heading is refused, named" \
+    '[ "$(state_check "$sample
+## Older text")" = "unknown heading: ## Older text
+exit 1" ]'
+  check "run-state-check: a fixed heading at another level is unknown" '[[ "$(state_check "### Holds")" == "unknown heading: ### Holds"*"exit 1" ]]'
+  check "run-state-check: text above the first heading is refused" \
+    '[[ "$(state_check "CURRENT, outranks everything below
+$sample")" == "text before the first heading: CURRENT"*"exit 1" ]]'
+  check "run-state-check: a second entry for one key under a heading is refused, named" \
+    '[ "$(state_check "$sample
+- k.10: held again")" = "repeated entry under ## Holds: k.10
+exit 1" ]'
+  check "run-state-check: one key under two headings passes, as do indented lines" \
+    '[ "$(state_check "$sample
+  note: a
+  note: b
+## Hibernated items
+- k.10: resume")" = "exit 0" ]'
+  check "run-state-check: a second KAIZEN line is refused" \
+    '[ "$(state_check "## Kaizen
+KAIZEN: k.1
+- KAIZEN: k.10")" = "repeated entry under ## Kaizen: KAIZEN
+exit 1" ]'
+  # sized <characters> — a record of exactly that many, the newline included, in two-byte characters
+  sized() { printf '## Holds\n%s' "$(jq -nr --argjson n "$(($1 - 10))" '"é" * $n')"; }
+  check "run-state-check: the size limit counts characters, not bytes" '[ "$(state_check "$(sized 16000)")" = "exit 0" ]'
+  check "run-state-check: one character over is refused, with the size" \
+    '[ "$(state_check "$(sized 16001)")" = "16001 characters, over the limit of 16000
+exit 1" ]'
+  : > "$RS"
+  check "run-state-check: an empty file is refused, never written" '! bash "$pickup_epic/run-state-check.sh" "$RS" >/dev/null'
+  check "run-state-check: a file of blank lines is refused" '[ "$(state_check "")" = "no heading in the run state
+exit 1" ]'
+  check "run-state-check: a missing file is refused" '! bash "$pickup_epic/run-state-check.sh" "$RS.none" >/dev/null'
 else
   echo "skip usage-check: pickup-epic is not installed"
 fi

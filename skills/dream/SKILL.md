@@ -83,8 +83,9 @@ Each point goes in one block, by who could have acted differently:
   inconsistencies or avoidable questions most worth fixing that a worker, the
   coordinator or the question's format caused, each with the process change
   that would have prevented it. A conflict the question did not show the
-  owner belongs here. A change the owner should decide on is a lettered item,
-  so approving it files it; its line here gives the letter.
+  owner belongs here. A process change that has not landed and that no
+  open ticket covers is a lettered item, so approving it files it; the line
+  here gives its letter, or the ticket or PR that covers it.
 
 **Kaizen check** — for each kaizen ticket the previous record carries, open
 or closed: did the problem it targets recur in this window? `worked`, `no
@@ -115,7 +116,8 @@ FOR YOU
 FOR THE PROCESS
    Revisions by cause: <only causes that occurred, with counts>
    <1–3 lines, each a worker, coordinator or question-format point, with IDs
-   and its process change, or "→ <letter>" when that is an item; or "none">
+   and its process change: "→ <letter>", or the ticket or PR covering it;
+   or "none">
 
 KAIZEN CHECK: <each carried ticket: worked | no change | regressed; "first run"; or "no kaizen epic">
 

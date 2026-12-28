@@ -137,7 +137,8 @@ The headings, each with what goes under it — what exists nowhere else:
   not yet answered;
 - `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
   `REVIEWED:` list, the `SMOKE:` steps owed, and the approval once given,
-  with the head approved;
+  with the head approved; one stopped at a safe point (§ Hibernate) also
+  names the step it stopped at;
 - `## Stacks` — those the user chose (§ Stacks): each one's members bottom
   first — item, PR, branch — the items the user named to land in it, each
   unlinked item with the PR it is built on, and `re-opened for <item>` for

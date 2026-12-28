@@ -270,7 +270,8 @@ prompt started, not requests from a third party. Load the project's
   before this item's PR was linked: the same branch and `--base <base>`, but link
   the PR into no stack until a `NOTE` says to link it above a named PR. Until
   then #M and the PRs below it count as pre-merged into this branch, and
-  `PREMERGE` comes from them as from any PR.
+  `PREMERGE` comes from them as from any PR. Resumed without `, unlinked`
+  while its open PR is in no stack → link it above #M.
 - **An `UNRESOLVED` note is an open question, never settled** — whether or
   not the launch prompt carries ` — UNRESOLVED in notes`. Investigate it,
   then ask the requester under

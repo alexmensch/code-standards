@@ -325,7 +325,9 @@ gets ` — UNRESOLVED in notes` appended after any ` — tracker in` and
 
 A hibernated item (§ Hand-off) keeps its claim and was preflighted at its
 first launch: relaunch it with ` — resume from handoff` appended to that
-prompt, and check only its lane, from its pushed branch.
+prompt, and check only its lane, from its pushed branch. Its ` — stacked on`
+suffix is the one the run state's stack entry gives now, not the first
+launch's.
 
 Right after any launch, send the worker `PREMERGE` for each approved,
 unlanded PR it waits on or shares a file with (§ 7 Pre-merge) whose head it

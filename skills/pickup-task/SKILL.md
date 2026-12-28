@@ -219,7 +219,8 @@ as `unverified`, with what would check it.
 **A question not asked as soon as it was checked — saved or held back — is
 re-checked first**: re-run each check on its `Checked:` line against the
 current heads of the default branch, this branch and every PR the question
-names, and the current tracker state of every item it names. With no such
+names, and the current tracker state of every item it names. A check read
+at a commit that is still that head holds without a re-run. With no such
 line, check its facts as for a new question.
 
 - **All hold** → ask the text as written, without re-opening its options.

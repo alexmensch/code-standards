@@ -496,7 +496,7 @@ settles it.
    premerged: <each #M and the head merged, from PREMERGE> | none
    done: <what is committed and pushed>
    next: <the next step, concrete enough to start on>
-   question: <the first line of each `SAVED_QUESTION` note not since answered or withdrawn> | none
+   question: <the letter of each `SAVED_QUESTION` note not since answered or withdrawn> | none
    findings: <each review finding: number, one line, fixed in <sha> | awaiting answer | deferred to <id>> | none
    ```
 

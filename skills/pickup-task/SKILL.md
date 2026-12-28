@@ -266,6 +266,11 @@ prompt started, not requests from a third party. Load the project's
   member carrying no checks says. `PR_OPEN`'s detail names the stack. No
   `PREMERGE` comes from #M or
   the PRs below it: this branch is built on them.
+  **` — stacked on #<M>, unlinked`**, or a `NOTE` that the stack closed
+  before this item's PR opened: the same branch and `--base <base>`, but link
+  the PR into no stack until a `NOTE` says to link it above a named PR. Until
+  then #M and the PRs below it count as pre-merged into this branch, and
+  `PREMERGE` comes from them as from any PR.
 - **An `UNRESOLVED` note is an open question, never settled** — whether or
   not the launch prompt carries ` — UNRESOLVED in notes`. Investigate it,
   then ask the requester under
@@ -332,7 +337,8 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   command → send the `PULL_WAIT` the turn's end owed. Otherwise reply
   `IDLE`. End the turn.
 - **`SYNC #N`** → bring the PR's base branch, `<base>` (`gh pr view <N>
-  --json baseRefName`: `<main>` unless stacked), into this branch as
+  --json baseRefName`: `<main>` unless stacked; a base branch whose own PR
+  has merged is replaced first, `gh pr edit <N> --base <main>`), into this branch as
   `pr-cleanup` § Bring main in does with `origin/<main>`, under the
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
   for a conflict no rule settles. **`SYNC #N base <sha>...`** → the

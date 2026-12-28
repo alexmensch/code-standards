@@ -100,7 +100,8 @@ holds what exists nowhere else:
   answered;
 - landing approvals given and the landing queue;
 - stacks the user chose (§ Stacks): each one's members bottom first — item,
-  PR, branch — and the items the user named to land in it. A restructure
+  PR, branch — the items the user named to land in it, and each unlinked
+  item with the PR it is built on. A restructure
   re-allocates a stack's number, so it is read from any member when needed
   (`gh-stack` § Finding the stack);
 - pre-merges sent (§ 7 Pre-merge): each later item, the approved PR, and
@@ -271,8 +272,9 @@ measured from real diffs as workers push, and a merge conflict is reported
 only when git reports one. A lane the run state lists as holding an
 unlanded pre-merge shows that PR's files as its own: take its files from
 `git diff --no-renames --name-only <the pre-merged head>...origin/<its
-branch>` instead. A stack member's worktree
-and branch lines show every member below it as its own the same way: take
+branch>` instead. The worktree
+and branch lines of a stack member, or of an unlinked item (§ Stacks), show
+every PR below it as its own the same way: take
 them from `origin/<its base branch>...` in place of `origin/<main>...`.
 
 ## 4. Kickoff
@@ -581,6 +583,25 @@ skill holds, except:
   ` — tracker in` suffix, `#<M>` being the member directly below it — the
   stack's top at launch, or the PR it starts from. The worker builds on #M's
   branch and links its PR above #M (`pickup-task` § The launch prompt).
+- **A closed stack takes no new member.** A stack is **closed** while every
+  open member is approved. An item the user named for it that has no linked
+  PR yet does not hold it open: at the closing, tell the user which items it
+  leaves out. It re-opens only when a member's approval is withdrawn, or
+  when the user, told that it is closed, names an item to add; then tell
+  them which approved PRs will wait for that item, and take the stack out of
+  the landing queue.
+- **Building on a closed stack.** The item launches, or relaunches with no
+  PR open, with ` — stacked on #<M>, unlinked`, `#<M>` being the stack's top
+  or the highest unlinked PR already on it: its PR is based on #M's branch
+  and joins no stack. A worker already launched as a member, with no PR open
+  when the stack closes, gets `NOTE <item> — the stack closed: open your PR
+  unlinked`. Record every unlanded PR below an unlinked item as pre-merged
+  into it, at the head its branch contains: § 7.2 then lands it after them,
+  and § Pre-merge sends it their later heads. Once the closed stack lands,
+  the lowest unlinked PR is the bottom of a new stack, which items join as
+  members while it is not approved. For each unlinked PR already above it,
+  bottom up, send `NOTE <item> — link your PR above #<M>` and drop its
+  pre-merge entries for the new stack's members.
 - **No pre-merge inside a stack.** A member is built on every member below
   it. In place of `PREMERGE`, § Pre-merge's procedure for an approved
   member #N sends `SYNC #<member>` to each member above it whose branch
@@ -592,9 +613,8 @@ skill holds, except:
   `origin/<#N's base branch>` as the main ref, for § Pre-merge's reason.
   Lanes outside the stack get `PREMERGE` as usual.
 - **Approval.** Each member is asked at its `READY_TO_LAND` (§ 7.1) and
-  held. A stack lands whole: it takes one place in the landing queue once
-  the user has named every open member and each is approved, and lands every
-  one of them; none lands alone.
+  held. A stack lands whole: it takes one place in the landing queue as soon
+  as it is closed, and lands every open member; none lands alone.
 - **Landing**, in place of § 7.2–7.4; a § 7 reference to its steps 2, 3
   and 4 means this landing's steps 1, 2 and 3:
   1. § 7.2 for each member, bottom up — its pre-merged PRs first, then

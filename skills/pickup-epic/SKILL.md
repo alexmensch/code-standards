@@ -107,7 +107,8 @@ bash <this skill's folder>/scripts/run-state-check.sh "$f" && <the tracker skill
 A fault printed → nothing was written: remove superseded text from the file
 and run it again. Never move that text elsewhere to pass, raise the limit or
 write around the check. Nothing superseded left and still refused → ask the
-user.
+user; during a hibernate, remove no further session until a write passes, and
+say so in the final message instead of asking.
 
 The headings, each with what goes under it — what exists nowhere else:
 

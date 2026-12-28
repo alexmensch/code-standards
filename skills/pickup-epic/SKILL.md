@@ -89,7 +89,8 @@ it got there:
   new head, hold, session or answer replaces the old text; nothing is marked
   as superseded or as outranking other text.
 - **An item's entries are deleted** when it lands — its PR stays under
-  `## Landed since the last dream` — or leaves the run.
+  `## Landed since the last dream` — or leaves the run, unless its heading
+  below says it stays longer.
 - **An answered question's entry is deleted** once the answer is in the
   item's notes, or where § 3 or § 7.1 records it instead.
 

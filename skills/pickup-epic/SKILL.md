@@ -32,7 +32,7 @@ on the critical path.
 | `SAVED_QUESTION` notes | the worker, on `WIND_DOWN`, `HIBERNATE` or `RELEASED` (`pickup-task` § Hand off) |
 | A dream's ticket edits, the tickets it files, its record | the dream session (`dream` § 4–5) |
 | The main checkout, merges, post-landing steps | the coordinator |
-| Claims, the dependencies the user approves and the epic goals the user gives at preflight (§ 3), closing a sub-epic once all its children are closed, the run state, the coordinator field | the coordinator |
+| Claims, the dependencies the user approves and the epic goals the user gives at preflight (§ 3), closing a sub-epic once all its children are closed (§ 8), the run state, the coordinator field | the coordinator |
 
 Invoking this authorises only the coordinator's rows, for items in the tree under
 the named epic, items the user brings into the run and the kaizen epic's
@@ -663,8 +663,10 @@ skill holds, except:
 
 ## 8. Finish
 
-When every item under the epic is closed: close each sub-epic whose children
-are all closed, bottom up, and ask before closing the named epic (it may be
+When every item under the epic and every other item in the run is closed:
+close each sub-epic whose children
+are all closed, bottom up, never the kaizen epic, which stands open between
+dreams, and ask before closing the named epic (it may be
 standing open on purpose). Report: landed PRs → items · items still open, and
 why (held, outside blocker, abandoned) · items filed during the run. Then
 end the run (§ The coordinator field).

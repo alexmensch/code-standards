@@ -44,12 +44,12 @@ missing, tell the user that runs will go without usage limits until their
 status line writes it.
 
 Some skills run others, or their scripts: `pr-review` needs `code-craft`;
-`pickup-task` needs `pr-review`, `code-craft` and `pr-cleanup`;
-`pickup-epic` needs `pickup-task` (its sessions and its
-`scripts/sync-only.sh`), `pr-cleanup` and `pr-review`, and pauses for
-`dream` only when it is installed; `dream` needs `pickup-task`,
-`code-craft` and `pr-review` (its `scripts/stale_tickets.py`). Install a skill only together with what it needs; skipping a
-needed skill skips every skill that needs it.
+`pickup-task` needs `pr-review`, `code-craft` and `pr-cleanup`; `pickup-epic`
+needs `pickup-task` (its sessions and its `scripts/sync-only.sh`),
+`pr-cleanup` and `pr-review`, and pauses for `dream` only when it is
+installed; `dream` needs `pickup-task`, `code-craft` and `pr-review` (its
+`scripts/stale_tickets.py`). Install a skill only together with what it needs;
+skipping a needed skill skips every skill that needs it.
 
 `beads` is the command reference for one ticket tracker, `bd`. Install it only
 when the project in scope (or, for a user install, any project the user works
@@ -59,7 +59,8 @@ record it as skipped.
 `dream` reads a ticket export that the project's tracker skill maps
 (`beads` does), runs Python 3 and reads GitHub through `gh`. With no
 tracker skill that maps the export, record it as skipped. `pr-review` reads
-the same export with Python 3 for its plan drift check.
+the same export with Python 3 for its plan drift check; it installs without
+one, and says there what to do instead.
 
 A project install is written into the working tree; it is not committed unless
 the user asks.

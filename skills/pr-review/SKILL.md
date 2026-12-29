@@ -185,13 +185,15 @@ ticket in the dream shape" — and run, from the repo under review:
 
     python3 -I <this skill's folder>/scripts/stale_tickets.py --tickets <export> [--objects <file>] origin/<base> <head>
 
-It lists each open ticket citing a file the diff deletes or renames, or a
-backticked name it removes from `*.md` that is nowhere in the tree at
+It lists each open ticket citing a file or folder the diff deletes or renames,
+or a backticked name it removes from `*.md` that is nowhere in the tree at
 `<head>`. `--objects` adds the tickets citing an ID in `<file>`, one a line:
 the objects whose data the diff changes, where the project extension says how
 to list them. The first line counts what was searched for; `open tickets
 citing one: 0` is a clean result, and no such line means the check did not
-run.
+run. No tracker skill maps that export → search the tracker by hand for each
+file the diff deletes or renames and each backticked name it removes, and say
+in the review that the script did not run.
 
 - **Each hit is corrected, closed, or named in the review as still true.**
   The PR's own closing tickets need none of these.

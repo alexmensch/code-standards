@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The open tickets a landing makes false: each cites a file, a name or an object the diff retires.
+"""The open tickets a landing makes false: each cites a path, a name or an object the diff retires.
 
 Run in the repo: stale_tickets.py --tickets <export.json> [--objects <file>] <base> <head>
 dream's digest.py imports the ticket reading and retired_names.
@@ -46,10 +46,15 @@ def have_commits(*oids):
                    for o in oids)
 
 
-def live_paths(head):
-    """Every file at head, and every tail of its path: a/b.ts gives a/b.ts and b.ts."""
-    return {"/".join(parts[i:]) for p in sh("git", "ls-tree", "-r", "-z", "--name-only", head).split("\0") if p
-            for parts in [p.split("/")] for i in range(len(parts))}
+def tree_paths(commit):
+    """Every file in the commit, and every folder with a trailing slash."""
+    files = [p for p in sh("git", "ls-tree", "-r", "-z", "--name-only", commit).split("\0") if p]
+    return {*files, *(p[:i + 1] for p in files for i, c in enumerate(p) if c == "/")}
+
+
+def path_tails(paths):
+    """Each path and every tail of it: a/b.ts gives a/b.ts and b.ts."""
+    return {p[i:] for p in paths for i in [0, *(i + 1 for i, c in enumerate(p[:-1]) if c == "/")]}
 
 
 def name_pattern(name):
@@ -59,12 +64,15 @@ def name_pattern(name):
 
 
 def in_tree(name, head):
-    """Whether any file at head holds the name, by name_pattern's rule in the POSIX syntax git grep takes."""
-    left = rf"(^|[^{WORD[1:]})" if re.match(WORD, name[0]) else ""
-    right = rf"($|[^{WORD[1:]})" if re.match(WORD, name[-1]) else ""
-    literal = re.sub(r"([][\\.^$*+?(){}|])", r"\\\1", name)
-    found = subprocess.run(["git", "grep", "-q", "-E", "-e", f"{left}{literal}{right}", head],
-                           capture_output=True, text=True)
+    """Whether any file at head holds the name, by name_pattern's rule."""
+    word_left, word_right = (re.match(WORD, c) for c in (name[0], name[-1]))
+    if word_left and word_right:
+        search = ("-F", "-w", "-e", name)  # the same rule, several times faster than the expression below
+    else:
+        literal = re.sub(r"([][\\.^$*+?(){}|])", r"\\\1", name)
+        search = ("-E", "-e", (rf"(^|[^{WORD[1:]})" if word_left else "") + literal
+                  + (rf"($|[^{WORD[1:]})" if word_right else ""))
+    found = subprocess.run(["git", "grep", "-q", *search, head], capture_output=True, text=True)
     if found.returncode > 1:
         raise SystemExit(f"git grep failed on {name}: {found.stderr.strip()}")
     return found.returncode == 0
@@ -78,30 +86,29 @@ def citing(tickets, cites):
             yield f"{t['id']} P{t['priority']} [{', '.join(found)}] {t['title'][:90]}"
 
 
-def retired_names(base, head, tickets):
-    """Backticked names removed from *.md between two commits, in no file or path at head, most removed first."""
-    live = live_paths(head)
+def retired_names(base, head, tickets, live):
+    """Backticked names removed from *.md between two commits, in no file at head and no path in
+    `live`, the path_tails there; most removed first."""
     diff = sh("git", "diff", "--no-ext-diff", "--no-textconv", "--no-color", base, head, "--", "*.md")
     removed = collections.Counter(BACKTICK.findall(
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
     return [t for t, _ in removed.most_common()
-            if not re.search(r"\s", t) and t not in tickets and re.sub(r"^(\.\.?/)+", "", t) not in live
-            and not in_tree(t, head)]
-
-
-def deleted_files(base, head):
-    """Paths in base and not in head; a renamed file's old path is one."""
-    return [p for p in sh("git", "diff", "--no-renames", "--diff-filter=D", "--name-only", "-z",
-                          base, head).split("\0") if p]
+            if not re.search(r"\s", t) and t not in tickets
+            and not {p := re.sub(r"^(\.\.?/)+", "", t), f"{p}/"} & live and not in_tree(t, head)]
 
 
 def path_pattern(path, live):
-    """Matches the path or a tail of it that names no file in `live`, the live_paths at head."""
-    parts = path.split("/")
-    tails = ["/".join(parts[i:]) for i in range(len(parts) - 1, 0, -1)]
-    tail = next((t for t in tails + [path] if t not in live and (t == path or re.search(r"[./]", t))), None)
-    left, cited = (r"(?<![\w.@+-])", tail) if tail else (r"(?<![\w.@+/-])", path)
-    return re.compile(rf"{left}{re.escape(cited)}(?![\w-]|[./]\w)")
+    """Matches the path or a tail of it that names nothing in `live`, the path_tails at head.
+
+    A bare word is a folder only with its slash, and a file only as a whole path.
+    """
+    def cited(tail):
+        bare = tail.rstrip("/")
+        slash = "" if bare == tail else "/?" if "/" in bare else "/"
+        return re.escape(bare) + slash
+    tails = [t for t in path_tails([path]) if t not in live and (t == path or re.search(r"[./]", t))]
+    left = r"(?<![\w.@+-])" if tails else r"(?<![\w.@+/-])"
+    return re.compile(rf"{left}(?:{'|'.join(map(cited, sorted(tails or [path])))})(?![\w-]|[./]\w)")
 
 
 def object_pattern(oid):
@@ -114,13 +121,14 @@ def object_pattern(oid):
 
 def stale(tickets, base, head, objects):
     """Report lines: what the diff retires, then each open ticket citing any of it."""
-    files, names = deleted_files(base, head), retired_names(base, head, tickets)
-    live = live_paths(head)
-    cites = ([(f"file {p}", path_pattern(p, live)) for p in files]
+    before, after = tree_paths(base), tree_paths(head)
+    gone, live = sorted(before - after), path_tails(after)
+    names = retired_names(base, head, tickets, live)
+    cites = ([(f"path {p}", path_pattern(p, live)) for p in gone]
              + [(f"name {n}", name_pattern(n)) for n in names]
              + [(f"object {o}", object_pattern(o)) for o in objects])
     rows = list(citing((t for t in tickets.values() if not t["closed_at"]), cites))
-    return [f"{len(files)} files deleted or renamed, {len(names)} names retired, {len(objects)} objects given; "
+    return [f"{len(gone)} files and folders gone, {len(names)} names retired, {len(objects)} objects given; "
             f"open tickets citing one: {len(rows)}", *rows]
 
 

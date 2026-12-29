@@ -736,7 +736,7 @@ if [ -n "$pr_review" ]; then
   g config user.name t && g config user.email t@t && g config commit.gpgsign false
   mkdir -p "$repo/lib/old" "$repo/lib/kept" "$repo/bin" "$repo/x"
   for f in lib/old/gone.ts lib/old/index.ts lib/kept/index.ts lib/old/moved.ts bin/run x/README.md; do echo "$f" > "$repo/$f"; done
-  printf 'Uses `isCoherenceAnchorGrade`, `keptTerm`, `two words`, `s-id`, `kept/index.ts`,\n`gradeOf`, `--old-flag`, `call(x)[0]` and `live(`.\n' > "$repo/README.md"
+  printf 'Uses `isCoherenceAnchorGrade`, `keptTerm`, `two words`, `s-id`, `kept/index.ts`,\n`gradeOf`, `--old-flag`, `call(x)[0]`, `live(`, `lib/kept` and `./kept/`.\n' > "$repo/README.md"
   g add -A && g commit -qm base; base=$(g rev-parse HEAD)
   g checkout -qb lane
   g rm -q lib/old/gone.ts lib/old/index.ts bin/run && g mv lib/old/moved.ts lib/kept/moved-to.ts
@@ -839,7 +839,10 @@ EOF
     stale_ticket s-index "see old/index.ts"
     stale_ticket s-word "run it"
     stale_ticket s-run "bin/run"
-    stale_ticket s-live "keptTerm, two words, s-id, mainOnly"
+    stale_ticket s-folder "all of lib/old, whatever"
+    stale_ticket s-bin "in bin/."
+    stale_ticket s-word-folder "the bin, lib/older, old/new.ts"
+    stale_ticket s-live "lib/kept, kept/, keptTerm, two words, s-id, mainOnly"
     stale_ticket s-inside "see gradeOf."
     stale_ticket s-longer-name "gradeOfFit, live( and x--old-flags"
     stale_ticket s-flag "pass --old-flag"
@@ -858,16 +861,16 @@ EOF
   out=$(stale main "$head")
   check "stale-tickets: the two tickets a deleted name made false are listed, with that name" \
     '[[ "$out" == *"stellata-uadc.61 P2 [name isCoherenceAnchorGrade]"* && "$out" == *"stellata-hooj.47.3 P2 [name isCoherenceAnchorGrade]"* ]]'
-  check "stale-tickets: files by path or unshared tail, names in any text field, whole and with any punctuation; closed tickets and live names left out" \
-    '[ "$(stale_ids "$out")" = "s-accept s-design s-flag s-full s-index s-inside s-regex s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
-  check "stale-tickets: the counts lead, with a renamed file's old path among the files" \
-    '[ "$(head -1 <<< "$out")" = "4 files deleted or renamed, 4 names retired, 0 objects given; open tickets citing one: 12" ]'
+  check "stale-tickets: files and folders by path or unshared tail, names in any text field, whole and with any punctuation; closed tickets and live names left out" \
+    '[ "$(stale_ids "$out")" = "s-accept s-bin s-design s-flag s-folder s-full s-index s-inside s-regex s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
+  check "stale-tickets: the counts lead, with a renamed file's old path and each emptied folder" \
+    '[ "$(head -1 <<< "$out")" = "6 files and folders gone, 4 names retired, 0 objects given; open tickets citing one: 14" ]'
   g config color.ui always; g config diff.external true
   check "stale-tickets: the user's git diff settings change nothing" '[ "$(stale main "$head")" = "$out" ]'
   g config --unset color.ui; g config --unset diff.external
   check "stale-tickets: the diff starts at the fork, never at what the base gained since" '[[ "$out" != *mainOnly* ]]'
   check "stale-tickets: a diff that retires nothing says so in counts" \
-    '[ "$(stale "$base" "$base")" = "0 files deleted or renamed, 0 names retired, 0 objects given; open tickets citing one: 0" ]'
+    '[ "$(stale "$base" "$base")" = "0 files and folders gone, 0 names retired, 0 objects given; open tickets citing one: 0" ]'
   objects_out=$(stale --objects "$SS/objects" "$base" "$base")
   check "stale-tickets: an object ID is found across a line wrap and before a letter, never inside a longer number" \
     '[ "$(stale_ids "$objects_out")" = "s-wrapped stellata-hooj.29 stellata-uadc.61" ]'

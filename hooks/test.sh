@@ -729,12 +729,157 @@ else
   echo "skip usage-check: pickup-epic is not installed"
 fi
 
+pr_review="$(bundle_scripts pr-review)"
+if [ -n "$pr_review" ]; then
+  SS="$STATE/stale"; mkdir -p "$SS"
+  repo="$SS/repo"; git init -q -b main "$repo"
+  g config user.name t && g config user.email t@t && g config commit.gpgsign false
+  mkdir -p "$repo/lib/old" "$repo/lib/kept" "$repo/bin" "$repo/x"
+  for f in lib/old/gone.ts lib/old/index.ts lib/kept/index.ts lib/old/moved.ts bin/run x/README.md; do echo "$f" > "$repo/$f"; done
+  printf 'Uses `isCoherenceAnchorGrade`, `keptTerm`, `two words`, `s-id` and `kept/index.ts`.\n' > "$repo/README.md"
+  g add -A && g commit -qm base; base=$(g rev-parse HEAD)
+  g checkout -qb lane
+  g rm -q lib/old/gone.ts lib/old/index.ts bin/run && g mv lib/old/moved.ts lib/kept/moved-to.ts
+  echo keptTerm > "$repo/a.ts"; echo gone > "$repo/README.md"; g add -A && g commit -qm head; head=$(g rev-parse HEAD)
+  g checkout -q main; echo 'Uses `mainOnly`.' > "$repo/x/README.md"; g add -A && g commit -qm "main adds a name"
+  # The three tickets as they read before 2026-12-29, when PR #896 of their repo had made them false.
+  cat > "$SS/uadc_61" <<'EOF'
+System coherence: HIP2-tier anchor ships a placement from a Gaia fit the tier pick refused
+# What
+
+System distance coherence ranks a HIP2-tier anchor on its HIP2 parallax, but
+the record is often PLACED by a different fit: Bailer-Jones on a
+non-anchor-grade Gaia parallax. The anchor pick and the placement then describe
+two measurements, and the placement-consistency gate cannot catch it, because
+`parallaxDistanceWithError` prefers any Gaia 5p fit and so agrees with the bad
+placement.
+
+# Evidence (measured 2026-09-24, V<=11 build)
+
+- HIP 185 / HIP 190: HIP2 12.92 +/- 0.92 and 11.43 +/- 0.93 mas (77-87 pc).
+  HIP 185's record ships B-J on Gaia 10.0796 +/- 0.1523 (RUWE 4.90, ipd 31),
+  ~99 pc. Ranking the HIP2 tier on precision (7.1% vs 8.1%) moved the system
+  87.5 -> 99.4 pc; stellata-uadc.40 therefore keeps precision out of the HIP2
+  tier.
+- HIP 81363 / 81332: HIP2 8.79 / 9.35 mas, Gaia 7.6467 (RUWE 4.46, ipd 53)
+  places 81363 at 130.5 pc.
+
+The letter tie-break only avoids this by luck; any system whose HIP2-tier
+anchor is B-J-placed on a corrupted fit ships the corrupted placement to every
+member.
+
+# Candidate fixes (OPEN — not decided)
+
+- Snap members onto the distance the anchor's tier evidence implies (1000 /
+  HIP2 plx for the HIP2 tier) rather than the anchor record's distance.
+- Or demote a HIP2-tier record from the anchor pick when its own distVia is
+  bailer_jones / gaia_dr3_inversion on a fit isCoherenceAnchorGrade rejects.
+
+# Acceptance
+
+A HIP2-tier anchor never ships a placement from a fit the tier pick refused;
+HIP 185 / 190 land within their HIP2 1-sigma; a test pins the case.
+
+NOTES
+Reparented 2026-09-29 from uadc to stellata-hooj: system distance coherence is a catalogue-build stage (scripts/catalog/multiplicity). The uadc.N id no longer names the parent.
+Reparented 2026-11-11 to stellata-hooj.47 (stellata-hooj topical sub-epic). The ID prefix does not name the parent.
+Reparented 2026-11-17 under its root-cause epic stellata-hooj.47.3 (was linked caused-by). The ID prefix does not name the parent.
+EOF
+  cat > "$SS/hooj_47_3" <<'EOF'
+Mechanism: one fit-trust verdict per source, read by every stage that uses the fit
+Mechanism for a recurring class: a Gaia (or Hipparcos) astrometric fit spoiled by an unresolved companion is trusted, because each pipeline stage applies its own trust test (gaia_5p_unreliable in Stage 3, the Stage 5 escape gates, Bailer-Jones eligibility in the distance cascade, isCoherenceAnchorGrade in system coherence), and the tests disagree.
+
+# Instances (children of this epic; a bead with several causes stays where it is and links here caused-by)
+stellata-hooj.29 (Stage 5 tier-4 gate trusts a fit Stage 3 calls unreliable), stellata-hhaw.45.17.13 (Stage 5 reads an orbit-perturbed Gaia proper motion Stage 3 routed to HIP2), stellata-uadc.61 (coherence anchor ships a placement from a fit the tier pick refused), stellata-rs2g (distance tier gated on RUWE, not parallax signal-to-noise).
+Related: stellata-hooj.40 (the mirror case: HIP2's blended parallax trusted).
+
+# Outcome
+One fit-trust verdict per source and quantity (parallax, proper motion), decided once and read by Stage 3, the Stage 5 gates, the distance cascade and the coherence anchor pick. No stage keeps a private trust test.
+
+# Acceptance
+The per-stage tests are replaced by reads of the one verdict; a test pins the count of records where any consumer uses a fit the verdict refuses (toBe(0)). Rule: "One physical system shares one distance" under stellata-hooj.62.
+
+NOTES
+2026-12-23 instance from the review of PR #887 (stellata-hooj.68): HIP 57146's catalogue record binds a clean Gaia source (RUWE 1.00, 17.389 +/- 0.017 mas) but routes hip2_pm_discrepant, a companion sitting at 2.7 arcsec, and so takes HIP2's -320/+204 mas/yr from a fit with goodness_of_fit 99 where Gaia gives -180/+60. OWNER D1 (hooj.68) set the 5 arcsec gate; no gate tests HIP2's own fit quality. That verdict is this ticket's.
+2026-12-26 instance from PR #884 (stellata-hooj.17.11.5.2): HIP 6694 now binds its own Gaia source 2587121486876087936 (13.980 +/- 0.099 mas, RUWE 3.04, companion Ab at 0.5 arcsec) and sits 2.7 pc from B (14.520 +/- 0.020 mas, RUWE 1.11), outside rule 4's 1.5 pc allowance: new row 01260+1315-AB wds.depth. A fit spoiled by its close companion, trusted for the distance.
+EOF
+  cat > "$SS/hooj_29" <<'EOF'
+Stage 5 tier-4 escape gate trusts a Gaia fit Stage 3 calls unreliable (HD 151389 C rejected)
+Stage 5's tier-4 escape-velocity gate (scripts/binaries/stage5_optical.py `_both_gaia_consistent`) reads each component's Gaia 5p proper motion from `_gaia_for_component` without consulting `gaia_5p_unreliable` (scripts/binaries/stage3_astrometry.py, RUWE > GAIA_RUWE_UNRELIABLE_THRESHOLD 1.4 or ipd_frac_multi_peak > 2%). A component that is itself an unresolved close pair carries orbital wobble in that PM, so the gate can reject a bound wide companion as optical.
+
+# Case
+
+WDS 16468+0821 AB,C (HD 151389 C, Gaia DR3 4445240440683286912, SID 309768). AB = Gaia 4445240440683287680, RUWE 13.03, itself WDS A 2784 AB at 0.3". Measured on main 5dec390b: projected 3120 AU at ~170 pc, no significant radial term (parallax gap 0.09 mas, under 3 sigma), v_transverse 3.14 km/s vs threshold 1.89 / 2.31 / 2.98 km/s at 1.0 / 1.5 / 2.5 Msun -> rejected. The orbital-PM budget does not rescue it: AB's parallax error (0.20 mas) keeps the pair from being positively collocated. The pair shipped until PR 221's multiples.tsv rebuild (MSC per-component masses); HD 151389 C now survives only as a standalone row, and SID 309768 is parked by stellata-hhaw.45.32.13.
+
+# To do
+
+1. Measure the population first: tier-4 rejections where either component fails gaia_5p_unreliable (count, and how many of those would keep with the unreliable PM excluded).
+2. Decide the rule with the owner (skip the escape sub-gate, fall through to a lower tier, or substitute HIP2/system PM) - a verdict change across that population.
+
+# Acceptance
+
+The measured count is in this bead before any code; after the fix, 16468+0821 AB,C is a kept pair in multiples.tsv and HD 151389 C ships under SID 309768 with no SID event; a stage5_optical test pins an unreliable-fit component not driving a tier-4 rejection.
+
+NOTES
+Reparented 2026-11-11 to stellata-hooj.43 (stellata-hooj topical sub-epic). Owner freeze still holds: not before stellata-hhaw.45.17.6 lands. The ID prefix does not name the parent.
+Reparented 2026-11-17 under its root-cause epic stellata-hooj.47.3 (was linked caused-by). The ID prefix does not name the parent.
+EOF
+  # stale_ticket <id> <description> [other fields json]
+  stale_ticket() { jq -cn --arg i "$1" --arg d "$2" --argjson o "${3:-null}" '{id: $i, title: "t", description: $d,
+    issue_type: "task", priority: 2, status: "open", created_at: "2025-01-01T00:00:00Z"} + $o'; }
+  {
+    stale_ticket stellata-uadc.61 "$(cat "$SS/uadc_61")"
+    stale_ticket stellata-hooj.47.3 "$(cat "$SS/hooj_47_3")"
+    stale_ticket stellata-hooj.29 "$(cat "$SS/hooj_29")"
+    stale_ticket s-full "see lib/old/gone.ts:12"
+    stale_ticket s-tail "see (old/gone.ts)."
+    stale_ticket s-longer "see gone.tsx, begone.ts and gone.ts.snap"
+    stale_ticket s-renamed "see moved.ts"
+    stale_ticket s-shared "see index.ts and kept/index.ts"
+    stale_ticket s-index "see old/index.ts"
+    stale_ticket s-word "run it"
+    stale_ticket s-run "bin/run"
+    stale_ticket s-live "keptTerm, two words, s-id, mainOnly"
+    stale_ticket s-design "nothing" '{"design": "isCoherenceAnchorGrade"}'
+    stale_ticket s-accept "nothing" '{"acceptance_criteria": "isCoherenceAnchorGrade"}'
+    stale_ticket s-closed "isCoherenceAnchorGrade" '{"status": "closed", "closed_at": "2025-02-01T00:00:00Z"}'
+    stale_ticket s-id "a ticket named in the docs"
+    stale_ticket s-wrapped "the star HIP
+185, and J16468+0821AB"
+    stale_ticket s-number "HIP 1850, HIP 185.5 and 116468+0821"
+  } | jq -s . > "$SS/tickets.json"
+  printf '16468+0821\n\nHIP 185\n' > "$SS/objects"
+  stale() (cd "$repo/x" && python3 -I "$pr_review/stale_tickets.py" --tickets "$SS/tickets.json" "$@" 2>&1)
+  stale_ids() { sed 1d <<< "$1" | cut -d' ' -f1 | sort | paste -sd' ' -; }
+  out=$(stale main "$head")
+  check "stale-tickets: the two tickets a deleted name made false are listed, with that name" \
+    '[[ "$out" == *"stellata-uadc.61 P2 [name isCoherenceAnchorGrade]"* && "$out" == *"stellata-hooj.47.3 P2 [name isCoherenceAnchorGrade]"* ]]'
+  check "stale-tickets: files by path or unshared tail, names in any text field; closed tickets and live names left out" \
+    '[ "$(stale_ids "$out")" = "s-accept s-design s-full s-index s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
+  check "stale-tickets: the counts lead, with a renamed file's old path among the files" \
+    '[ "$(head -1 <<< "$out")" = "4 files deleted or renamed, 1 names retired, 0 objects given; open tickets citing one: 9" ]'
+  check "stale-tickets: the diff starts at the fork, never at what the base gained since" '[[ "$out" != *mainOnly* ]]'
+  check "stale-tickets: a diff that retires nothing says so in counts" \
+    '[ "$(stale "$base" "$base")" = "0 files deleted or renamed, 0 names retired, 0 objects given; open tickets citing one: 0" ]'
+  objects_out=$(stale --objects "$SS/objects" "$base" "$base")
+  check "stale-tickets: an object ID is found across a line wrap and before a letter, never inside a longer number" \
+    '[ "$(stale_ids "$objects_out")" = "s-wrapped stellata-hooj.29 stellata-uadc.61" ]'
+  check "stale-tickets: the ticket citing a changed object is listed with it" \
+    '[[ "$objects_out" == *"stellata-hooj.29 P2 [object 16468+0821]"* ]]'
+  check "stale-tickets: a commit missing from the clone is an error, never an empty list" \
+    '[[ "$(stale "$base" 0123456789abcdef0123456789abcdef01234567; echo "exit $?")" == *"not a commit in this clone"*"exit 1" ]]'
+  [ -x /usr/bin/python3 ] && check "stale-tickets: the script compiles under the system Python" \
+    '/usr/bin/python3 -c "import ast, sys; ast.parse(open(sys.argv[1]).read())" "$pr_review/stale_tickets.py"'
+else
+  echo "skip stale-tickets: pr-review is not installed"
+fi
+
 dream="$(bundle_scripts dream)"
 if [ -n "$dream" ]; then
   DS="$STATE/dream"; mkdir -p "$DS/bin" "$DS/d"
   repo="$DS/repo"; git init -q -b main "$repo"
   g config user.name t && g config user.email t@t && g config commit.gpgsign false
-  printf 'Uses `oldTerm` and `keptTerm`.\n' > "$repo/README.md"; g add -A && g commit -qm base
+  printf 'Uses `oldTerm`, `keptTerm` and `a.ts`.\n' > "$repo/README.md"; g add -A && g commit -qm base
   echo x > "$repo/a.ts"; g add -A && g commit -qm one; one=$(g rev-parse HEAD)
   printf 'Uses `keptTerm`.\n' > "$repo/README.md"; g add -A && g commit -qm two; two=$(g rev-parse HEAD)
   # pr <n> <mergedAt|""> <merge oid> <files...>
@@ -832,8 +977,8 @@ Checked: main at abc
     '[[ "$(in_section "Tickets created" "$out")" == *"t-ep.4 "* ]]'
   check "dream: an instance outranking its mechanism is an inversion" '[[ "$out" == *"t-ep.1 P2 -> mechanism t-mech P3"* ]]'
   retired_head=$(grep "^## Retired" <<< "$out")
-  check "dream: a term gone from the tree is retired, one still in it is not" \
-    '[[ "$retired_head" == *oldTerm* && "$retired_head" != *keptTerm* ]]'
+  check "dream: a term gone from the tree is retired, one still in it, or naming a file there, is not" \
+    '[[ "$retired_head" == *oldTerm* && "$retired_head" != *keptTerm* && "$retired_head" != *a.ts* ]]'
   check "dream: an open ticket citing a retired term is listed" \
     '[[ "$(in_section "Retired vocabulary" "$out")" == *"t-other.1 P3 [oldTerm]"* ]]'
   check "dream: merge commits missing from the clone skip retired vocabulary, never report none" \

@@ -15,7 +15,8 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-review" / "scripts"))
-from stale_tickets import BACKTICK, REQUIRED_FIELDS, have_commits, load_tickets, retired_names, sh, text, when
+from stale_tickets import (
+    BACKTICK, REQUIRED_FIELDS, TEXT_FIELDS, have_commits, load_tickets, retired_names, sh, text, when)
 
 DATED = re.compile(r"(\d{4}-\d{2}-\d{2})\b")
 NOTE_KINDS = {
@@ -33,7 +34,7 @@ NOT_IDENT = re.compile(
     r"^(?:[0-9a-f]{7,}|[A-Za-z]\d{1,2}|\d+(?:\.\d+)?[A-Za-z]{1,3}|PRs?\s?\d+|\d+x|x\d+)$")
 PATH = re.compile(r"(?<![\w/:.])(?:[\w.-]+/)+[\w.-]+\.[A-Za-z]\w{0,5}\b")
 FOLLOWUPS = re.compile(r"^##\s*Follow-?ups?\s*$(.*?)(?=^##\s|\Z)", re.S | re.M | re.I)
-OPTIONAL_FIELDS = ("parent", "closed_at", "description", "notes", "close_reason",
+OPTIONAL_FIELDS = ("parent", "closed_at", *TEXT_FIELDS[1:], "close_reason",
                    "dependencies (each {type, depends_on_id})", "metadata")
 RECORD_KEY = "dream_record"
 IN_PROGRESS = re.compile(r"DREAM [^:]*\(in progress\):")

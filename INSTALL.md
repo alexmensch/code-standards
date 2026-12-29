@@ -58,7 +58,8 @@ record it as skipped.
 
 `dream` reads a ticket export that the project's tracker skill maps
 (`beads` does), runs Python 3 and reads GitHub through `gh`. With no
-tracker skill that maps the export, record it as skipped.
+tracker skill that maps the export, record it as skipped. `pr-review` reads
+the same export with Python 3 for its plan drift check.
 
 A project install is written into the working tree; it is not committed unless
 the user asks.

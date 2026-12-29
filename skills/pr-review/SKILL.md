@@ -178,9 +178,27 @@ fields. Hunt for these six, in this order:
    discovered, tickets split at authoring time. Name them, and say whether
    they are fallout of a listed item or genuinely new scope.
 
-Then search the tracker for sibling tickets whose descriptions reference the
-superseded design. A stale spec in a ticket nobody has opened yet is a defect
-with a delay fuse.
+Then list the open tickets this landing makes false. A stale spec in a ticket
+nobody has opened yet is a defect with a delay fuse. Write the tracker's
+export of every ticket to a temp file — the tracker skill maps "export every
+ticket in the dream shape" — and run, from the repo under review:
+
+    python3 -I <this skill's folder>/scripts/stale_tickets.py --tickets <export> [--objects <file>] origin/<base> <head>
+
+It lists each open ticket citing a file the diff deletes or renames, or a
+backticked name it removes from `*.md` that is nowhere in the tree at
+`<head>`. `--objects` adds the tickets citing an ID in `<file>`, one a line:
+the objects whose data the diff changes, where the project extension says how
+to list them. The first line counts what was searched for; `open tickets
+citing one: 0` is a clean result, and no such line means the check did not
+run.
+
+- **Each hit is corrected, closed, or named in the review as still true.**
+  The PR's own closing tickets need none of these.
+- **The closing ticket sits under a mechanism epic (`code-craft` § Bug
+  classes), or is linked caused-by one** → read that epic's open children
+  too, whether listed or not: the mechanism may have fixed an instance whose
+  text cites nothing the diff removed.
 
 **Fixing it.** In-flight plan and ticket descriptions are working specs, not
 contracts — edit them in the same session. Pull the **raw** description

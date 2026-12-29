@@ -37,7 +37,7 @@ tracker operations, never commands. In a bd project:
 | File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"` |
 | Close | `bd close <id> -r "Shipped in PR #N"` |
 | Replace, from a checked file · read the epic's run state | `bd update <epic> --set-metadata "run_state=$(cat "$f")"`, only behind `&&` after `pickup-epic`'s check of `$f` passed · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` |
-| Export every ticket in the dream shape (`dream` § 2) | `bd list --all --json --limit 0 > <file>` |
+| Export every ticket in the dream shape (`dream` § 2, `pr-review` § Plan drift check) | `bd list --all --json --limit 0 > <file>` |
 | Replace · read the kaizen epic's dream record | `bd update <epic> --set-metadata "dream_record=<text>"` · `bd show <epic> --json \| jq -r '.[0].metadata.dream_record'` |
 | Run any of these against another checkout's tracker | `bd -C <path> …` |
 | Set · clear · find the coordinator field | `bd update <epic> --set-metadata "coordinator=<name>"` · `bd update <epic> --unset-metadata coordinator` · `bd list --has-metadata-key coordinator --json --limit 0 \| jq -r '.[] \| "\(.id)\t\(.metadata.coordinator)"'` — epic and name per line |

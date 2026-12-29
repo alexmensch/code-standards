@@ -8,9 +8,14 @@ import collections
 import itertools
 import json
 import re
-import subprocess
+import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-review" / "scripts"))
+from stale_tickets import BACKTICK, REQUIRED_FIELDS, have_commits, load_tickets, retired_names, sh, text, when
 
 DATED = re.compile(r"(\d{4}-\d{2}-\d{2})\b")
 NOTE_KINDS = {
@@ -26,10 +31,8 @@ ANSWER_LETTER = re.compile(r"\b[A-Z]{1,2}\d\b")
 IDENT = re.compile(r"\b[A-Z]{2,}[a-z]*\s?\d(?:[\w.+-]*\w)?|\b(?=\w*[A-Za-z])(?=\w*\d)\w+\b")
 NOT_IDENT = re.compile(
     r"^(?:[0-9a-f]{7,}|[A-Za-z]\d{1,2}|\d+(?:\.\d+)?[A-Za-z]{1,3}|PRs?\s?\d+|\d+x|x\d+)$")
-BACKTICK = re.compile(r"`([^`\n]{3,60})`")
 PATH = re.compile(r"(?<![\w/:.])(?:[\w.-]+/)+[\w.-]+\.[A-Za-z]\w{0,5}\b")
 FOLLOWUPS = re.compile(r"^##\s*Follow-?ups?\s*$(.*?)(?=^##\s|\Z)", re.S | re.M | re.I)
-REQUIRED_FIELDS = ("id", "issue_type", "priority", "status", "created_at", "title")
 OPTIONAL_FIELDS = ("parent", "closed_at", "description", "notes", "close_reason",
                    "dependencies (each {type, depends_on_id})", "metadata")
 RECORD_KEY = "dream_record"
@@ -37,10 +40,6 @@ IN_PROGRESS = re.compile(r"DREAM [^:]*\(in progress\):")
 ROWS_PER_SECTION = 60
 LANDING_GRACE = timedelta(hours=1)
 USAGE = "usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)"
-
-
-def sh(*args, check=True):
-    return subprocess.run(args, capture_output=True, text=True, check=check).stdout
 
 
 def merged_prs(fields, limit, *search):
@@ -73,10 +72,6 @@ def window(spec):
     raise SystemExit(USAGE)
 
 
-def when(stamp):
-    return datetime.fromisoformat(stamp.replace("Z", "+00:00")) if stamp else None
-
-
 def load_prs(nums):
     prs = [json.loads(sh("gh", "pr", "view", str(n), "--json",
                          "number,title,body,additions,deletions,files,mergedAt,mergeCommit"))
@@ -87,17 +82,6 @@ def load_prs(nums):
     for p in prs:
         p["mergedAt"] = when(p["mergedAt"])
     return sorted(prs, key=lambda p: p["mergedAt"])
-
-
-def load_tickets(path):
-    with open(path) as f:
-        tickets = json.load(f)
-    for t in tickets:
-        missing = [k for k in REQUIRED_FIELDS if k not in t]
-        if missing:
-            raise SystemExit(f"export: ticket {t.get('id', '?')} lacks {', '.join(missing)}; see --help")
-        t["created_at"], t["closed_at"] = when(t["created_at"]), when(t.get("closed_at"))
-    return {t["id"]: t for t in tickets}
 
 
 def parsed_notes(t):
@@ -136,10 +120,6 @@ def epic_of(t, tickets):
         if t["issue_type"] == "epic":
             return p
     return "-"
-
-
-def text(t):
-    return " ".join(t.get(k) or "" for k in ("title", "description", "notes"))
 
 
 def squash(s):
@@ -289,16 +269,9 @@ def retired_section(w):
     title = "Retired vocabulary: backticked terms removed from *.md, absent from the tree at window end"
     if not all(oids):
         return f"{title}: skipped, a PR has no merge commit", []
-    if any(subprocess.run(["git", "cat-file", "-e", f"{o}^{{commit}}"], capture_output=True).returncode
-           for o in oids):
+    if not have_commits(*oids):
         return f"{title}: skipped, the merge commits are not in this clone (git fetch)", []
-    s0, s1 = f"{oids[0]}~1", oids[1]
-    diff = sh("git", "diff", s0, s1, "--", "*.md")
-    removed = collections.Counter(BACKTICK.findall(
-        "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
-    retired = [t for t, _ in removed.most_common(200)
-               if not re.search(r"\s", t) and t not in w.tickets
-               and subprocess.run(["git", "grep", "-q", "-F", t, s1], capture_output=True).returncode == 1]
+    retired = retired_names(f"{oids[0]}~1", oids[1], w.tickets)
     rows = [f"{t['id']} P{t['priority']} [{', '.join(found[:4])}] {t['title'][:90]}"
             for t in w.open_end if (found := [r for r in retired if r in text(t)])]
     return f"{title} ({len(retired)}): {' '.join(retired[:60])}; open tickets still citing one", rows

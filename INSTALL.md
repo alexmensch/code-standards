@@ -47,8 +47,8 @@ Some skills run others, or their scripts: `pr-review` needs `code-craft`;
 `pickup-task` needs `pr-review`, `code-craft` and `pr-cleanup`;
 `pickup-epic` needs `pickup-task` (its sessions and its
 `scripts/sync-only.sh`), `pr-cleanup` and `pr-review`, and pauses for
-`dream` only when it is installed; `dream` needs `pickup-task` and
-`code-craft`. Install a skill only together with what it needs; skipping a
+`dream` only when it is installed; `dream` needs `pickup-task`,
+`code-craft` and `pr-review` (its `scripts/stale_tickets.py`). Install a skill only together with what it needs; skipping a
 needed skill skips every skill that needs it.
 
 `beads` is the command reference for one ticket tracker, `bd`. Install it only
@@ -89,7 +89,8 @@ copies, never in this repository:
 - references in the other skills (`pr-review` loads `code-craft` and points at
   `code-craft/references/…`; `pickup-task` names both and `pr-cleanup`;
   `pickup-epic` names `pickup-task`, `pr-cleanup`, `pr-review` and `dream`;
-  `dream` names `pickup-task`, `pickup-epic` and `code-craft`; both
+  `dream` names `pickup-task`, `pickup-epic` and `code-craft`, and its
+  `scripts/digest.py` names `pr-review`'s folder; both
   pickup skills and `beads` name each other, and `beads` names `pr-review`,
   `code-craft` and `dream`)
 - the rules block's § Code structure trigger and its mentions of both skills

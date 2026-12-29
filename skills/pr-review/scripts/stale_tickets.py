@@ -54,7 +54,7 @@ def live_paths(head):
 def retired_names(base, head, tickets):
     """Backticked names removed from *.md between two commits, in no file or path at head, most removed first."""
     live = live_paths(head)
-    diff = sh("git", "diff", base, head, "--", "*.md")
+    diff = sh("git", "diff", "--no-ext-diff", "--no-textconv", "--no-color", base, head, "--", "*.md")
     removed = collections.Counter(BACKTICK.findall(
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
     return [t for t, _ in removed.most_common()

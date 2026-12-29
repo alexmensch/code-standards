@@ -858,6 +858,9 @@ EOF
     '[ "$(stale_ids "$out")" = "s-accept s-design s-full s-index s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
   check "stale-tickets: the counts lead, with a renamed file's old path among the files" \
     '[ "$(head -1 <<< "$out")" = "4 files deleted or renamed, 1 names retired, 0 objects given; open tickets citing one: 9" ]'
+  g config color.ui always; g config diff.external true
+  check "stale-tickets: the user's git diff settings change nothing" '[ "$(stale main "$head")" = "$out" ]'
+  g config --unset color.ui; g config --unset diff.external
   check "stale-tickets: the diff starts at the fork, never at what the base gained since" '[[ "$out" != *mainOnly* ]]'
   check "stale-tickets: a diff that retires nothing says so in counts" \
     '[ "$(stale "$base" "$base")" = "0 files deleted or renamed, 0 names retired, 0 objects given; open tickets citing one: 0" ]'

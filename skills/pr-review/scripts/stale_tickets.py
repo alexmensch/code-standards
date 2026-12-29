@@ -12,6 +12,7 @@ import re
 import subprocess
 from datetime import datetime
 
+WORD = "[A-Za-z0-9_]"
 BACKTICK = re.compile(r"`([^`\n]{3,60})`")
 REQUIRED_FIELDS = ("id", "issue_type", "priority", "status", "created_at", "title")
 TEXT_FIELDS = ("title", "description", "design", "acceptance_criteria", "notes")
@@ -51,6 +52,32 @@ def live_paths(head):
             for parts in [p.split("/")] for i in range(len(parts))}
 
 
+def name_pattern(name):
+    """Matches the name, never inside a longer word."""
+    left, right = (rf"(?{look}{WORD})" if re.match(WORD, c) else "" for look, c in (("<!", name[0]), ("!", name[-1])))
+    return re.compile(f"{left}{re.escape(name)}{right}")
+
+
+def in_tree(name, head):
+    """Whether any file at head holds the name, by name_pattern's rule in the POSIX syntax git grep takes."""
+    left = rf"(^|[^{WORD[1:]})" if re.match(WORD, name[0]) else ""
+    right = rf"($|[^{WORD[1:]})" if re.match(WORD, name[-1]) else ""
+    literal = re.sub(r"([][\\.^$*+?(){}|])", r"\\\1", name)
+    found = subprocess.run(["git", "grep", "-q", "-E", "-e", f"{left}{literal}{right}", head],
+                           capture_output=True, text=True)
+    if found.returncode > 1:
+        raise SystemExit(f"git grep failed on {name}: {found.stderr.strip()}")
+    return found.returncode == 0
+
+
+def citing(tickets, cites):
+    """A row for each ticket whose text matches a (label, pattern) of cites, naming every one it matches."""
+    for t in tickets:
+        body = text(t)
+        if found := [label for label, rx in cites if rx.search(body)]:
+            yield f"{t['id']} P{t['priority']} [{', '.join(found)}] {t['title'][:90]}"
+
+
 def retired_names(base, head, tickets):
     """Backticked names removed from *.md between two commits, in no file or path at head, most removed first."""
     live = live_paths(head)
@@ -59,7 +86,7 @@ def retired_names(base, head, tickets):
         "\n".join(l for l in diff.splitlines() if l.startswith("-") and not l.startswith("---"))))
     return [t for t, _ in removed.most_common()
             if not re.search(r"\s", t) and t not in tickets and re.sub(r"^(\.\.?/)+", "", t) not in live
-            and subprocess.run(["git", "grep", "-q", "-F", t, head], capture_output=True).returncode == 1]
+            and not in_tree(t, head)]
 
 
 def deleted_files(base, head):
@@ -90,14 +117,9 @@ def stale(tickets, base, head, objects):
     files, names = deleted_files(base, head), retired_names(base, head, tickets)
     live = live_paths(head)
     cites = ([(f"file {p}", path_pattern(p, live)) for p in files]
-             + [(f"name {n}", re.compile(re.escape(n))) for n in names]
+             + [(f"name {n}", name_pattern(n)) for n in names]
              + [(f"object {o}", object_pattern(o)) for o in objects])
-    rows = []
-    for t in tickets.values():
-        if not t["closed_at"]:
-            body = text(t)
-            if found := [label for label, rx in cites if rx.search(body)]:
-                rows.append(f"{t['id']} P{t['priority']} [{', '.join(found)}] {t['title'][:90]}")
+    rows = list(citing((t for t in tickets.values() if not t["closed_at"]), cites))
     return [f"{len(files)} files deleted or renamed, {len(names)} names retired, {len(objects)} objects given; "
             f"open tickets citing one: {len(rows)}", *rows]
 

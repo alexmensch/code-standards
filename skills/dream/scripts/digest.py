@@ -16,7 +16,8 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "pr-review" / "scripts"))
 from stale_tickets import (
-    BACKTICK, REQUIRED_FIELDS, TEXT_FIELDS, have_commits, load_tickets, retired_names, sh, text, when)
+    BACKTICK, REQUIRED_FIELDS, TEXT_FIELDS, citing, have_commits, load_tickets, name_pattern, retired_names,
+    sh, text, when)
 
 DATED = re.compile(r"(\d{4}-\d{2}-\d{2})\b")
 NOTE_KINDS = {
@@ -273,8 +274,7 @@ def retired_section(w):
     if not have_commits(*oids):
         return f"{title}: skipped, the merge commits are not in this clone (git fetch)", []
     retired = retired_names(f"{oids[0]}~1", oids[1], w.tickets)
-    rows = [f"{t['id']} P{t['priority']} [{', '.join(found[:4])}] {t['title'][:90]}"
-            for t in w.open_end if (found := [r for r in retired if r in text(t)])]
+    rows = list(citing(w.open_end, [(n, name_pattern(n)) for n in retired]))
     return f"{title} ({len(retired)}): {' '.join(retired[:60])}; open tickets still citing one", rows
 
 

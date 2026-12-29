@@ -736,11 +736,11 @@ if [ -n "$pr_review" ]; then
   g config user.name t && g config user.email t@t && g config commit.gpgsign false
   mkdir -p "$repo/lib/old" "$repo/lib/kept" "$repo/bin" "$repo/x"
   for f in lib/old/gone.ts lib/old/index.ts lib/kept/index.ts lib/old/moved.ts bin/run x/README.md; do echo "$f" > "$repo/$f"; done
-  printf 'Uses `isCoherenceAnchorGrade`, `keptTerm`, `two words`, `s-id` and `kept/index.ts`.\n' > "$repo/README.md"
+  printf 'Uses `isCoherenceAnchorGrade`, `keptTerm`, `two words`, `s-id`, `kept/index.ts`,\n`gradeOf`, `--old-flag`, `call(x)[0]` and `live(`.\n' > "$repo/README.md"
   g add -A && g commit -qm base; base=$(g rev-parse HEAD)
   g checkout -qb lane
   g rm -q lib/old/gone.ts lib/old/index.ts bin/run && g mv lib/old/moved.ts lib/kept/moved-to.ts
-  echo keptTerm > "$repo/a.ts"; echo gone > "$repo/README.md"; g add -A && g commit -qm head; head=$(g rev-parse HEAD)
+  echo 'keptTerm regradeOf gradeOfFit live(1)' > "$repo/a.ts"; echo gone > "$repo/README.md"; g add -A && g commit -qm head; head=$(g rev-parse HEAD)
   g checkout -q main; echo 'Uses `mainOnly`.' > "$repo/x/README.md"; g add -A && g commit -qm "main adds a name"
   # The three tickets as they read before 2026-12-29, when PR #896 of their repo had made them false.
   cat > "$SS/uadc_61" <<'EOF'
@@ -840,6 +840,10 @@ EOF
     stale_ticket s-word "run it"
     stale_ticket s-run "bin/run"
     stale_ticket s-live "keptTerm, two words, s-id, mainOnly"
+    stale_ticket s-inside "see gradeOf."
+    stale_ticket s-longer-name "gradeOfFit, live( and x--old-flags"
+    stale_ticket s-flag "pass --old-flag"
+    stale_ticket s-regex "call(x)[0]"
     stale_ticket s-design "nothing" '{"design": "isCoherenceAnchorGrade"}'
     stale_ticket s-accept "nothing" '{"acceptance_criteria": "isCoherenceAnchorGrade"}'
     stale_ticket s-closed "isCoherenceAnchorGrade" '{"status": "closed", "closed_at": "2025-02-01T00:00:00Z"}'
@@ -854,10 +858,10 @@ EOF
   out=$(stale main "$head")
   check "stale-tickets: the two tickets a deleted name made false are listed, with that name" \
     '[[ "$out" == *"stellata-uadc.61 P2 [name isCoherenceAnchorGrade]"* && "$out" == *"stellata-hooj.47.3 P2 [name isCoherenceAnchorGrade]"* ]]'
-  check "stale-tickets: files by path or unshared tail, names in any text field; closed tickets and live names left out" \
-    '[ "$(stale_ids "$out")" = "s-accept s-design s-full s-index s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
+  check "stale-tickets: files by path or unshared tail, names in any text field, whole and with any punctuation; closed tickets and live names left out" \
+    '[ "$(stale_ids "$out")" = "s-accept s-design s-flag s-full s-index s-inside s-regex s-renamed s-run s-tail stellata-hooj.47.3 stellata-uadc.61" ]'
   check "stale-tickets: the counts lead, with a renamed file's old path among the files" \
-    '[ "$(head -1 <<< "$out")" = "4 files deleted or renamed, 1 names retired, 0 objects given; open tickets citing one: 9" ]'
+    '[ "$(head -1 <<< "$out")" = "4 files deleted or renamed, 4 names retired, 0 objects given; open tickets citing one: 12" ]'
   g config color.ui always; g config diff.external true
   check "stale-tickets: the user's git diff settings change nothing" '[ "$(stale main "$head")" = "$out" ]'
   g config --unset color.ui; g config --unset diff.external

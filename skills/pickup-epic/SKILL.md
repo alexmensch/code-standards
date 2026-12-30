@@ -201,7 +201,8 @@ kickoff and before anything § Resume does, find a live coordinator as above.
 One that is not this session, whatever epic it runs and even when it shares
 this session's name → change nothing: tell the user its name and epics, and
 offer to add this epic to that run, which they ask for in that session
-(`pickup-epics`, when installed).
+(`pickup-epics`, when installed). This session itself, coordinating a run
+that lacks the epic → start nothing either, and offer the same here.
 
 ## 1. Read the state
 

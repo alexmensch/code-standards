@@ -6,8 +6,8 @@ description: >
   appending notes, updating fields, and storing memories. Use whenever a session
   runs or plans to run `bd`, or the user mentions beads, bd, a bead, or an issue
   ID like `foo-a3f8`. Read this instead of reaching for `bd --help`. Also the
-  tracker reference `pickup-task`, `pickup-epic`, `pr-review` and `dream` load
-  in a bd project.
+  tracker reference `pickup-task`, `pickup-epic`, `pickup-epics`, `pr-review` and
+  `dream` load in a bd project.
 ---
 
 Syntax reference for `bd`. Verified against **bd 1.2.2**.
@@ -18,8 +18,8 @@ none of that is repeated here.
 
 ## Tracker operations — what the pickup skills name, in bd
 
-`pickup-task`, `pickup-epic`, `pr-review`, `code-craft` and `dream` name
-tracker operations, never commands. In a bd project:
+`pickup-task`, `pickup-epic`, `pickup-epics`, `pr-review`, `code-craft` and
+`dream` name tracker operations, never commands. In a bd project:
 
 | Operation | bd |
 | --- | --- |
@@ -36,7 +36,7 @@ tracker operations, never commands. In a bd project:
 | Write · read an item's handoff | `bd note <id> --stdin` with the multi-line note on stdin · `bd show <id>`, the last note starting `HANDOFF` |
 | File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"` |
 | Close | `bd close <id> -r "Shipped in PR #N"` |
-| Replace, from a checked file · read the epic's run state | `bd update <epic> --set-metadata "run_state=$(cat "$f")"`, only behind `&&` after `pickup-epic`'s check of `$f` passed · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` |
+| Replace, from a checked file · read · clear the epic's run state | `bd update <epic> --set-metadata "run_state=$(cat "$f")"`, only behind `&&` after `pickup-epic`'s check of `$f` passed · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` · `bd update <epic> --unset-metadata run_state` |
 | Export every ticket in the dream shape (`dream` § 2, `pr-review` § Plan drift check) | `bd list --all --json --limit 0 > <file>` |
 | Replace · read the kaizen epic's dream record | `bd update <epic> --set-metadata "dream_record=<text>"` · `bd show <epic> --json \| jq -r '.[0].metadata.dream_record'` |
 | Run any of these against another checkout's tracker | `bd -C <path> …` |

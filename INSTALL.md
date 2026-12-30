@@ -93,9 +93,9 @@ copies, never in this repository:
   `pickup-epic` names `pickup-task`, `pickup-epics`, `pr-cleanup`, `pr-review`
   and `dream`; `pickup-epics` names `pickup-epic`;
   `dream` names `pickup-task`, `pickup-epic` and `code-craft`, and its
-  `scripts/digest.py` names `pr-review`'s folder; both
-  pickup skills and `beads` name each other, and `beads` names `pickup-epics`,
-  `pr-review`, `code-craft` and `dream`)
+  `scripts/digest.py` names `pr-review`'s folder; 
+  `pickup-task`, `pickup-epic` and `beads` name each other, and `beads` names
+  `pickup-epics`, `pr-review`, `code-craft` and `dream`)
 - the rules block's § Code structure trigger and its mentions of both skills
 - the hooks' `REVIEW_SKILL` / `DESIGN_SKILL` defaults and `SKILL_GUARD_RULES`
   default

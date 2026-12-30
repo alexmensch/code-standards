@@ -37,8 +37,9 @@ beside the cap (§ The cap and its slots):
 - cap: default
 ```
 
-The home epic stays on the list when it leaves, as `(home, finished)` or
-`(home, dropped)`; any other epic's name goes.
+The home epic stays on the list until the run ends, as `(home, dropping)`,
+then `(home, dropped)`, or `(home, finished)`: only its mark changes, and its
+field and run state stay. Any other epic's name goes when it leaves.
 
 **A pointer** is the whole run state of every other epic on the list:
 
@@ -53,8 +54,9 @@ hibernation. They are cleared, pointers first, when the run finishes
 (`pickup-epic` § 8) or the user abandons it.
 
 Set the home epic's coordinator field first (`pickup-epic` § 4), then write
-the list, the pointers and the other epics' fields; on leaving, clear the
-field, then the pointer, then the list's name. At every `pickup-epic` § 1,
+the list, the pointers and the other epics' fields; when any epic
+but the home leaves, clear its field, then its pointer, then its name on the
+list. At every `pickup-epic` § 1,
 make the pointers and fields match the list, so a change cut off half-way is
 finished.
 

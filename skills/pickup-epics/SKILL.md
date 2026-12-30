@@ -22,9 +22,10 @@ Read `pickup-epic`'s words this way:
   run ends, even once finished or dropped.
 - **The named epic**, in what the invocation authorises and forbids, is every
   epic in the run.
-- **Under the named epic**, for a new item (`pickup-epic` § 5) or one a
-  worker files: under the epic in the run whose goal it serves. No single one
-  → ask the user which.
+- **Under the named epic**, for an item this session files (`pickup-epic`
+  § 5): under the epic in the run whose goal it serves. No single one → ask
+  the user which. On a worker's `FILED`, an item outside every epic in the
+  run → ask that too.
 - **`/pickup-epic <epic>`**, in a command that starts or resumes this run —
   the `successor` timer's included — is `/pickup-epics <home epic>`.
 - **An epic's stated order** (`pickup-epic` § 2) ranks only its own items.

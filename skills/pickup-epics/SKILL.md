@@ -110,7 +110,7 @@ epics → the one whose item comes first. Kaizen tickets count for no epic.
 ## Epics joining and leaving
 
 - **Joining**, on the user's word at any time: the checks above, then the
-  list, pointer and field, then `pickup-epic`'s preflight for its items.
+  list, pointer and field, then `pickup-epic` § 1 and its fill step.
 - **Dropping**, on the user's word: mark it `(dropping)`. Launch none of its
   items that never launched; every item already launched, a hibernated one
   included, carries on and lands as usual. One parked on an item that will

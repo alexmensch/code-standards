@@ -229,10 +229,10 @@ What they find goes into the question:
   for this field alone.
 - **An open item proposes a rule for it** → the question names that item and
   offers its rule as an option, or says why not: the rule does not apply, or
-  the written rules rank another above it. A
-  coordinated worker's question with an option that would do that item's work
-  in this PR carries a `MOVES:` line and waits for its `MOVE_CHECK` (§
-  Reporting to the coordinator).
+  the written rules rank another above it. In a
+  coordinated run, an option that would do that item's work in this PR goes
+  through the move check first (§ Reporting to the coordinator,
+  `NEEDS_INPUT`).
 
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
@@ -345,7 +345,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | Kind | Send when |
 | --- | --- |
 | `PR_OPEN` | the PR exists, draft or ready |
-| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One asking to move another item's work into this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator). It goes in a `NEEDS_INPUT` of its own; other questions are sent and asked as usual |
+| `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One with an option that would do another item's work in this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator). It goes in a `NEEDS_INPUT` of its own; other questions are sent and asked as usual |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |

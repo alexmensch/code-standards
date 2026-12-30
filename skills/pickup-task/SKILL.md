@@ -209,10 +209,16 @@ each one stands alone:
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
 
-**Two checks against earlier answers, for every question, about a finding or
-not.** Search the tracker's `OWNER` and `CORRECTION` notes, on every item,
-closed included, for the thing the question is about. Only an answer in force
-counts: the latest, which no later note on any item supersedes.
+**Two tracker searches, for every question, about a finding or not**, each
+for the thing the question is about:
+
+- **Earlier answers**: the `OWNER` and `CORRECTION` notes on every item,
+  closed included. Only an answer in force counts: the latest, which no later
+  note on any item supersedes.
+- **Proposed rules**: the title, description and design of every item not
+  closed, for a rule it proposes for that thing.
+
+What they find goes into the question:
 
 - **An option would change or conflict with an earlier answer**, on this item
   or another → the question names that answer, by item and letter, and what
@@ -221,16 +227,22 @@ counts: the latest, which no later note on any item supersedes.
   first for another field of the same thing** → this is a design question.
   Ask for one order shared by all its fields, or for a design ticket, never
   for this field alone.
+- **An open item proposes a rule for it** → the question names that item and
+  offers its rule as an option, or says why the rule does not apply. A
+  coordinated worker's question with an option that would do that item's work
+  in this PR carries a `MOVES:` line and waits for its `MOVE_CHECK` (§
+  Reporting to the coordinator).
 
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
 fact and the command, file or probe that showed it, with the commit it was
 read at, or the time for a tracker or outside source. An option's cost is
 checked by the full build or test suite where one measures it, never
-estimated. The search for earlier answers is on the line too, with what it
-found or `none`. A fact that could not be checked is listed as `unverified`,
-with what would check it. Any record of a question not yet answered — a
-`SAVED_QUESTION` note, the coordinator's run state — keeps the line.
+estimated. The searches for earlier answers and for proposed rules are on the
+line too, each with what it found or `none`. A fact that could not be checked
+is listed as `unverified`, with what would check it. Any record of a question
+not yet answered — a `SAVED_QUESTION` note, the coordinator's run state —
+keeps the line.
 
 **A question asked later than it was checked — saved, held back, or asked
 again after a resume — is re-checked first**: re-run each check on its

@@ -185,8 +185,9 @@ This session's name — the one workers and every other session message — live
 the run state, so there is one copy to keep current. Set it at kickoff and on
 resume. **Ending the run** — at § 8, at § Hibernate, and when the user tells
 this session to stop or abandon the run — is one step before the final
-message: stop every watcher and delete the idle watcher's watch file (§ Watchers), then clear
-the field.
+message: stop every watcher and delete the idle watcher's watch file
+(§ Watchers), then clear the field. A run finished or abandoned also clears
+the run state after it; a hibernated or stopped one keeps it for § Resume.
 
 A coordinator killed mid-run cannot clear it, so the field may outlive its
 session: a reader never trusts it alone. A session outside the run finds a

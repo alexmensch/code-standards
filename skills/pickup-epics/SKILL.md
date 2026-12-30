@@ -53,9 +53,8 @@ field and run state stay. Any other epic's name goes when it leaves.
 ```
 
 **The coordinator field** is set on every epic on the list, and cleared on
-every one when the run ends. Pointers and the list stay through a
-hibernation. They are cleared, pointers first, when the run finishes
-(`pickup-epic` § 8) or the user abandons it.
+every one when the run ends. Where `pickup-epic` then clears the run state,
+clear the pointers first.
 
 Set the home epic's coordinator field first (`pickup-epic` § 4), then write
 the list, the pointers and the other epics' fields; when any epic

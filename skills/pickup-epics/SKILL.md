@@ -62,27 +62,28 @@ Check each epic at kickoff, and one joining later, before writing anything:
 
 - **None contains another**, at any depth, by the tracker's parent field.
   One does → refuse, naming both.
-- **Only the home epic brings a run state.** Another epic whose run state is
-  not a pointer to this home has a run of its own → change nothing and tell
-  the user. At a first kickoff they can name that epic first, which carries
-  its state over; otherwise ask what to do with it.
+- **One joining brings no run state** but a pointer to this home. Any other
+  is a run of its own → change nothing, and ask what to do with it. At
+  kickoff, § Kickoff and resume decides this instead.
 
 ## Kickoff and resume
 
 `pickup-epic`'s check for another live coordinator comes first, as there.
 Then read the run state of every epic named, following pointers:
 
-- **None belongs to a run** → `pickup-epic` § 4, asking about every epic in
-  one message and waiting for the answer.
-- **They lead to one home** → `pickup-epic` § Resume, for the whole run, on
-  its list as it stands. An epic named and not on the list joins it (below).
-- **They lead to more than one home** → change nothing, and ask which run to
-  resume.
+- **No run state** → `pickup-epic` § 4, asking about every epic in one
+  message and waiting for the answer.
+- **One run, with an epic list** → `pickup-epic` § Resume, for the whole run,
+  on its list as it stands. An epic named and not on the list joins it
+  (below).
+- **One run with no epic list**, a plain `pickup-epic` run → its epic named
+  first: it becomes the home, the list is written, § Resume runs, and the
+  others join. Not named first → change nothing, and tell the user to name it
+  first.
+- **More than one run** → change nothing, and ask which to resume.
 
-A run state with no epic list is a plain `pickup-epic` run: its epic becomes
-the home, and the list is written before the others join. That holds for a
-hibernated one named first here, and for a live one whose user asks its
-session to add an epic.
+A live plain run whose user asks its session to add an epic becomes this kind
+of run the same way: its epic is the home.
 
 ## The cap and its slots
 

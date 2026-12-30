@@ -227,11 +227,11 @@ What they find goes into the question:
   first for another field of the same thing** → this is a design question.
   Ask for one order shared by all its fields, or for a design ticket, never
   for this field alone.
-- **An open item proposes a rule for it** → the question names that item and
-  offers its rule as an option, or says why not: the rule does not apply, or
-  the written rules rank another above it. In a
-  coordinated run, an option that would do that item's work in this PR goes
-  through the move check first (§ Reporting to the coordinator,
+- **An open item proposes a rule for it** → the question names that item, its
+  status and whether it is claimed, and offers its rule as an option, or says
+  why not: the rule does not apply, or the written rules rank another above
+  it. In a coordinated run, an option that would do that item's work in this
+  PR goes through the move check first (§ Reporting to the coordinator,
   `NEEDS_INPUT`).
 
 **Every question, about a finding or not, ends with a line starting

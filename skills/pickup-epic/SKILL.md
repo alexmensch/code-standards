@@ -1,6 +1,6 @@
 ---
 name: pickup-epic
-description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night"). One item at a time is `pickup-task`.
+description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
 ---
 
 # Coordinate an epic
@@ -185,8 +185,9 @@ This session's name — the one workers and every other session message — live
 the run state, so there is one copy to keep current. Set it at kickoff and on
 resume. **Ending the run** — at § 8, at § Hibernate, and when the user tells
 this session to stop or abandon the run — is one step before the final
-message: stop every watcher and delete the idle watcher's watch file (§ Watchers), then clear
-the field.
+message: stop every watcher and delete the idle watcher's watch file
+(§ Watchers), then clear the field. A run finished or abandoned also clears
+the run state after it; a hibernated or stopped one keeps it for § Resume.
 
 A coordinator killed mid-run cannot clear it, so the field may outlive its
 session: a reader never trusts it alone. A session outside the run finds a
@@ -194,6 +195,15 @@ live coordinator by listing epics with the field set and confirming the name
 in `ListAgents` on a row that is busy, idle or waiting — a stopped session
 is not listed, or listed as `offline`. A name missing or offline means no coordinator.
 The tracker skill maps all three operations.
+
+**One coordinator per repository.** Two runs would race each other's
+landings, and a machine-wide pause reaches only one run's workers. Before
+kickoff and before anything § Resume does, find a live coordinator as above.
+One that is not this session, whatever epic it runs and even when it shares
+this session's name → change nothing: tell the user its name and epics, and
+offer to add this epic to that run, which they ask for in that session
+(`pickup-epics`, when installed). This session itself, coordinating a run
+that lacks the epic → start nothing either, and offer the same here.
 
 ## 1. Read the state
 
@@ -335,11 +345,11 @@ them from `origin/<its base branch>...` in place of `origin/<main>...`.
 
 ## 4. Kickoff
 
-Read the state and rank, then show the user: the first items to launch with
+Check for another coordinator (§ The coordinator field). None → read the
+state and rank, then show the user: the first items to launch with
 their preflight questions, any outside blockers, and the parallel cap
-(default 5; the user's attention is the limit). Start on their answer: set
-the coordinator field first, unless it names another live session (§ The
-coordinator field) — a deviation.
+(default 5; the user's attention is the limit). Start on their answer:
+check again, then set the coordinator field before anything else.
 
 ## 5. Launch
 
@@ -1186,8 +1196,9 @@ the normal band, ask the questions as § Resume's question step does, and
 ## Resume
 
 `/pickup-epic <epic>` in a new session, after `claude --resume`, or the
-user writing in a coordinator session that hibernated, starts from § 1 with
-the run state first — unless its free text asks to wind the run down, which
+user writing in a coordinator session that hibernated, starts with the check
+for another coordinator (§ The coordinator field), then § 1 with the run
+state first — unless its free text asks to wind the run down, which
 is § Hibernate's trigger. Then:
 
 - launched `— replacing <id>` → while the run state is still marked
@@ -1196,9 +1207,8 @@ is § Hibernate's trigger. Then:
   resumed the run: two coordinators, a deviation — change nothing.
   Otherwise, remove any `successor` pid file (§ Usage limits): this session
   replaces it;
-- this session's name differs from the coordinator field → if that name is
-  another live session, it is a deviation; otherwise `NOTE` every live worker
-  with the new name, and set the field to it;
+- this session's name differs from the coordinator field → `NOTE` every live
+  worker with the new name, and set the field to it;
 - the run state, read back into a file, fails `scripts/run-state-check.sh` →
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and
@@ -1229,8 +1239,7 @@ arose in. Two coordinators → stop before step 3, leaving the coordinator
 field as it is. A failed post-landing step → step 1 lands nothing further.
 
 - A `[Cross-session delivery notice]` says a message was held or refused.
-- The coordinator field names a live session other than this one: two
-  coordinators on one epic.
+- Another coordinator is live in the repository (§ The coordinator field).
 - An item claimed by someone else.
 - A `PLAN_CHANGE` that touches an item already landed.
 - `pr-cleanup` stops on one of its own deviations.

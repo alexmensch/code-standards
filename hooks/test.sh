@@ -725,6 +725,20 @@ exit 1" ]'
   check "run-state-check: a file of blank lines is refused" '[ "$(state_check "")" = "no heading in the run state
 exit 1" ]'
   check "run-state-check: a missing file is refused" '! bash "$pickup_epic/run-state-check.sh" "$RS.none" >/dev/null'
+
+  pickup_epics="$(bundle_scripts pickup-epics)"
+  if [ -n "$pickup_epics" ]; then
+    # epics_record <n> — the nth fenced block of pickup-epics' SKILL.md
+    epics_record() { awk -v n="$1" '/^```/ {f++; next} f == 2 * n - 1' "${pickup_epics%/scripts}/SKILL.md"; }
+    check "pickup-epics: the epic list passes the run-state check beside another record" \
+      '[[ "$(epics_record 1)" == *"- epics: "* ]] && [ "$(state_check "$(epics_record 1)
+
+$sample")" = "exit 0" ]'
+    check "pickup-epics: a pointer passes the run-state check alone" \
+      '[[ "$(epics_record 2)" == *"- run: "* ]] && [ "$(state_check "$(epics_record 2)")" = "exit 0" ]'
+  else
+    echo "skip pickup-epics: pickup-epics is not installed"
+  fi
 else
   echo "skip usage-check: pickup-epic is not installed"
 fi

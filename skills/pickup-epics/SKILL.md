@@ -28,11 +28,13 @@ Read `pickup-epic`'s words this way:
 
 ## The epic list, pointers and coordinator field
 
-**The epic list** is one entry in the home epic's run state, always there:
+**The epic list** is one entry in the home epic's run state, always there,
+beside the cap (§ The cap and its slots):
 
 ```
 ## User instructions
 - epics: <home> (home), <epic>, <epic> (dropping) — a `pickup-epics` run: load that skill before acting on this
+- cap: default
 ```
 
 The home epic stays on the list when it leaves, as `(home, finished)` or
@@ -90,7 +92,9 @@ of run the same way: its epic is the home.
 **The default cap is 4 × the epics in the run**, not counting a finished,
 dropping or dropped one; it moves as epics join and leave. A cap the user
 gave replaces it and does not move: when an epic joins or leaves, say what
-the cap is. A cap that falls below the slots held stops no worker; nothing
+the cap is. The `cap` entry reads `default`, never the number it works out
+to, or `<N>, the user's`. A plain run taken over whose cap does not say which
+it is → ask, in the message about the epics joining. A cap that falls below the slots held stops no worker; nothing
 launches until fewer are held.
 
 The slots are one pool, filled in `pickup-epic` § 6's order with one rule

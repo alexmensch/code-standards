@@ -1,0 +1,111 @@
+---
+name: pickup-epics
+description: Work through several already-planned epics as one run, from one coordinating session — the extension of `pickup-epic` that gives it more than one epic. One worker cap, landing queue, dream count and hibernation cover them all; epics can join or leave mid-run. Claude Code only. Use for "/pickup-epics <epic> <epic>…" with or without free text, "run epics X and Y together", "add epic Z to this run", "drop epic Z", and to resume a run that covers several epics from any one of them. A single epic is `pickup-epic`.
+---
+
+# Coordinate several epics as one run
+
+Load `pickup-epic` first if it is not already in context. This skill says
+only what differs with several epics; everything else there holds as written,
+its project extension included. The run is one run: one coordinator, one
+landing queue, one dream every 10 landings across all its epics, and every
+pause or hibernation covers all of them.
+
+Read `pickup-epic`'s words this way:
+
+- **The tree** is the trees of every epic in the run. An item of another epic
+  in the run is not outside the tree, and its lanes, dependencies and holds
+  work as they do within one epic.
+- **The named epic**, and `<epic>` in a path, watcher file, session name or
+  run-state command, is the **home epic**: the first one named at the first
+  kickoff. It stays home until the run ends, even once finished or dropped.
+- **Under the named epic**, for a new item (`pickup-epic` § 5) or one a
+  worker files: under the epic in the run whose goal it serves. No single one
+  → ask the user which.
+- **`/pickup-epic <epic>`**, in a command that starts or resumes this run —
+  the `successor` timer's included — is `/pickup-epics <home epic>`.
+- **An epic's stated order** (`pickup-epic` § 2) ranks only its own items.
+
+## The epic list, pointers and coordinator field
+
+**The epic list** is one entry in the home epic's run state, always there:
+
+```
+## User instructions
+- epics: <home> (home), <epic>, <epic> (dropping) — a `pickup-epics` run: load that skill before acting on this
+```
+
+The home epic stays on the list when it leaves, as `(home, finished)` or
+`(home, dropped)`; any other epic's name goes.
+
+**A pointer** is the whole run state of every other epic on the list:
+
+```
+## User instructions
+- run: this epic is part of a run kept on <home> — resume it with `/pickup-epics <home>`, never `/pickup-epic`
+```
+
+**The coordinator field** is set on every epic on the list, and cleared on
+every one when the run ends. Pointers and the list stay through a
+hibernation. They are cleared, pointers first, when the run finishes
+(`pickup-epic` § 8) or the user abandons it.
+
+Write the list first, then pointers, then fields; on leaving, clear the
+field, then the pointer, then the list's name. At every `pickup-epic` § 1,
+make the pointers and fields match the list, so a change cut off half-way is
+finished.
+
+## Epics that may share a run
+
+Check each epic at kickoff, and one joining later, before writing anything:
+
+- **None contains another**, at any depth, by the tracker's parent field.
+  One does → refuse, naming both.
+- **Only the home epic brings a run state.** Another epic whose run state is
+  not a pointer to this home has a run of its own → change nothing and tell
+  the user. At a first kickoff they can name that epic first, which carries
+  its state over; otherwise ask what to do with it.
+
+## Kickoff and resume
+
+`pickup-epic`'s check for another live coordinator comes first, as there.
+Then read the run state of every epic named, following pointers:
+
+- **None belongs to a run** → `pickup-epic` § 4, asking about every epic in
+  one message and waiting for the answer.
+- **They lead to one home** → `pickup-epic` § Resume, for the whole run, on
+  its list as it stands. An epic named and not on the list joins it (below).
+- **They lead to more than one home** → change nothing, and ask which run to
+  resume.
+
+A run state with no epic list is a plain `pickup-epic` run: its epic becomes
+the home, and the list is written before the others join. That holds for a
+hibernated one named first here, and for a live one whose user asks its
+session to add an epic.
+
+## The cap and its slots
+
+**The default cap is 4 × the epics in the run**, not counting a finished,
+dropping or dropped one; it moves as epics join and leave. A cap the user
+gave replaces it and does not move: when an epic joins or leaves, say what
+the cap is. A cap that falls below the slots held stops no worker; nothing
+launches until fewer are held.
+
+The slots are one pool, filled in `pickup-epic` § 6's order with one rule
+ahead of it: **an epic with launchable work and no item holding a slot takes
+the next free slot**, with its own first item in that order. Several such
+epics → the one whose item comes first. Kaizen tickets count for no epic.
+
+## Epics joining and leaving
+
+- **Joining**, on the user's word at any time: the checks above, then the
+  list, pointer and field, then `pickup-epic`'s preflight for its items.
+- **Dropping**, on the user's word: mark it `(dropping)`. Launch none of its
+  items that never launched; every item already launched, a hibernated one
+  included, carries on and lands as usual. One parked on an item that will
+  now not launch → ask the user. When none is left, it leaves.
+- **Finishing**: once every item under it is closed, the kaizen epic's aside,
+  close its finished sub-epics as `pickup-epic` § 8 says, ask the user
+  whether to close the epic itself, and it leaves whatever the answer. Do this when it happens, not at the end of the run.
+
+The run finishes (`pickup-epic` § 8) when no epic is left in it.

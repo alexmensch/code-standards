@@ -33,9 +33,9 @@ project the session is in, if any.
 | Hook | `~/.claude/hooks/code-standards/` + `~/.claude/settings.json` | `<repo>/.claude/hooks/code-standards/` + `<repo>/.claude/settings.json` | Not installed — it uses Claude Code's hook events |
 
 `pr-cleanup` drives GitHub through `gh` and Claude Code's worktree and
-monitor tools, and `pickup-epic` drives Claude Code background sessions and
-messages between them: install both only on Claude Code, and record them as
-skipped (`:-`, § 4) elsewhere.
+monitor tools, and `pickup-epic`, with its extension `pickup-epics`, drives
+Claude Code background sessions and messages between them: install all three
+only on Claude Code, and record them as skipped (`:-`, § 4) elsewhere.
 
 `pickup-epic`'s usage limits read a snapshot that the user's own status line
 script must write (`pickup-epic` § Watchers gives the path and fields).
@@ -47,8 +47,8 @@ Some skills run others, or their scripts: `pr-review` needs `code-craft`;
 `pickup-task` needs `pr-review`, `code-craft` and `pr-cleanup`; `pickup-epic`
 needs `pickup-task` (its sessions and its `scripts/sync-only.sh`),
 `pr-cleanup` and `pr-review`, and pauses for `dream` only when it is
-installed; `dream` needs `pickup-task`, `code-craft` and `pr-review` (its
-`scripts/stale_tickets.py`). Install a skill only together with what it needs;
+installed; `pickup-epics` needs `pickup-epic`; `dream` needs `pickup-task`,
+`code-craft` and `pr-review` (its `scripts/stale_tickets.py`). Install a skill only together with what it needs;
 skipping a needed skill skips every skill that needs it.
 
 `beads` is the command reference for one ticket tracker, `bd`. Install it only
@@ -90,11 +90,12 @@ copies, never in this repository:
 - the skill's folder name and its frontmatter `name:`
 - references in the other skills (`pr-review` loads `code-craft` and points at
   `code-craft/references/…`; `pickup-task` names both and `pr-cleanup`;
-  `pickup-epic` names `pickup-task`, `pr-cleanup`, `pr-review` and `dream`;
+  `pickup-epic` names `pickup-task`, `pickup-epics`, `pr-cleanup`, `pr-review`
+  and `dream`; `pickup-epics` names `pickup-epic`;
   `dream` names `pickup-task`, `pickup-epic` and `code-craft`, and its
   `scripts/digest.py` names `pr-review`'s folder; both
-  pickup skills and `beads` name each other, and `beads` names `pr-review`,
-  `code-craft` and `dream`)
+  pickup skills and `beads` name each other, and `beads` names `pickup-epics`,
+  `pr-review`, `code-craft` and `dream`)
 - the rules block's § Code structure trigger and its mentions of both skills
 - the hooks' `REVIEW_SKILL` / `DESIGN_SKILL` defaults and `SKILL_GUARD_RULES`
   default

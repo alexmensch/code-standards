@@ -50,7 +50,8 @@ every one when the run ends. Pointers and the list stay through a
 hibernation. They are cleared, pointers first, when the run finishes
 (`pickup-epic` § 8) or the user abandons it.
 
-Write the list first, then pointers, then fields; on leaving, clear the
+Set the home epic's coordinator field first (`pickup-epic` § 4), then write
+the list, the pointers and the other epics' fields; on leaving, clear the
 field, then the pointer, then the list's name. At every `pickup-epic` § 1,
 make the pointers and fields match the list, so a change cut off half-way is
 finished.

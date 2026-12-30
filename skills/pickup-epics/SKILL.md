@@ -57,11 +57,10 @@ every one when the run ends. Where `pickup-epic` then clears the run state,
 clear the pointers first.
 
 Set the home epic's coordinator field first (`pickup-epic` § 4), then write
-the list, the pointers and the other epics' fields; when any epic
-but the home leaves, clear its field, then its pointer, then its name on the
-list. At every `pickup-epic` § 1,
-make the pointers and fields match the list, so a change cut off half-way is
-finished.
+the list, the pointers and the other epics' fields; when any epic but the home
+leaves, clear its field, then its pointer, then its name on the list. At every
+`pickup-epic` § 1, make the pointers and fields match the list, so a change
+cut off half-way is finished.
 
 ## Epics that may share a run
 
@@ -95,12 +94,12 @@ of run the same way: its epic is the home.
 ## The cap and its slots
 
 **The default cap is 4 × the epics in the run**, not counting a finished,
-dropping or dropped one; it moves as epics join and leave. A cap the user
-gave replaces it and does not move: when an epic joins or leaves, say what
-the cap is. The `cap` entry reads `default`, never the number it works out
-to, or `<N>, the user's`. A plain run taken over whose cap does not say which
-it is → ask, in the message about the epics joining. A cap that falls below the slots held stops no worker; nothing
-launches until fewer are held.
+dropping or dropped one; it moves as epics join and leave. A cap the user gave
+replaces it and does not move: when an epic joins or leaves, say what the cap
+is. The `cap` entry reads `default`, never the number it works out to, or
+`<N>, the user's`. A plain run taken over whose cap does not say which it is →
+ask, in the message about the epics joining. A cap that falls below the slots
+held stops no worker; nothing launches until fewer are held.
 
 The slots are one pool, filled in `pickup-epic` § 6's order with one rule
 ahead of it: **an epic with launchable work and no item holding a slot takes
@@ -116,8 +115,9 @@ epics → the one whose item comes first. Kaizen tickets count for no epic.
   included, carries on and lands as usual. One parked on an item that will
   now not launch → ask the user. When none is left, it leaves.
 - **Finishing**: once every item under it is closed, the kaizen epic's aside,
-  close its finished sub-epics as `pickup-epic` § 8 says, ask the user
-  whether to close the epic itself, and it leaves whatever the answer. Do this when it happens, not at the end of the run.
+  close its finished sub-epics as `pickup-epic` § 8 says, ask the user whether
+  to close the epic itself, and it leaves whatever the answer. Do this when it
+  happens, not at the end of the run.
 
 The run finishes when no epic is left in it: `pickup-epic` § 8's report and
 its ending the run, with no question about closing an epic. Each was asked

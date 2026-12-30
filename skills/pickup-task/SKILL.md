@@ -215,8 +215,8 @@ for the thing the question is about:
 - **Earlier answers**: the `OWNER` and `CORRECTION` notes on every item,
   closed included. Only an answer in force counts: the latest, which no later
   note on any item supersedes.
-- **Proposed rules**: the title, description and design of every item not
-  closed, for a rule it proposes for that thing.
+- **Proposed rules**: the title, description and design of every other item
+  not closed, for a rule it proposes for that thing.
 
 What they find goes into the question:
 

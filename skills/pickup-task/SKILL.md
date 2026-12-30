@@ -228,7 +228,8 @@ What they find goes into the question:
   Ask for one order shared by all its fields, or for a design ticket, never
   for this field alone.
 - **An open item proposes a rule for it** → the question names that item and
-  offers its rule as an option, or says why the rule does not apply. A
+  offers its rule as an option, or says why not: the rule does not apply, or
+  the written rules rank another above it. A
   coordinated worker's question with an option that would do that item's work
   in this PR carries a `MOVES:` line and waits for its `MOVE_CHECK` (§
   Reporting to the coordinator).

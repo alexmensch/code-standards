@@ -16,9 +16,12 @@ Read `pickup-epic`'s words this way:
 - **The tree** is the trees of every epic in the run. An item of another epic
   in the run is not outside the tree, and its lanes, dependencies and holds
   work as they do within one epic.
-- **The named epic**, and `<epic>` in a path, watcher file, session name or
-  run-state command, is the **home epic**: the first one named at the first
-  kickoff. It stays home until the run ends, even once finished or dropped.
+- **The named epic**, where it says where the run state lives, and `<epic>`
+  in a path, watcher file, session name or run-state command, is the **home
+  epic**: the first one named at the first kickoff. It stays home until the
+  run ends, even once finished or dropped.
+- **The named epic**, in what the invocation authorises and forbids, is every
+  epic in the run.
 - **Under the named epic**, for a new item (`pickup-epic` § 5) or one a
   worker files: under the epic in the run whose goal it serves. No single one
   → ask the user which.

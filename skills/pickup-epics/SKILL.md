@@ -119,4 +119,6 @@ epics → the one whose item comes first. Kaizen tickets count for no epic.
   close its finished sub-epics as `pickup-epic` § 8 says, ask the user
   whether to close the epic itself, and it leaves whatever the answer. Do this when it happens, not at the end of the run.
 
-The run finishes (`pickup-epic` § 8) when no epic is left in it.
+The run finishes when no epic is left in it: `pickup-epic` § 8's report and
+its ending the run, with no question about closing an epic. Each was asked
+about as it finished, and a dropped one is not closed.

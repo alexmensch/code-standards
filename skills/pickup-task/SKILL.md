@@ -411,10 +411,11 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
   for a conflict no rule settles. **`SYNC #N base <head>:<squash>...`** → the
   branch's **landed pre-merged heads**: for each PR whose head this branch
-  pre-merged and has not since reverted under `UNMERGE`, once `gh pr view <M> --json state,mergeCommit,headRefOid`
-  shows it `MERGED`, its `<headRefOid>:<mergeCommit oid>`. The script leaves
-  out a squash this branch already holds or the base lacks. Merge them, then the base, as one merge of this branch and the base, signed when
-  `commit.gpgsign` is set:
+  pre-merged and has not since reverted under `UNMERGE`, once `gh pr view <M>
+  --json state,mergeCommit,headRefOid` shows it `MERGED`, its
+  `<headRefOid>:<mergeCommit oid>`. The script leaves out a squash this
+  branch already holds or the base lacks. Merge them, then the base, as one
+  merge of this branch and the base, signed when `commit.gpgsign` is set:
 
   ```bash
   git fetch origin && git fetch origin pull/<M>/head...
@@ -435,15 +436,18 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   fetch origin pull/<M>/head`, then check `gh pr view <M> --json
   state,mergeCommit` — the message may be acted on late, after a question to
   the owner. `MERGED`, and `git merge-base --is-ancestor <mergeCommit oid>
-  origin/<base>` passes → run `SYNC #N base` instead, #M's pair among the
-  branch's landed pre-merged heads, since merging a landed PR's head still
+  origin/<base>` passes → do `SYNC #N` instead, or `SYNC #N base` when the
+  branch has landed pre-merged heads, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
-  head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise, when this branch reverted
-  #M under `UNMERGE`, first `git revert` those reverts, newest first: git
-  counts the reverted head as merged and would bring none of it back. Then merge `<sha>`
-  into this branch under the same conflict rules — with
-  `sync-base.sh <sha> <head>:<squash>...` when the branch has landed
-  pre-merged heads, since `<sha>` may hold their squashes; run the gates under the
+  head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise,
+  when this branch reverted #M under `UNMERGE`, first `git revert` those
+  reverts, newest first: git counts the reverted head as merged and would
+  bring none of it back. Then merge `<sha>` into this branch under the same
+  conflict rules — with `sync-base.sh <sha> <head>:<squash>...` when the
+  branch has landed pre-merged heads, since `<sha>` may hold their squashes.
+  `conflicts:` printed → `git merge <sha>`: the files the script named hold
+  new conflicts, and any other conflict is one this branch already resolved,
+  so keep that resolution. Run the gates under the
   project extension's shared-resource rules; push. Reply `PREMERGED #M
   <sha> <merge sha>`. Either way, `NEEDS_INPUT` for a conflict no rule
   settles. A later `PREMERGE #M` with a new head →

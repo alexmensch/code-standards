@@ -512,10 +512,10 @@ version files and lockfiles conflict between any two PRs that both bump them.
 
    **Sync only if behind.** `git fetch origin`, then `git -C <worktree>
    rev-list --count HEAD..origin/<main>`. Zero → go to step 3. Otherwise
-   `SYNC #N` to its worker — `SYNC #N base <head>...` when a PR pre-merged
+   `SYNC #N` to its worker — `SYNC #N base <head>:<squash>...` when a PR pre-merged
    into it has landed since, with every one of the lane's landed pre-merged
-   heads (`pickup-task` § Messages from the coordinator defines them, the lane's head as
-   `HEAD`) — and wait for `SYNCED #N`, then add the PR's new `headRefOid`, the
+   heads (`pickup-task` § Messages from the coordinator defines them and the
+   pair each is sent as, the lane's head as `HEAD`) — and wait for `SYNCED #N`, then add the PR's new `headRefOid`, the
    sync merge, to the lane's `REVIEWED:` list. For one of the user's own
    items, tell the user it is behind instead, and add the sync merge once
    they report it pushed.
@@ -620,7 +620,7 @@ lists it or its item waits on #N's item (§ 1). Its worker merges that head
 in at its next commit boundary while #N's CI and merge wait run, so
 conflict resolution leaves the critical path. #N lands as a squash, which
 git does not see as the commits the lane merged, so that lane's later
-`SYNC` names #N's final head among its landed pre-merged heads (step 2),
+`SYNC` names #N's final head and squash among its landed pre-merged heads (step 2),
 and the earlier resolution stands.
 
 A move of #N's head from a lane's held `<old>` is **sync-only** when, after
@@ -628,8 +628,9 @@ one `git fetch origin` per § 1,
 `bash <pickup-task's folder>/scripts/sync-only.sh <old> <head> origin/<main>`
 exits 0, which #N's clean `SYNC` merges pass, folding in landed
 pre-merged heads when a plain merge reproduces the fold. Any other commit —
-a `PREMERGE` merge or `UNMERGE` revert included — fails it, and so does any
-other exit.
+a `PREMERGE` merge, an `UNMERGE` revert, or a `SYNC #N base` fold whose
+parents a plain merge conflicts on — fails it, and so does any other exit:
+the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 
 - Skip a lane whose run-state entry already has the head — sent, or `told
   the user` — or an earlier one the head moved from by a sync-only move

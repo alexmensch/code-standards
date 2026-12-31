@@ -1,25 +1,32 @@
 #!/usr/bin/env bash
-# Merges <base> into HEAD after each landed pre-merged head, so conflicts a pre-merge resolved stay resolved.
-# Usage: sync-base.sh <base> <head>...   heads in landing order. Exit 1 prints the conflicts; any other failure exits 2.
+# Merges <base> into HEAD after each landed pre-merged PR, so conflicts a pre-merge resolved stay resolved.
+# Usage: sync-base.sh <base> <head>:<squash>...   in landing order. Exit 1 prints the conflicts; any other failure exits 2.
 
 set -euo pipefail
 
-[ $# -ge 2 ] || { echo "usage: sync-base.sh <base> <head>..." >&2; exit 2; }
+[ $# -ge 2 ] || { echo "usage: sync-base.sh <base> <head>:<squash>..." >&2; exit 2; }
 . "$(dirname "${BASH_SOURCE[0]}")/git-lib.sh"
-verify_commits "$@"
 base="$1"
 shift
+verify_commits "$base"
+
+for pr in "$@"; do
+  [[ "$pr" == *:* ]] || { echo "not <head>:<squash>: $pr" >&2; exit 2; }
+  verify_commits "${pr%%:*}" "${pr#*:}"
+  is_ancestor "${pr#*:}" "$base" || { echo "$base does not hold the squash ${pr#*:}" >&2; exit 2; }
+done
 
 merge_or_stop() { merge_tree "$@" || { printf 'conflicts:\n%s\n' "$t"; exit 1; }; }
 
 at=HEAD
-for head in "$@"; do
-  merge_or_stop "$at" "$head"
-  at=$(git commit-tree "$t" -p "$at" -p "$head" -m "Merge $head") || exit 2
+for pr in "$@"; do
+  head=${pr%%:*} squash=${pr#*:}
+  # The squash as the true merge it stands for: git then finds the lane's earlier merge of the PR, and any later head built on the squash.
+  landed=$(git commit-tree "$squash^{tree}" -p "$squash" -p "$head" -m "Land $head") || exit 2
+  merge_or_stop "$at" "$landed"
+  at=$(git commit-tree "$t" -p "$at" -p "$landed" -m "Merge $head") || exit 2
 done
-
-# <head> is a safe base only for a tree that holds it: on one that does not, the base's squash of it reads as reverted.
-merge_or_stop --merge-base="$head" "$at" "$base"
+merge_or_stop "$at" "$base"
 
 sign=$(git config --bool commit.gpgsign | sed -n 's/^true$/-S/p' || true)
 c=$(git commit-tree $sign "$t" -p HEAD -p "$base" -m "Merge $base") || exit 2

@@ -409,22 +409,23 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   has merged is replaced first, `gh pr edit <N> --base <main>`), into this branch as
   `pr-cleanup` § Bring main in does with `origin/<main>`, under the
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
-  for a conflict no rule settles. **`SYNC #N base <sha>...`** → the
+  for a conflict no rule settles. **`SYNC #N base <head>:<squash>...`** → the
   branch's **landed pre-merged heads**: for each PR whose head this branch
   pre-merged, once `gh pr view <M> --json state,mergeCommit,headRefOid,mergedAt`
-  shows it `MERGED` and `git merge-base --is-ancestor <mergeCommit oid> HEAD`
-  fails, its `headRefOid`, ordered by `mergedAt`. Merge them, then the
-  base, as one merge of this branch and the base, signed when
+  shows it `MERGED`, and `git merge-base --is-ancestor <mergeCommit oid>`
+  fails for `HEAD` and passes for `origin/<base>`, its `<headRefOid>:<mergeCommit
+  oid>`, ordered by `mergedAt`. Merge them, then the base, as one merge of this branch and the base, signed when
   `commit.gpgsign` is set:
 
   ```bash
   git fetch origin && git fetch origin pull/<M>/head...
-  bash <this skill's folder>/scripts/sync-base.sh origin/<base> <sha>...
+  bash <this skill's folder>/scripts/sync-base.sh origin/<base> <head>:<squash>...
   ```
 
   One `pull/<M>/head` per PR on the list: a head this branch never merged
-  may be missing locally. It merges each `<sha>` in turn, as a later `PREMERGE` would, so conflicts
-  already resolved by a pre-merge stay resolved, then the base from the last.
+  may be missing locally. It merges each PR's squash in turn as if it were a
+  true merge of the PR's head, so conflicts already resolved by a pre-merge
+  stay resolved, then the base.
   `conflicts:` printed → `NEEDS_INPUT`, naming the files; a plain `git
   merge` would raise the pre-merge's conflicts again. Any other failure (a
   signing error) → `NEEDS_INPUT` with the error; never retry unsigned.
@@ -435,7 +436,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   pull/<M>/head`, then check `gh pr view <M> --json state -q .state` — the
   message may be acted on late, after a question to the owner. `MERGED` →
   run `SYNC #N base` instead, with the branch's landed pre-merged heads and
-  `<sha>` among them in `mergedAt` order, since merging a landed PR's head still
+  #M's own pair among them in `mergedAt` order, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
   head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise merge `<sha>`
   into this branch under the same conflict rules; run the gates under the

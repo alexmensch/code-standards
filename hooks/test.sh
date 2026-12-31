@@ -276,19 +276,21 @@ put() {
 branch() { g switch -q -c "$1" "${2:-HEAD}"; }
 on() { g switch -q "$1"; }
 merge() { g merge -q --no-edit "$1" >/dev/null; }
+# land <pr> <file=text>... — main's squash of <pr>, tagged <pr>-squash.
+land() { on main; put "${@:2}"; g commit -q --amend -m "squash of $1"; g tag "$1-squash"; }
 
-# Each history leaves the lane checked out; main squashes each landed PR.
+# Each history leaves the lane checked out.
 h_revert() {
   new_repo revert; branch lane; put c=L
   branch M main; put a=M
-  on main; put a=M; on lane
+  land M a=M; on lane
 }
 h_single() {
   new_repo single; branch lane; put a=L c=L
   branch M main; put a=Me
   on lane; merge M || put a=LMe
   on M; put b=Mf
-  on main; put a=Me b=Mf; on lane
+  land M a=Me b=Mf; on lane
 }
 h_crisscross() {
   new_repo crisscross; branch lane; put c=L
@@ -296,7 +298,7 @@ h_crisscross() {
   on main; put d=X
   on lane; merge M; merge main; put a=LM1 d=LX
   on M; merge main; put b=Mf
-  on main; put a=M1 b=Mf; put e=U; on lane
+  land M a=M1 b=Mf; put e=U; on lane
 }
 h_two_landed() {
   new_repo two-landed; branch lane; put c=L
@@ -304,12 +306,34 @@ h_two_landed() {
   branch M main; put b=Me
   on lane; merge P; merge M
   on P; put a=Pf
-  on main; put a=Pf
+  land P a=Pf
   on M; put b=Mf; merge main
-  on main; put b=Mf; on lane
+  land M b=Mf; on lane
 }
+h_synced_head() {
+  new_repo synced-head; branch lane; put a=L c=L
+  branch P main; put a=P
+  branch M main; put b=Me
+  on lane; merge P || put a=LP; merge M
+  land P a=P
+  on M; merge main; put b=Mf
+  land M b=Mf; on lane
+}
+h_unmerged() {
+  new_repo unmerged; branch lane; put c=L
+  branch P main; put a=P
+  on lane; merge P; g revert --no-edit -m 1 HEAD
+  land P a=P; on lane
+}
+h_remerged() { h_unmerged; g revert --no-edit HEAD; }
+h_synced_head_clash() { h_synced_head; on main; put c=X; on lane; }
 
-sync_new() { bash "$sync_base" main "$@"; }
+# sync_new <pr>... — the script, given each PR's head and squash.
+sync_new() { sync_onto main "$@"; }
+sync_premerge() { sync_onto M "$@"; }
+merge_plain() { git merge -q --no-edit "$1"; }
+sync_behind() { sync_onto P-squash "$@"; }
+sync_onto() { local pr pairs=(); for pr in "${@:2}"; do pairs+=("$pr:$pr-squash"); done; bash "$sync_base" "$1" "${pairs[@]}"; }
 sync_unsignable() { git config commit.gpgsign true && git config gpg.program false && sync_new "$@"; }
 sync_from() { local t; t=$(git merge-tree --write-tree --merge-base="$1" HEAD main) \
   && git merge --ff-only -q "$(git commit-tree "$t" -p HEAD -p main -m m)"; }
@@ -408,7 +432,28 @@ if [ -n "$sync_base" ]; then
   check "sync-base: two landed heads merge cleanly" \
     '[ "$(outcome sync_new h_two_landed P M)" = "a=Pf b=Mf c=L d=0 e=0 " ]'
   check "sync-base: naming only the last landed head conflicts" '[ "$(outcome sync_new h_two_landed M)" = conflict ]'
-  check "sync-base: heads out of landing order conflict" '[ "$(outcome sync_new h_two_landed M P)" = conflict ]'
+  check "sync-base: the order the pairs are given in does not matter" \
+    '[ "$(outcome sync_new h_two_landed M P)" = "a=Pf b=Mf c=L d=0 e=0 " ] \
+      && [ "$(outcome sync_new h_synced_head M P)" = "a=LP b=Mf c=L d=0 e=0 " ]'
+  check "sync-base: a resolution stands when a later landed head holds the earlier squash" \
+    '[ "$(outcome sync_new h_synced_head P M)" = "a=LP b=Mf c=L d=0 e=0 " ]'
+  check "sync-base: pre-merging a head that holds a landed squash keeps the resolution" \
+    '[ "$(outcome sync_premerge h_synced_head P)" = "a=LP b=Mf c=L d=0 e=0 " ]'
+  check "sync-base: a plain merge of that head conflicts" '[ "$(outcome merge_plain h_synced_head M)" = conflict ]'
+  check "sync-base: main brings back an un-merged PR that landed" \
+    '[ "$(outcome merge_plain h_unmerged main)" = "a=P b=0 c=L d=0 e=0 " ]'
+  check "sync-base: listing an un-merged PR drops its change" \
+    '[ "$(outcome sync_new h_unmerged P)" = "a=0 b=0 c=L d=0 e=0 " ]'
+  check "sync-base: merging an un-merged head again brings nothing" \
+    '[ "$(outcome merge_plain h_unmerged P)" = "a=0 b=0 c=L d=0 e=0 " ]'
+  check "sync-base: reverting the un-merge first brings it back, and it stands once landed" \
+    '[ "$(outcome merge_plain h_remerged P)" = "a=P b=0 c=L d=0 e=0 " ] \
+      && [ "$(outcome sync_new h_remerged P)" = "a=P b=0 c=L d=0 e=0 " ]'
+  outcome true h_synced_head_clash >/dev/null
+  check "sync-base: a new conflict there stops, naming only its file" \
+    '[ "$(cd "$REPOS/synced-head" && sync_new P M | sed -n "s/^[0-9]* [0-9a-f]* [123]$(printf "\t")//p" | sort -u)" = c ]'
+  check "sync-base: a squash the base lacks is left out" \
+    '[ "$(outcome sync_behind h_synced_head P M)" = "a=LP b=Me c=L d=0 e=0 " ]'
   check "sync-base: an unknown head is an error, not a conflict" '[ "$(outcome sync_new h_single deadbeef)" = "error 2" ]'
   check "sync-base: a signing failure is an error, not a conflict" '[ "$(outcome sync_unsignable h_single M)" = "error 2" ]'
   outcome sync_new h_single M >/dev/null
@@ -419,19 +464,19 @@ else
 fi
 
 # Each history leaves #N's branch N checked out at its head, with tag held on the head a lane holds.
-# A squash on main also names e=0, so it is never the same commit as the head it lands.
 h_n() { new_repo sync-only; branch N; put a=N; g tag held; }
 h_syncs() { h_n; on main; put b=X; on N; merge main; on main; put c=Y; on N; merge main; }
 h_fix() { h_syncs; put d=F; }
 h_premerge() { h_n; branch P main; put e=P; on N; merge P; }
 h_unmerge() { h_premerge; g tag -f held; g revert --no-edit -m 1 HEAD; }
 h_resolved() { h_n; on main; put a=X; on N; g merge -q main; put a=NX; }
-h_fold() { h_n; branch M main; put b=Me; on N; merge M; g tag -f held; on main; put b=Me e=0; on N
-  (cd "$repo" && bash "$sync_base" main M); }
+h_fold() { h_n; branch M main; put b=Me; on N; merge M; g tag -f held; land M b=Me; on N
+  (cd "$repo" && sync_new M); }
 h_fold_moved() { h_n; branch M main; put b=Me; on N; merge M; g tag -f held; on M; put b=Mf
   on main; put b=Mf; on N; g merge -q main; put b=Mf; }
 h_fold_resolved() { h_n; branch M main; put a=Me; on N; g merge -q M; put a=NMe; g tag -f held
-  on main; put a=Me e=0; on N; (cd "$repo" && bash "$sync_base" main M); }
+  land M a=Me; on N; (cd "$repo" && sync_new M); }
+h_fold_synced() { h_synced_head; g tag held; (cd "$repo" && sync_new P M); g branch -m lane N; }
 h_octopus() { h_n; branch X main; put b=X; branch Y main; put c=Y; on main; merge X; merge Y; on N
   g merge -q --no-edit X Y; }
 h_stacked() { new_repo sync-only; branch B; put d=B; branch N; put a=N; g tag held; on B; put e=B; on N; merge B; }
@@ -456,6 +501,8 @@ if [ -n "$pickup_task" ]; then
   check "sync-only: a hand-resolved conflict with main fails" '[ "$(sync_only h_resolved)" = 1 ]'
   check "sync-only: a fold over a conflict-free pre-merge passes" '[ "$(sync_only h_fold)" = 0 ]'
   check "sync-only: a fold over a hand-resolved pre-merge fails" '[ "$(sync_only h_fold_resolved)" = 1 ]'
+  check "sync-only: a fold of a landed head holding an earlier squash fails" \
+    '[ "$(sync_only h_fold_synced)" = 1 ] && [ "$(git -C "$REPOS/synced-head" log -1 --format=%P N)" = "$(git -C "$REPOS/synced-head" rev-parse held main | xargs)" ]'
   check "sync-only: a fold a plain merge cannot reproduce fails" '[ "$(sync_only h_fold_moved)" = 1 ]'
   check "sync-only: the fix is the commit it names" \
     '[ "$(sync_only_says h_fix)" = "$(git -C "$REPOS/sync-only" rev-parse N) is not a two-parent merge

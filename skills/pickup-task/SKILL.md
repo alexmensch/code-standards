@@ -439,7 +439,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   branch's landed pre-merged heads, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
   head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise merge `<sha>`
-  into this branch under the same conflict rules; run the gates under the
+  into this branch under the same conflict rules — with
+  `sync-base.sh <sha> <head>:<squash>...` when the branch has landed
+  pre-merged heads, since `<sha>` may hold their squashes; run the gates under the
   project extension's shared-resource rules; push. Reply `PREMERGED #M
   <sha> <merge sha>`. Either way, `NEEDS_INPUT` for a conflict no rule
   settles. A later `PREMERGE #M` with a new head →

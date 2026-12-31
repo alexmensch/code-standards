@@ -323,6 +323,8 @@ h_synced_head_clash() { h_synced_head; on main; put c=X; on lane; }
 
 # sync_new <pr>... — the script, given each PR's head and squash.
 sync_new() { sync_onto main "$@"; }
+sync_premerge() { sync_onto M "$@"; }
+merge_plain() { git merge -q --no-edit "$1"; }
 sync_behind() { sync_onto P-squash "$@"; }
 sync_onto() { local pr pairs=(); for pr in "${@:2}"; do pairs+=("$pr:$pr-squash"); done; bash "$sync_base" "$1" "${pairs[@]}"; }
 sync_unsignable() { git config commit.gpgsign true && git config gpg.program false && sync_new "$@"; }
@@ -428,6 +430,9 @@ if [ -n "$sync_base" ]; then
       && [ "$(outcome sync_new h_synced_head M P)" = "a=LP b=Mf c=L d=0 e=0 " ]'
   check "sync-base: a resolution stands when a later landed head holds the earlier squash" \
     '[ "$(outcome sync_new h_synced_head P M)" = "a=LP b=Mf c=L d=0 e=0 " ]'
+  check "sync-base: pre-merging a head that holds a landed squash keeps the resolution" \
+    '[ "$(outcome sync_premerge h_synced_head P)" = "a=LP b=Mf c=L d=0 e=0 " ]'
+  check "sync-base: a plain merge of that head conflicts" '[ "$(outcome merge_plain h_synced_head M)" = conflict ]'
   outcome true h_synced_head_clash >/dev/null
   check "sync-base: a new conflict there stops, naming only its file" \
     '[ "$(cd "$REPOS/synced-head" && sync_new P M | sed -n "s/^[0-9]* [0-9a-f]* [123]$(printf "\t")//p" | sort -u)" = c ]'

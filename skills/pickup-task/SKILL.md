@@ -431,11 +431,12 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 - **`PREMERGE #M <sha>`** → PR #M is approved to land before this one and
   `<sha>` is its final head; an item still blocked in the tracker by #M's
   item treats that blocker as landed. Before the first edit when none is
-  made yet, otherwise at the next commit boundary, `git fetch origin
-  pull/<M>/head`, then check `gh pr view <M> --json state -q .state` — the
-  message may be acted on late, after a question to the owner. `MERGED` →
-  run `SYNC #N base` instead, with the branch's landed pre-merged heads and
-  #M's own pair among them, since merging a landed PR's head still
+  made yet, otherwise at the next commit boundary, `git fetch origin && git
+  fetch origin pull/<M>/head`, then check `gh pr view <M> --json
+  state,mergeCommit` — the message may be acted on late, after a question to
+  the owner. `MERGED`, and `git merge-base --is-ancestor <mergeCommit oid>
+  origin/<base>` passes → run `SYNC #N base` instead, #M's pair among the
+  branch's landed pre-merged heads, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
   head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise merge `<sha>`
   into this branch under the same conflict rules; run the gates under the

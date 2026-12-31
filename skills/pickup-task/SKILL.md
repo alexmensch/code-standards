@@ -411,10 +411,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
   for a conflict no rule settles. **`SYNC #N base <head>:<squash>...`** → the
   branch's **landed pre-merged heads**: for each PR whose head this branch
-  pre-merged, once `gh pr view <M> --json state,mergeCommit,headRefOid,mergedAt`
-  shows it `MERGED`, and `git merge-base --is-ancestor <mergeCommit oid>`
-  fails for `HEAD` and passes for `origin/<base>`, its `<headRefOid>:<mergeCommit
-  oid>`, ordered by `mergedAt`. Merge them, then the base, as one merge of this branch and the base, signed when
+  pre-merged, once `gh pr view <M> --json state,mergeCommit,headRefOid`
+  shows it `MERGED`, its `<headRefOid>:<mergeCommit oid>`. The script leaves
+  out a squash this branch already holds or the base lacks. Merge them, then the base, as one merge of this branch and the base, signed when
   `commit.gpgsign` is set:
 
   ```bash
@@ -436,7 +435,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   pull/<M>/head`, then check `gh pr view <M> --json state -q .state` — the
   message may be acted on late, after a question to the owner. `MERGED` →
   run `SYNC #N base` instead, with the branch's landed pre-merged heads and
-  #M's own pair among them in `mergedAt` order, since merging a landed PR's head still
+  #M's own pair among them, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
   head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise merge `<sha>`
   into this branch under the same conflict rules; run the gates under the

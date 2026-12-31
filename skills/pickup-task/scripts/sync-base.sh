@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Merges <base> into HEAD after each landed pre-merged PR, so conflicts a pre-merge resolved stay resolved.
-# Usage: sync-base.sh <base> <head>:<squash>...   in landing order. Exit 1 prints the conflicts; any other failure exits 2.
+# Usage: sync-base.sh <base> <head>:<squash>...   any order; a squash HEAD holds or <base> lacks is left out. Exit 1 prints the conflicts; any other failure exits 2.
 
 set -euo pipefail
 
@@ -13,19 +13,21 @@ verify_commits "$base"
 for pr in "$@"; do
   [[ "$pr" == *:* ]] || { echo "not <head>:<squash>: $pr" >&2; exit 2; }
   verify_commits "${pr%%:*}" "${pr#*:}"
-  is_ancestor "${pr#*:}" "$base" || { echo "$base does not hold the squash ${pr#*:}" >&2; exit 2; }
 done
+pairs=$(for pr in "$@"; do echo "$(git rev-parse "${pr#*:}^{commit}") ${pr%%:*}"; done)
+landings=$(git rev-list --topo-order --reverse "HEAD..$base" \
+  | awk 'NR==FNR { head[$1] = $2; next } $1 in head { print head[$1], $1 }' <(echo "$pairs") -) || exit 2
 
 merge_or_stop() { merge_tree "$@" || { printf 'conflicts:\n%s\n' "$t"; exit 1; }; }
 
 at=HEAD
-for pr in "$@"; do
-  head=${pr%%:*} squash=${pr#*:}
+while read -r head squash; do
+  [ -n "$head" ] || continue
   # The squash as the true merge it stands for: git then finds the lane's earlier merge of the PR, and any later head built on the squash.
   landed=$(git commit-tree "$squash^{tree}" -p "$squash" -p "$head" -m "Land $head") || exit 2
   merge_or_stop "$at" "$landed"
   at=$(git commit-tree "$t" -p "$at" -p "$landed" -m "Merge $head") || exit 2
-done
+done <<< "$landings"
 merge_or_stop "$at" "$base"
 
 sign=$(git config --bool commit.gpgsign | sed -n 's/^true$/-S/p' || true)

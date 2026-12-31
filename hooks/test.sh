@@ -322,7 +322,9 @@ h_synced_head() {
 h_synced_head_clash() { h_synced_head; on main; put c=X; on lane; }
 
 # sync_new <pr>... — the script, given each PR's head and squash.
-sync_new() { local pr pairs=(); for pr in "$@"; do pairs+=("$pr:$pr-squash"); done; bash "$sync_base" main "${pairs[@]}"; }
+sync_new() { sync_onto main "$@"; }
+sync_behind() { sync_onto P-squash "$@"; }
+sync_onto() { local pr pairs=(); for pr in "${@:2}"; do pairs+=("$pr:$pr-squash"); done; bash "$sync_base" "$1" "${pairs[@]}"; }
 sync_unsignable() { git config commit.gpgsign true && git config gpg.program false && sync_new "$@"; }
 sync_from() { local t; t=$(git merge-tree --write-tree --merge-base="$1" HEAD main) \
   && git merge --ff-only -q "$(git commit-tree "$t" -p HEAD -p main -m m)"; }
@@ -421,14 +423,16 @@ if [ -n "$sync_base" ]; then
   check "sync-base: two landed heads merge cleanly" \
     '[ "$(outcome sync_new h_two_landed P M)" = "a=Pf b=Mf c=L d=0 e=0 " ]'
   check "sync-base: naming only the last landed head conflicts" '[ "$(outcome sync_new h_two_landed M)" = conflict ]'
-  check "sync-base: heads out of landing order conflict" '[ "$(outcome sync_new h_two_landed M P)" = conflict ]'
+  check "sync-base: the order the pairs are given in does not matter" \
+    '[ "$(outcome sync_new h_two_landed M P)" = "a=Pf b=Mf c=L d=0 e=0 " ] \
+      && [ "$(outcome sync_new h_synced_head M P)" = "a=LP b=Mf c=L d=0 e=0 " ]'
   check "sync-base: a resolution stands when a later landed head holds the earlier squash" \
     '[ "$(outcome sync_new h_synced_head P M)" = "a=LP b=Mf c=L d=0 e=0 " ]'
   outcome true h_synced_head_clash >/dev/null
   check "sync-base: a new conflict there stops, naming only its file" \
     '[ "$(cd "$REPOS/synced-head" && sync_new P M | sed -n "s/^[0-9]* [0-9a-f]* [123]$(printf "\t")//p" | sort -u)" = c ]'
-  check "sync-base: a squash the base lacks is an error" \
-    '(cd "$REPOS/synced-head" && bash "$sync_base" P-squash M:M-squash 2>/dev/null); [ $? -eq 2 ]'
+  check "sync-base: a squash the base lacks is left out" \
+    '[ "$(outcome sync_behind h_synced_head P M)" = "a=LP b=Me c=L d=0 e=0 " ]'
   check "sync-base: an unknown head is an error, not a conflict" '[ "$(outcome sync_new h_single deadbeef)" = "error 2" ]'
   check "sync-base: a signing failure is an error, not a conflict" '[ "$(outcome sync_unsignable h_single M)" = "error 2" ]'
   outcome sync_new h_single M >/dev/null

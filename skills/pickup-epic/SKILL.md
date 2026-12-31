@@ -515,7 +515,7 @@ version files and lockfiles conflict between any two PRs that both bump them.
    `SYNC #N` to its worker — `SYNC #N base <head>:<squash>...` when a PR pre-merged
    into it has landed since, with every one of the lane's landed pre-merged
    heads (`pickup-task` § Messages from the coordinator defines them and the
-   pair each is sent as, the lane's head as `HEAD`) — and wait for `SYNCED #N`, then add the PR's new `headRefOid`, the
+   pair each is sent as) — and wait for `SYNCED #N`, then add the PR's new `headRefOid`, the
    sync merge, to the lane's `REVIEWED:` list. For one of the user's own
    items, tell the user it is behind instead, and add the sync merge once
    they report it pushed.

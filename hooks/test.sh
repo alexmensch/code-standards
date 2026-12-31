@@ -325,6 +325,7 @@ h_unmerged() {
   on lane; merge P; g revert --no-edit -m 1 HEAD
   land P a=P; on lane
 }
+h_remerged() { h_unmerged; g revert --no-edit HEAD; }
 h_synced_head_clash() { h_synced_head; on main; put c=X; on lane; }
 
 # sync_new <pr>... — the script, given each PR's head and squash.
@@ -443,6 +444,11 @@ if [ -n "$sync_base" ]; then
     '[ "$(outcome merge_plain h_unmerged main)" = "a=P b=0 c=L d=0 e=0 " ]'
   check "sync-base: listing an un-merged PR drops its change" \
     '[ "$(outcome sync_new h_unmerged P)" = "a=0 b=0 c=L d=0 e=0 " ]'
+  check "sync-base: merging an un-merged head again brings nothing" \
+    '[ "$(outcome merge_plain h_unmerged P)" = "a=0 b=0 c=L d=0 e=0 " ]'
+  check "sync-base: reverting the un-merge first brings it back, and it stands once landed" \
+    '[ "$(outcome merge_plain h_remerged P)" = "a=P b=0 c=L d=0 e=0 " ] \
+      && [ "$(outcome sync_new h_remerged P)" = "a=P b=0 c=L d=0 e=0 " ]'
   outcome true h_synced_head_clash >/dev/null
   check "sync-base: a new conflict there stops, naming only its file" \
     '[ "$(cd "$REPOS/synced-head" && sync_new P M | sed -n "s/^[0-9]* [0-9a-f]* [123]$(printf "\t")//p" | sort -u)" = c ]'

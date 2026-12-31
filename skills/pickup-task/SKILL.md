@@ -438,7 +438,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   origin/<base>` passes → run `SYNC #N base` instead, #M's pair among the
   branch's landed pre-merged heads, since merging a landed PR's head still
   leaves the branch behind main by its squash, and reply `SYNCED #N <new
-  head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise merge `<sha>`
+  head> (PREMERGE #M)` (no PR yet: the item in place of `#N`). Otherwise, when this branch reverted
+  #M under `UNMERGE`, first `git revert` those reverts, newest first: git
+  counts the reverted head as merged and would bring none of it back. Then merge `<sha>`
   into this branch under the same conflict rules — with
   `sync-base.sh <sha> <head>:<squash>...` when the branch has landed
   pre-merged heads, since `<sha>` may hold their squashes; run the gates under the

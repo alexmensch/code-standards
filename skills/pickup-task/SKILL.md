@@ -411,7 +411,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   project's `*-pr-cleanup` extension's conflict rules; run the gates; push. Reply `SYNCED #N`, or `NEEDS_INPUT`
   for a conflict no rule settles. **`SYNC #N base <head>:<squash>...`** → the
   branch's **landed pre-merged heads**: for each PR whose head this branch
-  pre-merged, once `gh pr view <M> --json state,mergeCommit,headRefOid`
+  pre-merged and has not since reverted under `UNMERGE`, once `gh pr view <M> --json state,mergeCommit,headRefOid`
   shows it `MERGED`, its `<headRefOid>:<mergeCommit oid>`. The script leaves
   out a squash this branch already holds or the base lacks. Merge them, then the base, as one merge of this branch and the base, signed when
   `commit.gpgsign` is set:

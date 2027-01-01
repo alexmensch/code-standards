@@ -30,7 +30,7 @@ none of that is repeated here.
 | What an item waits on · what waits on it | `bd dep list <id>` · `bd dep list <id> --direction=up` |
 | Record a dependency | `bd dep add <blocked> <blocker>`, then verify ([order](#dependencies--argument-order-is-the-trap)) |
 | Claim · release | `bd update <id> --claim` · `bd update <id> -s open -a ""` |
-| Append a decision or finding | `bd note <id> "text"` |
+| Append a decision or finding | `bd note <id> "text"`; one about unlanded work [names its ticket and links it](#a-note-about-unlanded-work-names-its-ticket-and-links-it) |
 | Replace an item's description | `bd update <id> --body-file <path>` ([never an inline substitution](#long-or-multi-line-field-values)), then `bd show <id>` to re-read it |
 | Link a bug-class instance (`code-craft` § Bug classes): to the first as related · to the mechanism as caused-by · find its mechanism | `bd dep add <new> <first> -t related` · `bd dep add <instance> <mechanism> -t caused-by` · `bd dep list <id> -t caused-by` |
 | Write · read an item's handoff | `bd note <id> --stdin` with the multi-line note on stdin · `bd show <id>`, the last note starting `HANDOFF` |
@@ -227,6 +227,22 @@ bd note <id> --stdin
 
 `--notes` **replaces** the field; `--append-notes` adds with a newline
 separator. Default to appending.
+
+### A note about unlanded work names its ticket and links it
+
+The link carries the status, so the text never goes stale:
+
+- Name the ticket doing the work, never only its PR. Never write "once it
+  lands", "not yet landed" or a variant: say what the work changes, and the
+  reader takes its status from the ticket.
+- Link the two in the same step: `blocks` when this bead cannot start before
+  the other lands, otherwise `related`. A pair already linked needs no second
+  edge, unless it now needs `blocks`.
+
+```bash
+bd note <id> "<other-id> changes <what>: <what that means here>"
+bd dep add <id> <other-id> -t related      # or, when <id> must wait: bd dep add <id> <other-id>
+```
 
 ## Update
 

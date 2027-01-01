@@ -195,8 +195,8 @@ The headings, each with what goes under it — what exists nowhere else:
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
 - `## Landed since the last dream` — the PRs, in landing order (§ Dream);
 - `## Dream pause` — `DREAM PAUSE — <its window's PR numbers>` from a dream's
-  launch until the user says it is done, and the reports that arrived
-  meanwhile and wait for its end (§ Dream);
+  launch until the user says it is done, and each `PLAN_CHANGE` that arrived
+  meanwhile, which waits for its end (§ Dream);
 - `## Landing in progress` — the PR or stack, and its step;
 - `## Post-landing` — the last commit main's post-landing step ran on.
 
@@ -422,11 +422,9 @@ shows a different ID for a session than `claude agents` does.
 ## 6. React — replan on every event
 
 On every report, idle notice, landing or user answer: § 1 again, then the
-table below. While the run state is marked `DREAM PAUSE`, act only on the
-rows that keep a worker's record current — `PR_OPEN`, `NEEDS_INPUT`,
-`UNBLOCKED`, the `PULL_` kinds, `IDLE`, `STANDING`, `WOUND_DOWN`,
-`HIBERNATED` and the idle notice — and record every other report in the run state for the
-dream's end (§ Dream).
+table below. While the run state is marked `DREAM PAUSE`, a `PLAN_CHANGE` is
+only recorded there, for the dream's end (§ Dream, **Paused**); every other
+row is acted on as written.
 
 | Event | Coordinator |
 | --- | --- |
@@ -477,11 +475,13 @@ only what its exit sets off: a reminder, a hand-off, a pause, a hibernate,
 a resume.
 
 **Then the dream start check** (§ Dream): a dream that starts marks
-`DREAM PAUSE`, so the fill step below launches nothing.
+`DREAM PAUSE`, which limits the fill step below.
 
 **Then fill free slots — never silently.** While the run state is marked
-`WINDING DOWN`, `USAGE PAUSE` or `DREAM PAUSE`, this step launches nothing and reports nothing
-(§ Hibernate step 1). Otherwise, a live worker or an idle-hibernated item
+`WINDING DOWN` or `USAGE PAUSE`, this step launches nothing and reports nothing
+(§ Hibernate step 1); while it is marked `DREAM PAUSE`, it relaunches
+only the hibernated items § Dream's **Paused** allows, as below, and reports
+nothing. Otherwise, a live worker or an idle-hibernated item
 holds a slot under the cap while it drives its own work — implementing,
 review, triage and fixes, a pull or build it runs, a question it waits on
 mid-work — until it is awaiting smoke or its PR is approved (§ 7.1). From
@@ -707,8 +707,8 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 head — a `PREMERGE` withheld for `SYNCED`, a `SYNC` at the lane's landing
 turn — to a worker whose `PULL_WAIT` says its long gate is queued, send `NOTE
 <item> — hold your long gate: <#N's head | a SYNC> is coming` and record the
-hold. The head lifts it. At every § 1, and when a pause or a dream starts,
-send `NOTE <item> — release your long gate` for each hold whose head is no
+hold. The head lifts it. At every § 1, and when a usage
+pause or a project extension's pause starts, send `NOTE <item> — release your long gate` for each hold whose head is no
 longer about to be sent.
 
 ## Stacks — a dependent chain landed as one
@@ -789,8 +789,9 @@ skill holds, except:
 
 ## 8. Finish
 
-When every item under the epic and every other item in the run is closed:
-close each sub-epic whose children
+When every item under the epic and every other item in the run is closed,
+and the run state is not marked `DREAM PAUSE`, since the dream's tickets join
+the run at its end: close each sub-epic whose children
 are all closed, bottom up, never the kaizen epic, which stands open between
 dreams, and ask before closing the named epic (it may be
 standing open on purpose). Report: landed PRs → items · items still open, and
@@ -800,9 +801,9 @@ end the run (§ The coordinator field).
 ## Dream — a step back every 10 landings
 
 Only when the `dream` skill is installed; without it the run keeps no
-landings list and never pauses for one. A dream starts at § 6's dream
+landings list and launches none. A dream starts at § 6's dream
 start check once it finds ten or more PRs on the run state's list of landings since the
-last dream, no landing in progress, no post-landing step running, and none
+last dream, no post-landing step running, and none
 of `WINDING DOWN`, `USAGE PAUSE`, `HIBERNATED` and `DREAM
 PAUSE` marked. A stack's members count one each.
 
@@ -814,13 +815,21 @@ PAUSE` marked. A stack's members count one each.
    claude --bg -n dream-<epic> --permission-mode <this session's mode> "/dream <the PR numbers>"
    ```
 
-3. Tell the user the dream is ready in `dream-<epic>`, and that the run is
-   paused until they tell this session it is done.
+3. Tell the user the dream is ready in `dream-<epic>`, and that until they
+   tell this session it is done, no new item launches and no plan change is
+   acted on, while landings, their approval questions and the running
+   workers carry on.
 
-**Paused.** Launch nothing, land nothing, replan nothing; § 6 says which
-reports are acted on. Workers keep working and the watchers keep running.
-The idle watcher never times `dream-<epic>`: the user's attention, not a
-cache, paces it.
+**Paused.** A dream changes tickets: which exist, what they ask for, their
+order. So two things wait for its end: launching any item but a hibernated
+one, and acting on a `PLAN_CHANGE`, recorded under `## Dream pause`. A
+hibernated item that a recorded `PLAN_CHANGE` would hold (§ 6's row) waits
+too, unless its landing needs the relaunch (§ 7.2).
+Everything else carries on: approval questions, `SYNC`, `PREMERGE`, merges,
+the post-landing step, answers to a worker's `QUESTION`, shared resources,
+relaunching every other hibernated item, the watchers. A PR landed meanwhile joins the
+list step 1 emptied, and counts towards the next dream. The idle watcher
+never times `dream-<epic>`: the user's attention, not a cache, paces it.
 
 **Done** — the user says so in this session:
 
@@ -829,9 +838,8 @@ cache, paces it.
    window is not this pause's, or one still marked `(in progress)` → ask
    the user which tickets the dream filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
-   its worktree if `git worktree list` shows one, otherwise on the main
-   checkout. On a session with no worktree of its own, `claude rm` removes
-   only the session; the main checkout stays.
+   its worktree if `git worktree list` shows one. With none, skip the check:
+   `claude rm` removes only the session, and the main checkout stays.
 3. Bring every open ticket under the kaizen epic into the run, a deferred
    one excepted, whichever dream filed it, without asking the user: an item from outside the tree,
    and one whose work is in another repo with that repo's main checkout
@@ -840,7 +848,8 @@ cache, paces it.
    the one before lands. With no kaizen epic, the same for each ticket this
    dream filed.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
-   dream changed this item: <what the record says>`.
+   dream changed this item: <what the record says>`. One whose PR landed
+   during the pause, or whose item is hibernated with its PR open → tell the user what the dream changed in it.
 5. Write the run state, then check its `KAIZEN:` line names
    every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
    temp file, and the run state read back from the tracker on stdin of
@@ -851,7 +860,7 @@ cache, paces it.
 
    A ticket printed → step 3 for it, and check again; a failure printed →
    ask the user. Nothing printed, or no kaizen epic to check → clear
-   `DREAM PAUSE`, act on the recorded reports, then § 1.
+   `DREAM PAUSE`, act on each recorded `PLAN_CHANGE`, then § 1.
 
 **Hibernated while paused**, by request or a usage limit: § Hibernate step 2
 also removes `dream-<epic>` (§ Removing a worker's session), and the run

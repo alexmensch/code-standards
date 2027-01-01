@@ -32,12 +32,16 @@ to make a reasonable assumption, note it, and keep going.
   that § Disposition's "One fix, or a decision" does not call a decision —
   ranked or tie-broken — takes the fix it names; asking hands the requester
   a choice the rules already made.
-- **Research before asking.** Before a question goes out, verify every fact
-  it states — what the code does, what main does, a count, a source's value
-  — from the code, the tracker, the built artifacts or a probe of the source
-  (a trace, a query, a test run), and gather the evidence each option rests
-  on: its measured cost, the rows or outputs it moves, what enforces it. The
-  question's `Checked:` line shows each check (§ Asking about a finding).
+- **Research before asking.** The checks come first, and the question is
+  written from them: every fact it states — what the code does, what main
+  does, a count, a source's value — and the evidence each option rests on:
+  its measured cost, the rows or outputs it moves, what enforces it. A check
+  is looking, for this question, at the thing itself: the code, the tracker's
+  record, the built artifacts or a probe of the source (a trace, a query, a
+  test run). An inference, a memory, an older note or a ticket's description
+  is not a check of what it claims. A statement with no check behind it is
+  cut, or carries "(not checked)" in its own sentence. The question's
+  `Checked:` line shows each check (§ Asking about a finding).
   Finding after the answer, by research available before asking, that the
   question's premise or options were wrong is the failure this rule
   prevents.
@@ -209,6 +213,8 @@ each one stands alone:
   only when no ranking step separates the top two options. For a review
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
+  The reason never rests on a statement marked "(not checked)" whose check
+  can be run now: run it first.
 
 **Two tracker searches, for every question, about a finding or not**, each
 for the thing the question is about:
@@ -238,11 +244,14 @@ What they find goes into the question:
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states, it names the
 fact and the command, file or probe that showed it, with the commit it was
-read at, or the time for a tracker or outside source. An option's cost is
-checked by the full build or test suite where one measures it, never
-estimated. The searches for earlier answers and for proposed rules are on the
-line too, each with what it found or `none`. A fact that could not be checked
-is listed as `unverified`, with what would check it. Any record of a question
+read at, or the time for a tracker or outside source. A claim about all or
+none — "neither answers", "no id is lost", "nothing changes on screen" —
+needs a check that covers the whole set, and the line names that set. An
+option's cost is checked by the full build or test suite where one measures
+it, never estimated. The searches for earlier answers and for proposed rules are on the
+line too, each with what it found or `none`. Each statement marked "(not
+checked)" is listed as `unverified`, with what would check it; the line
+never stands in for the mark, since it is read last. Any record of a question
 not yet answered — a `SAVED_QUESTION` note, the coordinator's run state —
 keeps the line.
 

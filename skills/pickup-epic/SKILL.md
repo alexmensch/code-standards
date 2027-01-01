@@ -634,7 +634,8 @@ reverts and `LANDING_FIX` fixes. Every other worker's lane that lands after
 implementing to approved — gets `PREMERGE #N <head>`, the head from
 `gh pr view <N> --json headRefOid`, when it is **owed** one: § Lanes'
 command with `n=<N>` lists it, its item waits on #N's item (§ 1), or
-§ Queue order puts #N directly before it. Its worker merges that head
+its last long gate is one #N's `STALES:` line makes it redo and § Queue
+order puts it after #N for that. Its worker merges that head
 in at its next commit boundary while #N's CI and merge wait run, so
 conflict resolution leaves the critical path. #N lands as a squash, which
 git does not see as the commits the lane merged, so that lane's later

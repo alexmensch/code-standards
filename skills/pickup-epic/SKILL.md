@@ -882,7 +882,7 @@ every run-state write: one line per live worker of this run — `<item> warm`
 while it is kept warm, even one also waiting on the user and one asked its
 state; otherwise `<item> asked <pids>` once asked its state; otherwise
 `<item>`. Left out: the item landing now, a worker owed a reply to `SYNC`,
-`PREMERGE`, `UNMERGE` or `LANDING_FIX`, one sent `HIBERNATE`, one already
+`PREMERGE`, `UNMERGE`, `LANDING_FIX` or `BACK`, one sent `HIBERNATE`, one already
 reported with no transcript.
 
 ```bash
@@ -1261,8 +1261,8 @@ coordination, starts with the check
 for another coordinator (§ The coordinator field), then § 1 with the run
 state first. Then, when the run state is marked `COORDINATION PAUSED`: set
 the coordinator field, send `BACK <item> — coordinated by "<this session's
-name>"` to every live worker, and clear the mark. Each replies `STANDING`
-(§ 6); until it has, land, hand off or relaunch nothing of its item. Free
+name>"` to every live worker, and replace the mark with a `## Holds` entry
+per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then land, hand off or relaunch nothing of its item. Free
 text asking to wind the run down is § Hibernate's trigger, from here.
 Otherwise:
 

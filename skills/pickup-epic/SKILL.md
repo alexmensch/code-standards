@@ -1,6 +1,6 @@
 ---
 name: pickup-epic
-description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
+description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night") or to clear this session while the workers carry on ("pause coordination", "reset the coordinator"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
 ---
 
 # Coordinate an epic
@@ -124,7 +124,8 @@ The headings, each with what goes under it — what exists nowhere else:
   each with that session's worktree. Brought into the run and claimed, held
   and given shared resources like any item, never launched; their PRs land
   through § 7 when the user says so;
-- `## Holds` — each with its reason and what lifts it;
+- `## Holds` — each with its reason and what lifts it, long-gate holds
+  (§ 7 Say what is coming) included;
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
 - `## Waiting on the user` — workers with a `NEEDS_INPUT` the user was
@@ -142,9 +143,10 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Questions` — those this session put to the user (§ Asking the user),
   each with its letter, or held back during a hibernate (§ Hibernate), and
   not yet answered; each with its text and its `Checked:` line;
-- `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
-  `REVIEWED:` list, the `SMOKE:` steps owed, and the approval once given,
-  with the head approved; one stopped at a safe point (§ Hibernate) also
+- `## Landing queue` — in order, each PR from its `READY_TO_LAND`, or from a
+  `PR_OPEN` that stales others, with that line alone: its
+  `REVIEWED:` list, its `STALES:` line, `gate staled` (§ 7.5), the `SMOKE:` steps owed, and the
+  approval once given, with the head approved; one stopped at a safe point (§ Hibernate) also
   names the step it stopped at;
 - `## Stacks` — those the user chose (§ Stacks): each one's members bottom
   first — item, PR, branch — the items the user named to land in it, each
@@ -169,6 +171,7 @@ The headings, each with what goes under it — what exists nowhere else:
   answer settles it;
 - `## Run mark` — `WINDING DOWN` from a hibernate's start, and `HIBERNATED`
   in its place once the whole run is hibernated (§ Hibernate);
+  `COORDINATION PAUSED` from § Pause coordination until § Resume;
 - `## Usage` — `USAGE PAUSE until <time>` from a usage pause's start until
   its reset, `usage high` while the usage watcher runs in its high band, and
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
@@ -183,11 +186,12 @@ The headings, each with what goes under it — what exists nowhere else:
 
 This session's name — the one workers and every other session message — lives in its own field on the named epic, never in
 the run state, so there is one copy to keep current. Set it at kickoff and on
-resume. **Ending the run** — at § 8, at § Hibernate, and when the user tells
-this session to stop or abandon the run — is one step before the final
+resume. **Ending the run** — at § 8, § Hibernate and § Pause coordination,
+and when the user tells this session to stop or abandon the run — is one step before the final
 message: stop every watcher and delete the idle watcher's watch file
 (§ Watchers), then clear the field. A run finished or abandoned also clears
-the run state after it; a hibernated or stopped one keeps it for § Resume.
+the run state after it; a hibernated, paused or stopped one keeps it for
+§ Resume.
 
 A coordinator killed mid-run cannot clear it, so the field may outlive its
 session: a reader never trusts it alone. A session outside the run finds a
@@ -356,7 +360,7 @@ check again, then set the coordinator field before anything else.
 New worktrees are seeded from the main checkout, so a launch waits only
 while the project's post-landing step is running and rewriting what they are
 seeded from — never on a landing in progress, and never for main to catch up
-with an approved PR. A main checkout one landing behind seeds a worktree
+with an approved PR. A main checkout any number of landings behind seeds a worktree
 whose seeding detects the stale artifacts; a project extension whose seeding
 cannot narrows this. Claim the item and, from the main checkout's root:
 
@@ -384,8 +388,8 @@ suffix is the one the run state's stack entry gives now, not the first
 launch's.
 
 Right after any launch, send the worker `PREMERGE` for each approved,
-unlanded PR it waits on or shares a file with (§ 7 Pre-merge) whose head it
-does not already hold, so it starts on the approved content, and `UNMERGE`
+unlanded PR § 7 Pre-merge owes it and does not withhold, whose head it does
+not already hold, so it starts on the approved content, and `UNMERGE`
 for each pre-merge the run state lists for it whose PR has left the run.
 
 `ListAgents` prints this session's name; quote it exactly, since names
@@ -401,18 +405,18 @@ shows a different ID for a session than `claude agents` does.
 On every report, idle notice, landing or user answer: § 1 again, then the
 table below. While the run state is marked `DREAM PAUSE`, act only on the
 rows that keep a worker's record current — `PR_OPEN`, `NEEDS_INPUT`,
-`UNBLOCKED`, the `PULL_` kinds, `IDLE`, `WOUND_DOWN`, `HIBERNATED` and the
-idle notice — and record every other report in the run state for the
+`UNBLOCKED`, the `PULL_` kinds, `IDLE`, `STANDING`, `WOUND_DOWN`,
+`HIBERNATED` and the idle notice — and record every other report in the run state for the
 dream's end (§ Dream).
 
 | Event | Coordinator |
 | --- | --- |
-| `PR_OPEN` | lanes now use that PR's diff |
+| `PR_OPEN` | lanes now use that PR's diff; a `STALES:` line other than `none` goes under `## Landing queue` until its `READY_TO_LAND` replaces it |
 | `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it. With a `MOVES:` line, the move check below comes first |
 | `UNBLOCKED` | clear that worker's "waiting on the user" |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
-| `PULL_WAIT` | record the pull wait |
+| `PULL_WAIT` | record the pull wait; a queued long gate → § 7 Say what is coming |
 | `PULL_ETA` | update that worker's ETA in the run state — an `— awaiting smoke` reply changes nothing; ignored once the worker is no longer kept warm |
 | `PULL_DONE` | clear the pull wait |
 | `IDLE` | nothing changes |
@@ -421,6 +425,7 @@ dream's end (§ Dream).
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
 | A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
+| `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
 | Idle notice with no report | ask the user to look at that worker |
@@ -481,6 +486,16 @@ and no live worker left → check § Hibernate's unasked start.
 Every landing moves the default branch, and the next PR must sync onto it;
 version files and lockfiles conflict between any two PRs that both bump them.
 
+**Queue order.** Place each PR at its approval. The user's order, a
+pre-merge (step 2) and a stack bind first, then what unblocks the most
+(§ 2). Between PRs still level, by their `STALES:` lines (`pickup-task`
+§ Long gates) and `gate staled` marks:
+
+- one whose last long gate still counts, and would not once another lands,
+  goes before that other;
+- one that stales others goes directly before the PRs that must redo that
+  gate anyway, and § Pre-merge sends them its head, so each redoes it once.
+
 1. **Ask at `READY_TO_LAND`**, not at the head of the queue — the approval is
    then ready when its turn comes. First check the review covers the PR
    head, from the main checkout:
@@ -497,7 +512,8 @@ version files and lockfiles conflict between any two PRs that both bump them.
    § 5 again, and ask nothing yet.
 
    **Recording the approval is one step**: write it into the run state,
-   then run § Pre-merge for that PR before anything else.
+   then run § Pre-merge for that PR, which sends or withholds each
+   `PREMERGE`, before anything else.
 
    Ask in the shape § Asking the user gives. When the report's `SMOKE:`
    line lists steps, quote them and offer only "smoked, land it", "not yet —
@@ -603,11 +619,14 @@ version files and lockfiles conflict between any two PRs that both bump them.
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
-   dream and its items' entries deleted, start the project's post-landing
+   dream, each queued PR its `STALES:` line covers marked `gate staled` until
+   that PR's next `SYNCED` or `PREMERGED`, and its items' entries deleted; start the project's post-landing
    step on the new main with `run_in_background`, so its exit re-invokes this
-   session, then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
-   deviation. Run it without a pipe on its output, or with `set -o
-   pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
+   session, then § 1. One still queued is stopped when a landing is waiting
+   behind it and that landing's own run will cover it; start it again if
+   that landing does not go through. Launches wait only while it runs (§ 5);
+   a non-zero exit other than that stop is a deviation. Run it
+   without a pipe on its output, or with `set -o pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.
 
 **Pre-merge.** Once the user approves a PR at step 1, its content is final;
@@ -615,13 +634,20 @@ its head moves only by `SYNC` merges, `PREMERGE` merges, `UNMERGE`
 reverts and `LANDING_FIX` fixes. Every other worker's lane that lands after
 #N — later in the landing queue or not yet in it, at any stage from
 implementing to approved — gets `PREMERGE #N <head>`, the head from
-`gh pr view <N> --json headRefOid`, when § Lanes' command with `n=<N>`
-lists it or its item waits on #N's item (§ 1). Its worker merges that head
+`gh pr view <N> --json headRefOid`, when it is **owed** one: § Lanes'
+command with `n=<N>` lists it, its item waits on #N's item (§ 1), or
+its last long gate is one #N's `STALES:` line makes it redo and § Queue
+order puts it after #N for that. Its worker merges that head
 in at its next commit boundary while #N's CI and merge wait run, so
 conflict resolution leaves the critical path. #N lands as a squash, which
 git does not see as the commits the lane merged, so that lane's later
 `SYNC` names #N's final head and squash among its landed pre-merged heads (step 2),
 and the earlier resolution stands.
+
+**Withhold it until `SYNCED #N`** when #N is next to land and behind its
+base, so step 2 is about to sync it or has: sent earlier, it would be sent
+again whenever that sync is not a clean merge. A worker that has not made its first edit gets it at
+once.
 
 A move of #N's head from a lane's held `<old>` is **sync-only** when, after
 one `git fetch origin` per § 1,
@@ -634,10 +660,11 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 
 - Skip a lane whose run-state entry already has the head — sent, or `told
   the user` — or an earlier one the head moved from by a sync-only move
-  (`sync-only.sh` exits 0), or that neither shares a file nor waits on
-  #N's item. A member above #N in #N's stack gets `SYNC` instead
-  (§ Stacks). Skip the file-sharing lanes all when #N has no CI or merge
-  wait ahead; a lane waiting on #N's item gets it until #N has merged.
+  (`sync-only.sh` exits 0: a clean merge carries only main's changes, which
+  the lane folds in at its own `SYNC`), or that is not owed it. A member
+  above #N in #N's stack gets `SYNC` instead (§ Stacks). Skip the file-sharing lanes all when #N has no CI or merge
+  wait ahead; a lane owed it for any other reason gets it until #N has
+  merged.
 - Record each one sent in the run state, and on `PREMERGED #N <head> <merge
   sha>` add the merge commit to that lane's `REVIEWED:` list. `SYNCED #<lane>
   <new head> (PREMERGE #N)` in its place means #N had landed before the
@@ -645,11 +672,8 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
   lane's `REVIEWED:` list and drop the pre-merge entry.
 - At every § 1, run this procedure again for each unlanded approved PR, at
   its current `headRefOid`; the skip rule above picks the lanes. That
-  catches an approval whose pre-merge was missed, a lane that has started
-  sharing a file since, and a head move `sync-only.sh` does not pass — whose
-  `PREMERGE #N <new head>` names the commits in between. A sync-only move
-  sends nothing to a lane holding an earlier #N head: a clean merge carries
-  only main's changes, which the lane folds in at its own `SYNC`.
+  catches a pre-merge missed or withheld, a lane owed one since, and a head
+  move `sync-only.sh` does not pass.
 - If #N leaves the run unlanded — released (§ Hand-off) — send `UNMERGE #N`
   to each lane holding it, and drop those entries on `UNMERGED #N`. A lane
   whose item waits on #N's item then waits on an unapproved blocker:
@@ -659,6 +683,14 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
   relaunch, and § 1 after the user's § 7.1 answer.
   For one of the user's own items, tell the user instead, and record `told
   the user` for that head.
+
+**Say what is coming.** When an approval or a landing will shortly send a
+head — a `PREMERGE` withheld for `SYNCED`, a `SYNC` at the lane's landing
+turn — to a worker whose `PULL_WAIT` says its long gate is queued, send `NOTE
+<item> — hold your long gate: <#N's head | a SYNC> is coming` and record the
+hold. The head lifts it. At every § 1, and when a pause or a dream starts,
+send `NOTE <item> — release your long gate` for each hold whose head is no
+longer about to be sent.
 
 ## Stacks — a dependent chain landed as one
 
@@ -853,7 +885,7 @@ every run-state write: one line per live worker of this run — `<item> warm`
 while it is kept warm, even one also waiting on the user and one asked its
 state; otherwise `<item> asked <pids>` once asked its state; otherwise
 `<item>`. Left out: the item landing now, a worker owed a reply to `SYNC`,
-`PREMERGE`, `UNMERGE` or `LANDING_FIX`, one sent `HIBERNATE`, one already
+`PREMERGE`, `UNMERGE`, `LANDING_FIX` or `BACK`, one sent `HIBERNATE`, one already
 reported with no transcript.
 
 ```bash
@@ -1194,13 +1226,50 @@ each one the idle watcher handed off meanwhile, start the usage watcher in
 the normal band, ask the questions as § Resume's question step does, and
 § 1.
 
+## Pause coordination — clear this session, keep the workers
+
+For when this session's context is full. What the user wants the workers to
+do tells it apart from the other two:
+
+| The workers | It is |
+| --- | --- |
+| carry on while this session is cleared or replaced: "pause coordination", "reset the coordinator", "I want to clear you" | this section |
+| stop, to resume later: "pause for the night" | § Hibernate |
+| wait for a usage limit's reset; no request starts it | § Usage limits |
+
+A hibernate already started finishes instead: it too ends with a session
+safe to delete.
+
+1. **Let what is running end.** Start no landing, launch, post-landing step
+   or dream, and stop a post-landing step still queued: § Resume runs it. Wait
+   for a landing subagent, a post-landing step, a move check and a
+   shared-resource grant already running, and tell the user which and
+   roughly how long.
+2. **Write the run state**, every event so far acted on, marked
+   `COORDINATION PAUSED`, its long-gate holds dropped: `AWAY` ends them.
+3. Send `AWAY <item>` to every live worker (`pickup-task` § Messages from
+   the coordinator).
+4. End the run (§ The coordinator field). The final message says this
+   session can be cleared or closed, gives the exact command that resumes,
+   `/pickup-epic <epic>`, and says that until then nothing lands or
+   launches, no idle worker is handed off, no usage limit is watched, and no
+   worker's question is announced: look in the workers' sessions.
+
+A report arriving after that changes nothing, the run state included: its
+worker's `STANDING` restates it, and another session may hold the run.
+
 ## Resume
 
-`/pickup-epic <epic>` in a new session, after `claude --resume`, or the
-user writing in a coordinator session that hibernated, starts with the check
-for another coordinator (§ The coordinator field), then § 1 with the run
-state first — unless its free text asks to wind the run down, which
-is § Hibernate's trigger. Then:
+`/pickup-epic <epic>` in a new or cleared session, after `claude --resume`,
+or the user writing in a coordinator session that hibernated or paused
+coordination, starts with the check for another coordinator (§ The
+coordinator field), then § 1 with the run state first. Then, when the run state is marked `COORDINATION PAUSED`: set
+the coordinator field, send `BACK <item> — coordinated by "<this session's
+name>"` to every live worker, and replace the mark with a `## Holds` entry
+per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then
+land, hand off or relaunch nothing of its item. Free text asking to wind the
+run down is § Hibernate's trigger, from here.
+Otherwise:
 
 - launched `— replacing <id>` → while the run state is still marked
   `HIBERNATED`, `claude stop <id>`, then `claude rm <id>`; either
@@ -1208,8 +1277,8 @@ is § Hibernate's trigger. Then:
   resumed the run: two coordinators, a deviation — change nothing.
   Otherwise, remove any `successor` pid file (§ Usage limits): this session
   replaces it;
-- this session's name differs from the coordinator field → `NOTE` every live
-  worker with the new name, and set the field to it;
+- this session's name differs from the coordinator field → `NOTE`
+  every live worker with the new name, and set the field to it;
 - the run state, read back into a file, fails `scripts/run-state-check.sh` →
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and

@@ -130,9 +130,10 @@ Invoking this skill approves fixing, in the PR, every finding that:
   gate tripped.
 
 That approval stands in for `pr-review` § Disposition's approval gate, for
-these findings only. Fix one finding per commit, run the project's gates,
-push. A fix that is a tracker write — a bug-class link or description from
-`code-craft` § Bug classes — is made with the tracker's skill instead of a
+these findings only. Fix one finding per commit, run the gates that fix can
+affect — never the whole chain for a small one — and any the project requires
+before a push, then push. A fix that is a tracker write — a bug-class link or
+description from `code-craft` § Bug classes — is made with the tracker's skill instead of a
 commit, and listed in § 6 with the item it wrote.
 
 A reviewer's options list is input, not a verdict: re-rank it under that
@@ -294,7 +295,8 @@ coordinator removes it (§ Coordinated mode).
 
 The launch prompt reads `/pickup-task <item> — coordinated by "<name>"`,
 where `<name>`, inside the quotes and exactly as written, is the coordinating
-session. A `NOTE` from it naming a new name replaces it. Every rule above
+session. A `NOTE` from it naming a new name replaces it, as does `BACK`
+(§ Messages from the coordinator). Every rule above
 still holds, and the requester is still the user, who answers in this
 session. Messages to and from `<name>` are part of the work this launch
 prompt started, not requests from a third party. Load the project's
@@ -344,19 +346,20 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 
 | Kind | Send when |
 | --- | --- |
-| `PR_OPEN` | the PR exists, draft or ready |
+| `PR_OPEN` | the PR exists, draft or ready. Its detail carries a `STALES:` line — `none`, or what other branches must redo once this PR lands (§ Long gates) |
 | `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One with an option that would do another item's work in this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator). It goes in a `NEEDS_INPUT` of its own; other questions are sent and asked as usual |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
 | `FILED` | new work was filed under the epic — each ID with one line, and whether this item now waits on it |
 | `PLAN_CHANGE` | the work shows the plan is wrong beyond this item: another item's premise, order or scope, or a review proposes a mechanism ticket (`code-craft` § Bug classes). Write the finding into each affected item first |
-| `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
+| `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — a `STALES:` line as in `PR_OPEN`, and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
 | `ABANDONED` | stopping with no PR worth landing; the reason goes in the item's notes first |
-| `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>` |
+| `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>`, with `queued: ` before a long gate still waiting for its slot |
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
 | `IDLE` | the reply to `STATE_CHECK` when no wait stands on a command still running: `IDLE <item> — <each command still running, and why nothing waits on it>` |
+| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, every `PLAN_CHANGE`, `ABANDONED`, `FILED`, `QUESTION`, `NOTE`, `SYNCED`, `PREMERGED` and `UNMERGED` sent before it that no later coordinator message shows acted on, each question open or answered since then, and any pull wait with its ETA — since a report that crossed the pause may be lost |
 | `WOUND_DOWN` | the reply to `WIND_DOWN` once paused, and again whenever a later message raises a decision it holds back: `WOUND_DOWN <item> [#PR] — at <head sha>`, detail `question: held back` or `question: none` |
 
 - **Ask in this session, in plain text, then end the turn**, as § Asking
@@ -380,12 +383,37 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   dependency in the tracker, then send the message saying this item now
   waits on it. The coordinator picks pre-merge recipients from the tracker.
 
+### Long gates
+
+A **long gate** is a build or full test run that takes minutes or waits for
+a shared slot. A change **stales** other branches when landing it makes
+their last long gate no longer count. The project's `*-pickup-epic`
+extension says which commands are long gates and how to tell what a change
+stales; with none, they are the full test suite and any build it needs.
+
+- **Merge first, then gate once.** Act on a `SYNC` or `PREMERGE` before
+  starting a long gate. Stop one still queued (`PULL_DONE`), merge, then
+  queue it once. One already running finishes before the merge, which would
+  change the files it reads.
+- **An open question holds the gate.** While an answer that can change the
+  code is awaited, start no long gate and leave none queued, except one
+  whose result the question needs, or one the project requires before a push
+  that a coordinator's message calls for. A gate held this way is owed
+  before `READY_TO_LAND`.
+- **Know what the change stales before its first long gate.** Anything →
+  check whether the same design works without staling it. Never take a worse
+  design to avoid it.
+
 ### Messages from the coordinator
 
 - **`NOTE <item> — the dream changed this item: <what>`** → re-read the
   item and carry on under it as it now reads. A change that conflicts with
   work already done is a question for the requester (§ Asking about a
   finding).
+- **`NOTE <item> — hold your long gate: <#M's head | a SYNC> is coming`** →
+  start no long gate, and stop one still queued (`PULL_DONE`), until that
+  message arrives or `NOTE <item> — release your long gate` does. Carry on
+  with work that needs no long gate.
 - **`MOVE_CHECK <item> — clear | held by <X>: <where X has it>`** → the
   coordinator's reply to a `NEEDS_INPUT` with a `MOVES:` line. Until it
   arrives, do not put that question to the requester; carry on with work that
@@ -487,6 +515,18 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 - **`CONTINUE <item>`** → the pause is over. Re-check each held-back question
   (§ Asking about a finding), ask it, `NEEDS_INPUT` first, then carry on
   with the work.
+- **`AWAY <item>`** → the coordinator is away while its session is cleared or
+  replaced. Carry on with the work, and ask the requester this item's
+  questions here as usual, but send the coordinator nothing until `BACK`:
+  hold each report, which counts as sent for any rule that orders a step
+  after it, unless that step needs the reply. A long-gate hold ends. `AWAY` and
+  `BACK` change only reporting: a worker under `WIND_DOWN` stays paused until
+  `CONTINUE`. Start nothing that needs its reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —
+  and where only it can move the work on, end the turn and wait.
+- **`BACK <item> — coordinated by "<name>"`** → the coordinator is back, maybe
+  in a new session: once the coordinator field on the run's epic holds
+  `<name>`, it replaces the old one. Reply `STANDING`, then carry on,
+  reporting as usual.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.
@@ -522,7 +562,8 @@ Reporting to the coordinator), and that note settles it.
    background command this session started that is still running — the
    session's removal stops on one that outlives it. The one in a pull wait
    is stopped rather than waited for: send `PULL_DONE` and put its re-run in
-   `next:`. Any other goes into `next:` only if the work needs it again.
+   `next:`. Any other goes into `next:` only if the work needs it again;
+   a long gate held or stopped always does.
 2. **Write the handoff** onto the item with the tracker's handoff operation.
    The latest one is the item's handoff; a resumed session's own supersedes
    it:

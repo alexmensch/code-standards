@@ -420,8 +420,8 @@ two sessions for approval. Then `SendMessage` to `pickup-<item>` with
 `notify_when_idle: true` and no message, once per worker: an idle notice is a
 fallback for a worker that stops without reporting, never a status feed, so
 re-subscribe to a busy worker only for a question it is about to post (§ 6
-Telling the user). Message workers by name: `ListAgents`
-shows a different ID for a session than `claude agents` does.
+Telling the user). Message workers by name: `ListAgents` shows a different
+ID for a session than `claude agents` does.
 
 ## 6. React — replan on every event
 
@@ -483,8 +483,8 @@ with `notify_when_idle: true` and no message, or the move check's
   the turn open, so no notice comes → tell the user only that `pickup-<item>`
   needs them, never a summary of its question, which they read in the
   worker's session. Add context only when it is cross-worker: lanes, order,
-  another worker's state. Drop its `not posted`; from then until the question is
-  settled, each message to the user lists the worker as waiting on them.
+  another worker's state. Drop its `not posted`; from then until the question
+  is settled, each message to the user lists the worker as waiting on them.
 - **`UNBLOCKED` clears it first** → with no other question marked `not
   posted`, nothing is left to tell, and the notice, when it comes, changes
   nothing.

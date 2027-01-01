@@ -72,7 +72,9 @@ answer or a rule — in an item, an epic, the run state or a message to a
 worker — quotes the user's words, then says, as a separate statement, what
 this session takes them to ask for. Words that only pick or agree to
 something — a letter, a number, "yes" — are quoted with the text they
-answer: the option, or the proposal.
+answer: the option, or the proposal. In an item's notes a credit takes
+`pickup-task`'s `OWNER` form, and one found wrong its `CORRECTION`
+(`pickup-task` § Reporting to the coordinator).
 
 Whatever those words do not ask for is this session's **proposal**, however
 well it fits them. Mark it as one and put it to the user; until they agree,

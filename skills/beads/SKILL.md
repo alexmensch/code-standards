@@ -124,9 +124,10 @@ how work gets planned, and a top-level bead is invisible in it.
 
 The parent is the **deepest open epic whose stated scope covers the work**:
 start at the open root epic whose scope covers it, and go down while an open
-sub-epic's description covers it too. File the bead there. When that makes three or more
-open beads directly under the epic sharing a scope no sub-epic covers, also
-propose a sub-epic for them to the user; the filing does not wait on the answer.
+sub-epic's description covers it too. File the bead there. When that makes
+three or more open beads directly under the epic sharing a scope no sub-epic
+covers, also propose a sub-epic for them to the user; the filing does not wait
+on the answer.
 
 No appropriate epic exists → **stop and ask.** Propose one (title, one-line
 scope, priority, and where it sits under any existing epic) and let the user

@@ -373,8 +373,9 @@ Every session this skill launches runs this command, except a dream's
 (§ Dream) — never a freeform prompt, which gets none of `pickup-task`'s review, triage, messages or
 landing flow. Work with no item, such as a change in another repo, gets one
 first: file it in the named epic's tree, under the parent the tracker skill's
-filing rule gives, shovel-ready by `pickup-task` § 2, and launch it by that ID. An item whose work is in another repo launches from
-that repo's main checkout with ` — tracker in <this repo's main checkout>`
+filing rule gives, shovel-ready by `pickup-task` § 2, and launch it by that
+ID. An item whose work is in another repo launches from that repo's main
+checkout with ` — tracker in <this repo's main checkout>`
 appended to its prompt; every git and `gh` step for it — lanes, review
 check, landing — runs from that checkout, and the project's post-landing
 step does not apply to it. An item preflight wrote an `UNRESOLVED` note on

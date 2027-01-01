@@ -1238,7 +1238,8 @@ A hibernate already started finishes instead: it too ends with a session
 safe to delete.
 
 1. **Let what is running end.** Start no landing, launch, post-landing step
-   or dream. Wait for a landing subagent, a post-landing step and a
+   or dream, and stop a post-landing step still queued: § Resume runs it. Wait
+   for a landing subagent, a post-landing step, a move check and a
    shared-resource grant already running, and tell the user which and
    roughly how long.
 2. **Write the run state**, every event so far acted on, marked

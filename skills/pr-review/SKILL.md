@@ -166,8 +166,9 @@ fields. Hunt for these six, in this order:
    longer wins.
 2. **A design the PR superseded.** The ticket specified one mechanism, review
    settled on another. Correct the plan *in place*, marked settled with the
-   date and the PR, pointing at the design doc that now owns the argument. Do
-   not leave both readings standing.
+   date and the ticket, under the tracker skill's rule for text about unlanded
+   work, pointing at the design doc that now owns the argument. Do not leave
+   both readings standing.
 3. **Ordering and sequencing claims** contradicted by what shipped — "X first,
    then Y" when they landed as one PR. If the deviation was right, say why in
    the plan so the next child does not re-litigate it.

@@ -30,11 +30,11 @@ none of that is repeated here.
 | What an item waits on · what waits on it | `bd dep list <id>` · `bd dep list <id> --direction=up` |
 | Record a dependency | `bd dep add <blocked> <blocker>`, then verify ([order](#dependencies--argument-order-is-the-trap)) |
 | Claim · release | `bd update <id> --claim` · `bd update <id> -s open -a ""` |
-| Append a decision or finding | `bd note <id> "text"` |
-| Replace an item's description | `bd update <id> --body-file <path>` ([never an inline substitution](#long-or-multi-line-field-values)), then `bd show <id>` to re-read it |
+| Append a decision or finding | `bd note <id> "text"`; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
+| Replace an item's description | `bd update <id> --body-file <path>` ([never an inline substitution](#long-or-multi-line-field-values)), then `bd show <id>` to re-read it; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
 | Link a bug-class instance (`code-craft` § Bug classes): to the first as related · to the mechanism as caused-by · find its mechanism | `bd dep add <new> <first> -t related` · `bd dep add <instance> <mechanism> -t caused-by` · `bd dep list <id> -t caused-by` |
 | Write · read an item's handoff | `bd note <id> --stdin` with the multi-line note on stdin · `bd show <id>`, the last note starting `HANDOFF` |
-| File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"` |
+| File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"`; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
 | Close | `bd close <id> -r "Shipped in PR #N"` |
 | Replace, from a checked file · read · clear the epic's run state | `bd update <epic> --set-metadata "run_state=$(cat "$f")"`, only behind `&&` after `pickup-epic`'s check of `$f` passed · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` · `bd update <epic> --unset-metadata run_state` |
 | Export every ticket in the dream shape (`dream` § 2, `pr-review` § Plan drift check) | `bd list --all --json --limit 0 > <file>` |
@@ -227,6 +227,26 @@ bd note <id> --stdin
 
 `--notes` **replaces** the field; `--append-notes` adds with a newline
 separator. Default to appending.
+
+### Text about unlanded work names its ticket and links it
+
+Any ticket text: title, description, acceptance or note.
+
+- Name the ticket doing the work, never only its PR. Never write "once it
+  lands", "not yet landed" or a variant: say what the work changes, and the
+  reader takes its status from the ticket. No ticket does it → file one first,
+  under [the epic rule](#never-create-a-bead-outside-an-epic--law).
+- Link the two in the same step: `blocks` when this bead cannot start before
+  the other lands, otherwise `related`. bd refuses `blocks` between an epic
+  and a non-epic ([like kinds](#dependencies--argument-order-is-the-trap)):
+  put it on the children that wait, and link the epic as `related`. A pair
+  already linked needs no second edge; one that now needs `blocks` loses its
+  old edge first ([one edge per pair](#dependencies--argument-order-is-the-trap)).
+
+```bash
+bd note <id> "<other-id> changes <what>: <what that means here>"
+bd dep add <id> <other-id> -t related      # or, when <id> must wait: bd dep add <id> <other-id>
+```
 
 ## Update
 

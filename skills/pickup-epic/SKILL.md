@@ -146,8 +146,9 @@ The headings, each with what goes under it — what exists nowhere else:
   (§ 7 Say what is coming) included;
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
-- `## Waiting on the user` — workers with a `NEEDS_INPUT` the user was
-  told of and no later `UNBLOCKED`, each with the work its `MOVES:` line
+- `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
+  `UNBLOCKED`, each marked `not posted` until the user is told of its
+  question (§ 6 Telling the user), and with the work its `MOVES:` line
   names, if any (§ 6 Move check), kept until that question is settled;
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
@@ -416,7 +417,8 @@ contain spaces. A different permission mode holds every message between the
 two sessions for approval. Then `SendMessage` to `pickup-<item>` with
 `notify_when_idle: true` and no message, once per worker: an idle notice is a
 fallback for a worker that stops without reporting, never a status feed, so
-never re-subscribe to a busy worker. Message workers by name: `ListAgents`
+re-subscribe to a busy worker only for a question it is about to post (§ 6
+Telling the user). Message workers by name: `ListAgents`
 shows a different ID for a session than `claude agents` does.
 
 ## 6. React — replan on every event
@@ -429,8 +431,8 @@ row is acted on as written.
 | Event | Coordinator |
 | --- | --- |
 | `PR_OPEN` | lanes now use that PR's diff; a `STALES:` line other than `none` goes under `## Landing queue` until its `READY_TO_LAND` replaces it |
-| `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it. With a `MOVES:` line, the move check below comes first |
-| `UNBLOCKED` | clear that worker's "waiting on the user" |
+| `NEEDS_INPUT` | record "waiting on the user", marked `not posted`; hold launches that would overlap it; then Telling the user, below. With a `MOVES:` line, the move check below comes first |
+| `UNBLOCKED` | clear that worker's "waiting on the user", `not posted` or not |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
 | `PULL_WAIT` | record the pull wait; a queued long gate → § 7 Say what is coming |
@@ -445,7 +447,8 @@ row is acted on as written.
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
-| Idle notice with no report | ask the user to look at that worker |
+| Idle notice Telling the user subscribed to | Telling the user, below |
+| Any other idle notice with no report | ask the user to look at that worker |
 | A watcher exits printing | § Watchers |
 
 **Move check** — a `NEEDS_INPUT` whose `MOVES:` line names another item's
@@ -461,11 +464,33 @@ where it has the work. One check at a time, the next only once this one is
 answered and recorded: two at once would each miss the other's request. On
 its return, reply:
 
-- **None has it** → `MOVE_CHECK <item> — clear`, then the `NEEDS_INPUT` row,
-  the run state's entry naming the work.
+- **None has it** → the `NEEDS_INPUT` row, the run state's entry naming the
+  work, with `MOVE_CHECK <item> — clear` as the message that subscribes.
 - **One has it, or has asked for it and is not answered** → `MOVE_CHECK
   <item> — held by <X>: <where X has it>`, and nothing to the user or in
   the run state.
+
+**Telling the user of a worker's question** — once it is there to read, never
+on the `NEEDS_INPUT` itself, which the worker sends before it posts the
+question and ends its turn. On the `NEEDS_INPUT`, `SendMessage` to the worker
+with `notify_when_idle: true` and no message, or the move check's
+`MOVE_CHECK`; one already idle sends its notice at once. Until the user is told, the worker is in no list of what
+waits on them, the reminder's included. Then:
+
+- **Its idle notice arrives**, or a § 1 finds it listed `waiting` in `claude
+  agents --json` — its question is in the question tool's dialog, which holds
+  the turn open, so no notice comes → tell the user only that `pickup-<item>`
+  needs them, never a summary of its question, which they read in the
+  worker's session. Add context only when it is cross-worker: lanes, order,
+  another worker's state. Drop `not posted`; from then until the question is
+  settled, each message to the user lists the worker as waiting on them.
+- **`UNBLOCKED` arrives first** → nothing is left to tell, and the notice,
+  when it comes, changes nothing.
+- **Its `WOUND_DOWN` says `question: held back`** → the notice tells
+  nothing: the worker's next `NEEDS_INPUT`, or its handoff (§ Hand-off step
+  3), does.
+- **The notice says the subscription expired** → subscribe again. **That the
+  worker exited** → ask the user to look at it.
 
 Report to the user only what changes what they do next: a question, a
 landing to approve, a hold, a deviation, a free slot left empty. Never
@@ -889,7 +914,7 @@ event. `watcher:` printed → tell the user; the watcher cannot see.
 
 At every § 1, match each to its condition — the idle watcher runs while this
 run has a live worker; the reminder timer while the run state lists a worker
-waiting on the user or kept warm awaiting smoke, or a question this session
+waiting on the user and not marked `not posted`, or kept warm awaiting smoke, or a question this session
 asked and the user has not answered, and the user has written in this session since the last reminder; the pull timer while it lists a worker kept warm; the usage
 watcher while the run state is marked none of `WINDING DOWN`, `USAGE PAUSE`,
 `HIBERNATED` and `usage unwatched`, in the band it names; the reset timer while it is marked
@@ -985,8 +1010,9 @@ prints its own name:
 for i in $(seq <minutes>); do sleep 60; mine || exit 0; done; echo <watcher>
 ```
 
-- `remind` → remind the user, naming each worker waiting on the user — a
-  hibernated one awaiting an owner answer included — never its question;
+- `remind` → remind the user, naming each worker waiting on the user and not
+  marked `not posted` — a hibernated one awaiting an owner answer included —
+  never its question;
   each worker kept warm awaiting smoke; and each question this session
   asked still unanswered, by its letter.
 - `pull` → send `PULL_PING <item>` to each worker kept warm. Its

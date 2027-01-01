@@ -77,9 +77,11 @@ answer: the option, or the proposal. In an item's notes a credit takes
 (`pickup-task` § Reporting to the coordinator).
 
 Whatever those words do not ask for is this session's **proposal**, however
-well it fits them. Mark it as one and put it to the user; until they agree,
-it goes into no item's scope and to no worker. A gap in an item (§ 3) is
-never a proposal: it goes into an `UNRESOLVED` note, and the worker asks.
+well it fits them; an acceptance check that only tests what they ask for is
+part of the reading. Mark a proposal as one and put it to the user; until
+they agree, it goes into no item's scope and to no worker. A gap in an item
+(§ 3) is never a proposal: it goes into an `UNRESOLVED` note, and the worker
+asks.
 
 ## The run state — written at every event
 

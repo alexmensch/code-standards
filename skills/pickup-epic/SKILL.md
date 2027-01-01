@@ -124,7 +124,8 @@ The headings, each with what goes under it — what exists nowhere else:
   each with that session's worktree. Brought into the run and claimed, held
   and given shared resources like any item, never launched; their PRs land
   through § 7 when the user says so;
-- `## Holds` — each with its reason and what lifts it;
+- `## Holds` — each with its reason and what lifts it, long-gate holds
+  (§ 7 Say what is coming) included;
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
 - `## Waiting on the user` — workers with a `NEEDS_INPUT` the user was
@@ -143,8 +144,8 @@ The headings, each with what goes under it — what exists nowhere else:
   each with its letter, or held back during a hibernate (§ Hibernate), and
   not yet answered; each with its text and its `Checked:` line;
 - `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
-  `REVIEWED:` list, the `SMOKE:` steps owed, and the approval once given,
-  with the head approved; one stopped at a safe point (§ Hibernate) also
+  `REVIEWED:` list, its `STALES:` line, the `SMOKE:` steps owed, and the
+  approval once given, with the head approved; one stopped at a safe point (§ Hibernate) also
   names the step it stopped at;
 - `## Stacks` — those the user chose (§ Stacks): each one's members bottom
   first — item, PR, branch — the items the user named to land in it, each
@@ -154,8 +155,8 @@ The headings, each with what goes under it — what exists nowhere else:
   (`gh-stack` § Finding the stack);
 - `## Pre-merges` — those sent (§ 7 Pre-merge): each later item, the approved
   PR, and the head sent — or `told the user` for one of the user's own
-  items — dropped when that later item lands, on `UNMERGED`, or on a `SYNCED`
-  in place of `PREMERGED`;
+  items, or `after SYNCED` for one withheld — dropped when that later
+  item lands, on `UNMERGED`, or on a `SYNCED` in place of `PREMERGED`;
 - `## Winding down` — workers sent `WIND_DOWN`, and those sent `HIBERNATE`,
   each until its session is removed (§ Hand-off) or it is sent `CONTINUE`
   (§ Usage limits);
@@ -384,8 +385,8 @@ suffix is the one the run state's stack entry gives now, not the first
 launch's.
 
 Right after any launch, send the worker `PREMERGE` for each approved,
-unlanded PR it waits on or shares a file with (§ 7 Pre-merge) whose head it
-does not already hold, so it starts on the approved content, and `UNMERGE`
+unlanded PR § 7 Pre-merge owes it and does not withhold, whose head it does
+not already hold, so it starts on the approved content, and `UNMERGE`
 for each pre-merge the run state lists for it whose PR has left the run.
 
 `ListAgents` prints this session's name; quote it exactly, since names
@@ -412,7 +413,7 @@ dream's end (§ Dream).
 | `UNBLOCKED` | clear that worker's "waiting on the user" |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
-| `PULL_WAIT` | record the pull wait |
+| `PULL_WAIT` | record the pull wait; a queued long gate → § 7 Say what is coming |
 | `PULL_ETA` | update that worker's ETA in the run state — an `— awaiting smoke` reply changes nothing; ignored once the worker is no longer kept warm |
 | `PULL_DONE` | clear the pull wait |
 | `IDLE` | nothing changes |
@@ -481,6 +482,16 @@ and no live worker left → check § Hibernate's unasked start.
 Every landing moves the default branch, and the next PR must sync onto it;
 version files and lockfiles conflict between any two PRs that both bump them.
 
+**Queue order.** Place each PR at its approval. The user's order, a
+pre-merge (step 2) and a stack bind first, then what unblocks the most
+(§ 2). Between PRs still level, by their `STALES:` lines (`pickup-task`
+§ Long gates):
+
+- one whose last long gate still counts, and would not once another lands,
+  goes before that other;
+- one that stales others goes directly before the PRs that must redo that
+  gate anyway, and § Pre-merge sends them its head, so each redoes it once.
+
 1. **Ask at `READY_TO_LAND`**, not at the head of the queue — the approval is
    then ready when its turn comes. First check the review covers the PR
    head, from the main checkout:
@@ -497,7 +508,8 @@ version files and lockfiles conflict between any two PRs that both bump them.
    § 5 again, and ask nothing yet.
 
    **Recording the approval is one step**: write it into the run state,
-   then run § Pre-merge for that PR before anything else.
+   then run § Pre-merge for that PR, which sends or withholds each
+   `PREMERGE`, before anything else.
 
    Ask in the shape § Asking the user gives. When the report's `SMOKE:`
    line lists steps, quote them and offer only "smoked, land it", "not yet —
@@ -605,9 +617,11 @@ version files and lockfiles conflict between any two PRs that both bump them.
 5. **Update the run state**, the PR joining the landings since the last
    dream and its items' entries deleted, start the project's post-landing
    step on the new main with `run_in_background`, so its exit re-invokes this
-   session, then § 1. Launches wait only while it runs (§ 5); a non-zero exit is a
-   deviation. Run it without a pipe on its output, or with `set -o
-   pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
+   session, then § 1. One still queued is stopped when a landing is waiting
+   behind it and that landing's own run will cover it; start it again if
+   that landing does not go through. Launches wait only while it runs (§ 5);
+   a non-zero exit other than that stop is a deviation. Run it
+   without a pipe on its output, or with `set -o pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.
 
 **Pre-merge.** Once the user approves a PR at step 1, its content is final;
@@ -615,13 +629,19 @@ its head moves only by `SYNC` merges, `PREMERGE` merges, `UNMERGE`
 reverts and `LANDING_FIX` fixes. Every other worker's lane that lands after
 #N — later in the landing queue or not yet in it, at any stage from
 implementing to approved — gets `PREMERGE #N <head>`, the head from
-`gh pr view <N> --json headRefOid`, when § Lanes' command with `n=<N>`
-lists it or its item waits on #N's item (§ 1). Its worker merges that head
+`gh pr view <N> --json headRefOid`, when it is **owed** one: § Lanes'
+command with `n=<N>` lists it, its item waits on #N's item (§ 1), or
+§ Queue order puts #N directly before it. Its worker merges that head
 in at its next commit boundary while #N's CI and merge wait run, so
 conflict resolution leaves the critical path. #N lands as a squash, which
 git does not see as the commits the lane merged, so that lane's later
 `SYNC` names #N's final head and squash among its landed pre-merged heads (step 2),
 and the earlier resolution stands.
+
+**Withhold it until `SYNCED #N`** when #N is next to land and behind its
+base, so step 2 is about to sync it or has: sent earlier, it would be sent
+again at the new head. A worker that has not made its first edit gets it at
+once.
 
 A move of #N's head from a lane's held `<old>` is **sync-only** when, after
 one `git fetch origin` per § 1,
@@ -634,9 +654,9 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 
 - Skip a lane whose run-state entry already has the head — sent, or `told
   the user` — or an earlier one the head moved from by a sync-only move
-  (`sync-only.sh` exits 0), or that neither shares a file nor waits on
-  #N's item. A member above #N in #N's stack gets `SYNC` instead
-  (§ Stacks). Skip the file-sharing lanes all when #N has no CI or merge
+  (`sync-only.sh` exits 0: a clean merge carries only main's changes, which
+  the lane folds in at its own `SYNC`), or that is not owed it. A member
+  above #N in #N's stack gets `SYNC` instead (§ Stacks). Skip the file-sharing lanes all when #N has no CI or merge
   wait ahead; a lane waiting on #N's item gets it until #N has merged.
 - Record each one sent in the run state, and on `PREMERGED #N <head> <merge
   sha>` add the merge commit to that lane's `REVIEWED:` list. `SYNCED #<lane>
@@ -645,11 +665,8 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
   lane's `REVIEWED:` list and drop the pre-merge entry.
 - At every § 1, run this procedure again for each unlanded approved PR, at
   its current `headRefOid`; the skip rule above picks the lanes. That
-  catches an approval whose pre-merge was missed, a lane that has started
-  sharing a file since, and a head move `sync-only.sh` does not pass — whose
-  `PREMERGE #N <new head>` names the commits in between. A sync-only move
-  sends nothing to a lane holding an earlier #N head: a clean merge carries
-  only main's changes, which the lane folds in at its own `SYNC`.
+  catches a pre-merge missed or withheld, a lane owed one since, and a head
+  move `sync-only.sh` does not pass.
 - If #N leaves the run unlanded — released (§ Hand-off) — send `UNMERGE #N`
   to each lane holding it, and drop those entries on `UNMERGED #N`. A lane
   whose item waits on #N's item then waits on an unapproved blocker:
@@ -659,6 +676,14 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
   relaunch, and § 1 after the user's § 7.1 answer.
   For one of the user's own items, tell the user instead, and record `told
   the user` for that head.
+
+**Say what is coming.** When an approval or a landing will shortly send a
+head — a `PREMERGE` withheld for `SYNCED`, a `SYNC` at the lane's landing
+turn — to a worker whose `PULL_WAIT` says its long gate is queued, send `NOTE
+<item> — hold your long gate: <#N's head | a SYNC> is coming` and record the
+hold. The head lifts it. Once it will not come shortly after all — #N's
+`SYNC` waits on the user, #N went to the back of the queue, a dream starts —
+send `NOTE <item> — release your long gate`.
 
 ## Stacks — a dependent chain landed as one
 

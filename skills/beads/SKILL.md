@@ -122,6 +122,11 @@ Every bead gets a parent at **creation** time: `--parent <epic-id>` on the
 `bd create`, not a reparent afterwards. An orphan is a defect — the graph is
 how work gets planned, and a top-level bead is invisible in it.
 
+The parent is the **deepest open epic whose stated scope covers the work**:
+walk down from the root epic, and stop where no open sub-epic's description
+covers it. Three or more open beads sharing a scope that no sub-epic covers →
+propose one to the user, as below.
+
 No appropriate epic exists → **stop and ask.** Propose one (title, one-line
 scope, priority, and where it sits under any existing epic) and let the user
 create it or approve creating it. Never invent an epic unasked, and never file

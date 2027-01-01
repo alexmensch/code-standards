@@ -39,9 +39,10 @@ to make a reasonable assumption, note it, and keep going.
   is looking, for this question, at the thing itself: the code, the tracker's
   record, the built artifacts or a probe of the source (a trace, a query, a
   test run). An inference, a memory, an older note or a ticket's description
-  is not a check of what it claims. A statement with no check behind it is
-  cut, or carries "(not checked)" in its own sentence. The question's
-  `Checked:` line shows each check (§ Asking about a finding).
+  is not a check of what it claims. A check that can be run now is run,
+  before any recommendation rests on it. A statement whose check cannot be
+  run now is cut, or carries "(not checked)" in its own sentence. The
+  question's `Checked:` line shows each check (§ Asking about a finding).
   Finding after the answer, by research available before asking, that the
   question's premise or options were wrong is the failure this rule
   prevents.
@@ -213,8 +214,6 @@ each one stands alone:
   only when no ranking step separates the top two options. For a review
   finding that meets no condition, apply the top fix under § 5, unasked.
 - **Recommended option first**, marked, with the reason in its description.
-  The reason never rests on a statement marked "(not checked)" whose check
-  can be run now: run it first.
 
 **Two tracker searches, for every question, about a finding or not**, each
 for the thing the question is about:

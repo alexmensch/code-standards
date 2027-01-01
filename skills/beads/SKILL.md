@@ -122,6 +122,13 @@ Every bead gets a parent at **creation** time: `--parent <epic-id>` on the
 `bd create`, not a reparent afterwards. An orphan is a defect — the graph is
 how work gets planned, and a top-level bead is invisible in it.
 
+The parent is the **deepest open epic whose stated scope covers the work**:
+start at the open root epic whose scope covers it, and go down while an open
+sub-epic's description covers it too. File the bead there. When that makes
+three or more open beads directly under the epic sharing a scope no sub-epic
+covers, also propose a sub-epic for them to the user; the filing does not wait
+on the answer.
+
 No appropriate epic exists → **stop and ask.** Propose one (title, one-line
 scope, priority, and where it sits under any existing epic) and let the user
 create it or approve creating it. Never invent an epic unasked, and never file
@@ -248,7 +255,7 @@ bd update <id1> <id2> -p 2      # batch
 ## Close, with a reason
 
 ```bash
-bd close <id> -r "Shipped in PR #123"
+bd close <id> -r "Shipped in PR #N"
 bd close <id> --reason-file reason.md
 bd close <id1> <id2> <id3> -r "one reason covering all"
 bd close <id1> <id2> -r "reason for id1" -r "reason for id2"

@@ -1277,7 +1277,9 @@ coordinator field), then § 1 with the run state first. Then, when the run state
 the coordinator field, send `BACK <item> — coordinated by "<this session's
 name>"` to every live worker, and replace the mark with a `## Holds` entry
 per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then
-land, hand off or relaunch nothing of its item. Free text asking to wind the
+land, hand off or relaunch nothing of its item. Once all are lifted, serve
+each shared-resource request still listed with no grant as if it had just
+arrived. Free text asking to wind the
 run down is § Hibernate's trigger, from here.
 Otherwise:
 

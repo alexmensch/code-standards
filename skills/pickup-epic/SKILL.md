@@ -1238,16 +1238,25 @@ do tells it apart from the other two:
 | stop, to resume later: "pause for the night" | § Hibernate |
 | wait for a usage limit's reset; no request starts it | § Usage limits |
 
-A hibernate already started finishes instead: it too ends with a session
-safe to delete.
+**It takes effect at the next break between landings**: when no landing is
+in progress, the one running having returned from § 7.4 with its session
+removed, or unmerged. None running → the break is now.
 
-1. **Let what is running end.** Start no landing, launch, post-landing step
-   or dream, and stop a post-landing step still queued: § Resume runs it. Wait
-   for a landing subagent, a post-landing step, a move check and a
-   shared-resource grant already running, and tell the user which and
-   roughly how long.
+**Until the break** the run goes on as normal, launches, approvals,
+pre-merges and the next PR's `SYNC` included; only § 7.3, arming another
+merge, does not start. Record the request under `## User instructions`, as
+`pause coordination at the next break; arm no merge`, and reply with what
+the break waits for and roughly how long. A hibernate started before the
+break replaces the request, and finishes: it too ends with a session safe to
+delete.
+
+**At the break**, before § 7.5's post-landing step or anything else starts:
+
+1. Wait only for a shared-resource grant or a move check already running.
+   Stop a post-landing step, queued or running: § Resume runs it.
 2. **Write the run state**, every event so far acted on, marked
-   `COORDINATION PAUSED`, its long-gate holds dropped: `AWAY` ends them.
+   `COORDINATION PAUSED` in place of the request, its long-gate holds and
+   shared-resource pauses dropped: `AWAY` ends them.
 3. Send `AWAY <item>` to every live worker (`pickup-task` § Messages from
    the coordinator).
 4. End the run (§ The coordinator field). The final message says this
@@ -1284,6 +1293,8 @@ Otherwise:
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and
   the session list, and nothing they show is over;
+- delete a request to pause coordination still under `## User
+  instructions`: this resume meets it;
 - subscribe to each live worker's idle notice once;
 - clear any `usage unwatched` mark, then start the watchers (§ Watchers);
 - a post-landing step may have been cut off → run it before any launch;

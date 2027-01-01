@@ -447,7 +447,7 @@ row is acted on as written.
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
-| Idle notice Telling the user subscribed to | Telling the user, below |
+| Idle notice from a worker with a question marked `not posted` | Telling the user, below |
 | Any other idle notice with no report | ask the user to look at that worker |
 | A watcher exits printing | § Watchers |
 

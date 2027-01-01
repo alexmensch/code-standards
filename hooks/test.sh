@@ -1012,7 +1012,9 @@ Checked: main at abc
     ticket t-ep.4 t-ep 3 2026-01-03T00:30:00Z "" "filed as the last PR landed"
     ticket t-k.1 t-k 2 2025-01-01T00:00:00Z "" "an open kaizen item"
     ticket t-k.2 t-k 2 2025-01-01T00:00:00Z 2025-12-01T00:00:00Z "a closed kaizen item" "SAVED_QUESTION A: long settled"
-    ticket t-k.3 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item the record does not name"
+    ticket t-k.3 t-k 2 2025-01-01T00:00:00Z "" "a kaizen item the record does not name" "2026-01-02 SAVED_QUESTION A: still open
+Checked: main at abc
+2026-01-02 OWNER SCOPE: unasked"
     for e in t-ep t-other; do jq -cn --arg e "$e" '{id: $e, parent: "", priority: 2, issue_type: "epic",
       created_at: "2025-01-01T00:00:00Z", status: "open", title: $e}'; done
     jq -cn '{id: "t-k", parent: "", priority: 3, issue_type: "epic", created_at: "2025-01-01T00:00:00Z",
@@ -1047,6 +1049,8 @@ Checked: main at abc
     '[[ "$decisions" == *"OWNER K1, L2: keep"* && "$decisions" != *"OWNER Z9"* ]]'
   check "dream: answers count by letter; a question an OWNER note follows is not open, one after the last is" \
     '[[ "$decisions" == *"t-ep.1 answers 2 corrections 0 questions 1"* ]]'
+  check "dream: scope the owner adds settles no open question" \
+    '[[ "$decisions" == *"t-k.3 answers 1 corrections 0 questions 1"* ]]'
   check "dream: a correction is a decision note" '[[ "$decisions" == *"t-ep.2: CORRECTION"* ]]'
   check "dream: an undated open question counts on a live ticket, not on one closed before the window" \
     '[[ "$decisions" == *"t-ep.2 answers 0 corrections 1 questions 1"* && "$decisions" != *"long settled"* ]]'

@@ -382,8 +382,9 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 - **Recording the requester's answer is one step**: write it into the item's
   notes, then send `UNBLOCKED`, before acting on it. An answer written
   without the message is not recorded. The note reads `<YYYY-MM-DD> OWNER
-  <letter><option>: <the answer>`; a recorded answer or fact later found
-  wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`. A
+  <letter><option>: <the answer>`, or `<YYYY-MM-DD> OWNER SCOPE: <the scope>`
+  for scope the owner adds unasked, which answers no question; a recorded
+  answer or fact later found wrong gets `<YYYY-MM-DD> CORRECTION: <what was wrong, what holds>`. A
   saved question's names it, `<YYYY-MM-DD> CORRECTION: SAVED_QUESTION
   <letter>: <changed since | wrong when written> — <what>`, with the whole
   corrected question below; one withdrawn gets `<YYYY-MM-DD> CORRECTION:

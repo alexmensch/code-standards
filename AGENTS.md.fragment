@@ -124,6 +124,13 @@ is a history lesson irrelevant to the rest of the file. Git history carries
 removals. If an omission is a genuine invariant a reader would otherwise
 "fix", state the invariant itself, not the story of the change.
 
+## Directives state the general rule
+
+Applies to every directive: a skill, agent instructions, a rule document. A
+directive never uses a specific ticket, epic, file or incident as its example.
+Where an example is needed, use a placeholder (`<epic-id>`, `<file>`). Naming
+something the reader must use, such as a command or a path, is fine.
+
 ## DRY — extract at the second usage
 
 This overrides any default of "three similar lines beat a premature

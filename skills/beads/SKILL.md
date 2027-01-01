@@ -241,7 +241,8 @@ The link carries the status, so the text never goes stale:
   the other lands, otherwise `related`. bd refuses `blocks` between an epic
   and a non-epic ([like kinds](#dependencies--argument-order-is-the-trap)):
   put it on the children that wait, and link the epic as `related`. A pair already linked needs no second
-  edge, unless it now needs `blocks`.
+  edge; one that now needs `blocks` loses its old edge first ([one edge per
+  pair](#dependencies--argument-order-is-the-trap)).
 
 ```bash
 bd note <id> "<other-id> changes <what>: <what that means here>"

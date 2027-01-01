@@ -316,9 +316,9 @@ user itself.
 
 These checks' questions, and which item takes a slot, are the only questions
 this session asks at preflight, batched in one message across the items
-about to launch (§ Asking the user). Record each answer, credited as
-§ Crediting the user says, where the run reads it: a dependency in the
-tracker, a goal in the epic, the rest in the run state.
+about to launch (§ Asking the user). Record each answer where the run
+reads it: a dependency in the tracker; a goal in the epic and the rest in
+the run state, each credited as § Crediting the user says.
 
 ## Lanes
 

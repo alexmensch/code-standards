@@ -1249,7 +1249,8 @@ safe to delete.
 4. End the run (§ The coordinator field). The final message says this
    session can be cleared or closed, gives the exact command that resumes,
    `/pickup-epic <epic>`, and says that until then nothing lands or
-   launches, no idle worker is handed off and no usage limit is watched.
+   launches, no idle worker is handed off, no usage limit is watched, and no
+   worker's question is announced: look in the workers' sessions.
 
 A report arriving after that changes nothing, the run state included: its
 worker's `STANDING` restates it, and another session may hold the run.

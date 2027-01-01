@@ -130,9 +130,10 @@ Invoking this skill approves fixing, in the PR, every finding that:
   gate tripped.
 
 That approval stands in for `pr-review` § Disposition's approval gate, for
-these findings only. Fix one finding per commit, run the project's gates,
-push. A fix that is a tracker write — a bug-class link or description from
-`code-craft` § Bug classes — is made with the tracker's skill instead of a
+these findings only. Fix one finding per commit, run the gates that fix can
+affect — never the whole chain for a small one — and any the project requires
+before a push, then push. A fix that is a tracker write — a bug-class link or
+description from `code-craft` § Bug classes — is made with the tracker's skill instead of a
 commit, and listed in § 6 with the item it wrote.
 
 A reviewer's options list is input, not a verdict: re-rank it under that
@@ -344,16 +345,16 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 
 | Kind | Send when |
 | --- | --- |
-| `PR_OPEN` | the PR exists, draft or ready |
+| `PR_OPEN` | the PR exists, draft or ready. Its detail carries a `STALES:` line — `none`, or what other branches must redo once this PR lands (§ Long gates) |
 | `NEEDS_INPUT` | a question is about to go to the requester; ask it here right after (below). One with an option that would do another item's work in this PR carries a `MOVES:` line — that work in plain words, the item it belongs to, and every other item known to hold it or to have asked for it — and is asked only after `MOVE_CHECK` (§ Messages from the coordinator). It goes in a `NEEDS_INPUT` of its own; other questions are sent and asked as usual |
 | `UNBLOCKED` | as part of recording the requester's answer, or of withdrawing a question already sent as `NEEDS_INPUT` or named in a handoff (below) |
 | `QUESTION` | something only the run can answer: is another session on a file outside this item, which lands first. Carry on with work that doesn't depend on the answer |
 | `NOTE` | anything else the coordinator should know: a correction, a retraction, a fact about shared state |
 | `FILED` | new work was filed under the epic — each ID with one line, and whether this item now waits on it |
 | `PLAN_CHANGE` | the work shows the plan is wrong beyond this item: another item's premise, order or scope, or a review proposes a mechanism ticket (`code-craft` § Bug classes). Write the finding into each affected item first |
-| `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
+| `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — a `STALES:` line as in `PR_OPEN`, and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
 | `ABANDONED` | stopping with no PR worth landing; the reason goes in the item's notes first |
-| `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>` |
+| `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>`, with `queued: ` before a long gate still waiting for its slot |
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
 | `IDLE` | the reply to `STATE_CHECK` when no wait stands on a command still running: `IDLE <item> — <each command still running, and why nothing waits on it>` |
@@ -380,12 +381,37 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
   dependency in the tracker, then send the message saying this item now
   waits on it. The coordinator picks pre-merge recipients from the tracker.
 
+### Long gates
+
+A **long gate** is a build or full test run that takes minutes or waits for
+a shared slot. A change **stales** other branches when landing it makes
+their last long gate no longer count. The project's `*-pickup-epic`
+extension says which commands are long gates and how to tell what a change
+stales; with none, they are the full test suite and any build it needs.
+
+- **Merge first, then gate once.** Act on a `SYNC` or `PREMERGE` before
+  starting a long gate. Stop one still queued (`PULL_DONE`), merge, then
+  queue it once. One already running finishes before the merge, which would
+  change the files it reads.
+- **An open question holds the gate.** While an answer that can change the
+  code is awaited, start no long gate and leave none queued, except one
+  whose result the question needs, or one the project requires before a push
+  that a coordinator's message calls for. A gate held this way is owed
+  before `READY_TO_LAND`.
+- **Know what the change stales before its first long gate.** Anything →
+  check whether the same design works without staling it. Never take a worse
+  design to avoid it.
+
 ### Messages from the coordinator
 
 - **`NOTE <item> — the dream changed this item: <what>`** → re-read the
   item and carry on under it as it now reads. A change that conflicts with
   work already done is a question for the requester (§ Asking about a
   finding).
+- **`NOTE <item> — hold your long gate: <#M's head | a SYNC> is coming`** →
+  start no long gate, and stop one still queued (`PULL_DONE`), until that
+  message arrives or `NOTE <item> — release your long gate` does. Carry on
+  with work that needs no long gate.
 - **`MOVE_CHECK <item> — clear | held by <X>: <where X has it>`** → the
   coordinator's reply to a `NEEDS_INPUT` with a `MOVES:` line. Until it
   arrives, do not put that question to the requester; carry on with work that

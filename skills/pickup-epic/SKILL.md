@@ -644,7 +644,7 @@ and the earlier resolution stands.
 
 **Withhold it until `SYNCED #N`** when #N is next to land and behind its
 base, so step 2 is about to sync it or has: sent earlier, it would be sent
-again at the new head. A worker that has not made its first edit gets it at
+again whenever that sync is not a clean merge. A worker that has not made its first edit gets it at
 once.
 
 A move of #N's head from a lane's held `<old>` is **sync-only** when, after

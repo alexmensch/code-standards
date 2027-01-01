@@ -480,8 +480,8 @@ a resume.
 **Then fill free slots — never silently.** While the run state is marked
 `WINDING DOWN` or `USAGE PAUSE`, this step launches nothing and reports nothing
 (§ Hibernate step 1); while it is marked `DREAM PAUSE`, it relaunches
-hibernated items as below, launches no other and reports nothing (§ Dream,
-**Paused**). Otherwise, a live worker or an idle-hibernated item
+only the hibernated items § Dream's **Paused** allows, as below, and reports
+nothing. Otherwise, a live worker or an idle-hibernated item
 holds a slot under the cap while it drives its own work — implementing,
 review, triage and fixes, a pull or build it runs, a question it waits on
 mid-work — until it is awaiting smoke or its PR is approved (§ 7.1). From
@@ -822,10 +822,12 @@ PAUSE` marked. A stack's members count one each.
 
 **Paused.** A dream changes tickets: which exist, what they ask for, their
 order. So two things wait for its end: launching any item but a hibernated
-one, and acting on a `PLAN_CHANGE`, recorded under `## Dream pause`.
+one, and acting on a `PLAN_CHANGE`, recorded under `## Dream pause`. A
+hibernated item that a recorded `PLAN_CHANGE` would hold (§ 6's row) waits
+too, unless its landing needs the relaunch (§ 7.2).
 Everything else carries on: approval questions, `SYNC`, `PREMERGE`, merges,
 the post-landing step, answers to a worker's `QUESTION`, shared resources,
-relaunching hibernated items, the watchers. A PR landed meanwhile joins the
+relaunching every other hibernated item, the watchers. A PR landed meanwhile joins the
 list step 1 emptied, and counts towards the next dream. The idle watcher
 never times `dream-<epic>`: the user's attention, not a cache, paces it.
 

@@ -254,7 +254,7 @@ bd update <id1> <id2> -p 2      # batch
 ## Close, with a reason
 
 ```bash
-bd close <id> -r "Shipped in PR #123"
+bd close <id> -r "Shipped in PR #N"
 bd close <id> --reason-file reason.md
 bd close <id1> <id2> <id3> -r "one reason covering all"
 bd close <id1> <id2> -r "reason for id1" -r "reason for id2"

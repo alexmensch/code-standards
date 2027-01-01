@@ -34,7 +34,8 @@ to make a reasonable assumption, note it, and keep going.
   a choice the rules already made.
 - **Research before asking.** The checks come first, and the question is
   written from them: every fact it states — what the code does, what main
-  does, a count, a source's value — and the evidence each option rests on:
+  does, a count, a source's value — or takes for granted ("hold until both
+  services answer" says neither does), and the evidence each option rests on:
   its measured cost, the rows or outputs it moves, what enforces it. A check
   is looking, for this question, at the thing itself: the code, the tracker's
   record, the built artifacts or a probe of the source (a trace, a query, a
@@ -241,8 +242,8 @@ What they find goes into the question:
   `NEEDS_INPUT`).
 
 **Every question, about a finding or not, ends with a line starting
-`Checked:`.** For each fact the question or an option states, it names the
-fact and the command, file or probe that showed it, with the commit it was
+`Checked:`.** For each fact the question or an option states or takes for
+granted, it names the fact and the command, file or probe that showed it, with the commit it was
 read at, or the time for a tracker or outside source. A claim about all or
 none — "neither answers", "no id is lost", "nothing changes on screen" —
 needs a check that covers the whole set, and the line names that set. An

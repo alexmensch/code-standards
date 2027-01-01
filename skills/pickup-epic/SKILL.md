@@ -1,6 +1,6 @@
 ---
 name: pickup-epic
-description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
+description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night") or to clear this session while the workers carry on ("pause coordination", "reset the coordinator"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
 ---
 
 # Coordinate an epic
@@ -170,6 +170,7 @@ The headings, each with what goes under it — what exists nowhere else:
   answer settles it;
 - `## Run mark` — `WINDING DOWN` from a hibernate's start, and `HIBERNATED`
   in its place once the whole run is hibernated (§ Hibernate);
+  `COORDINATION PAUSED` from § Pause coordination until § Resume;
 - `## Usage` — `USAGE PAUSE until <time>` from a usage pause's start until
   its reset, `usage high` while the usage watcher runs in its high band, and
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
@@ -184,11 +185,12 @@ The headings, each with what goes under it — what exists nowhere else:
 
 This session's name — the one workers and every other session message — lives in its own field on the named epic, never in
 the run state, so there is one copy to keep current. Set it at kickoff and on
-resume. **Ending the run** — at § 8, at § Hibernate, and when the user tells
-this session to stop or abandon the run — is one step before the final
+resume. **Ending the run** — at § 8, § Hibernate and § Pause coordination,
+and when the user tells this session to stop or abandon the run — is one step before the final
 message: stop every watcher and delete the idle watcher's watch file
 (§ Watchers), then clear the field. A run finished or abandoned also clears
-the run state after it; a hibernated or stopped one keeps it for § Resume.
+the run state after it; a hibernated, paused or stopped one keeps it for
+§ Resume.
 
 A coordinator killed mid-run cannot clear it, so the field may outlive its
 session: a reader never trusts it alone. A session outside the run finds a
@@ -402,8 +404,8 @@ shows a different ID for a session than `claude agents` does.
 On every report, idle notice, landing or user answer: § 1 again, then the
 table below. While the run state is marked `DREAM PAUSE`, act only on the
 rows that keep a worker's record current — `PR_OPEN`, `NEEDS_INPUT`,
-`UNBLOCKED`, the `PULL_` kinds, `IDLE`, `WOUND_DOWN`, `HIBERNATED` and the
-idle notice — and record every other report in the run state for the
+`UNBLOCKED`, the `PULL_` kinds, `IDLE`, `STANDING`, `WOUND_DOWN`,
+`HIBERNATED` and the idle notice — and record every other report in the run state for the
 dream's end (§ Dream).
 
 | Event | Coordinator |
@@ -422,6 +424,7 @@ dream's end (§ Dream).
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
 | A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
+| `STANDING` | bring the worker's run-state entries to what it says, then act on each report it carries by that report's row |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
 | Idle notice with no report | ask the user to look at that worker |
@@ -1219,10 +1222,41 @@ each one the idle watcher handed off meanwhile, start the usage watcher in
 the normal band, ask the questions as § Resume's question step does, and
 § 1.
 
+## Pause coordination — clear this session, keep the workers
+
+For when this session's context is full. What the user wants the workers to
+do tells it apart from the other two:
+
+| The workers | It is |
+| --- | --- |
+| carry on while this session is cleared or replaced: "pause coordination", "reset the coordinator", "I want to clear you" | this section |
+| stop, to resume later: "pause for the night" | § Hibernate |
+| wait for a usage limit's reset; no request starts it | § Usage limits |
+
+A hibernate already started finishes instead: it too ends with a session
+safe to delete.
+
+1. **Let what is running end.** Start no landing, launch, post-landing step
+   or dream. Wait for a landing subagent, a post-landing step and a
+   shared-resource grant already running, and tell the user which and
+   roughly how long.
+2. **Write the run state**, every event so far acted on, marked
+   `COORDINATION PAUSED`, its long-gate holds dropped: `AWAY` ends them.
+3. Send `AWAY <item>` to every live worker (`pickup-task` § Messages from
+   the coordinator).
+4. End the run (§ The coordinator field). The final message says this
+   session can be cleared or closed, gives the exact command that resumes,
+   `/pickup-epic <epic>`, and says that until then nothing lands or
+   launches, no idle worker is handed off and no usage limit is watched.
+
+A report arriving after that goes into the run state and sets off nothing
+else, § 1 and the watchers included.
+
 ## Resume
 
-`/pickup-epic <epic>` in a new session, after `claude --resume`, or the
-user writing in a coordinator session that hibernated, starts with the check
+`/pickup-epic <epic>` in a new or cleared session, after `claude --resume`,
+or the user writing in a coordinator session that hibernated or paused
+coordination, starts with the check
 for another coordinator (§ The coordinator field), then § 1 with the run
 state first — unless its free text asks to wind the run down, which
 is § Hibernate's trigger. Then:
@@ -1233,8 +1267,12 @@ is § Hibernate's trigger. Then:
   resumed the run: two coordinators, a deviation — change nothing.
   Otherwise, remove any `successor` pid file (§ Usage limits): this session
   replaces it;
-- this session's name differs from the coordinator field → `NOTE` every live
-  worker with the new name, and set the field to it;
+- the run state is marked `COORDINATION PAUSED` → set the coordinator field,
+  send `BACK <item> — coordinated by "<this session's name>"` to every live
+  worker, then clear the mark. Each replies `STANDING` (§ 6); until it has,
+  land, hand off or relaunch nothing of its item;
+- otherwise, this session's name differs from the coordinator field → `NOTE`
+  every live worker with the new name, and set the field to it;
 - the run state, read back into a file, fails `scripts/run-state-check.sh` →
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and

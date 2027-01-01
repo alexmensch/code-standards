@@ -9,7 +9,7 @@ Load `pickup-epic` first if it is not already in context. This skill says
 only what differs with several epics; everything else there holds as written,
 its project extension included. The run is one run: one coordinator, one
 landing queue, one dream every 10 landings across all its epics, and every
-pause or hibernation covers all of them.
+pause, hibernation or pause of coordination covers all of them.
 
 Read `pickup-epic`'s words this way:
 

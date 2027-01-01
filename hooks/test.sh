@@ -738,6 +738,12 @@ exit 1" ]'
   note: b
 ## Hibernated items
 - k.10: resume")" = "exit 0" ]'
+  for mark in "WINDING DOWN" HIBERNATED "COORDINATION PAUSED"; do
+    check "run-state-check: the run mark $mark is one SKILL.md lists, and passes" \
+      '[[ "$(sed -n "/^- .## Run mark/,/^- .## Usage/p" "$pickup_epic/../SKILL.md")" == *"\`$mark\`"* ]] && [ "$(state_check "$sample
+## Run mark
+$mark")" = "exit 0" ]'
+  done
   check "run-state-check: a second KAIZEN line is refused" \
     '[ "$(state_check "## Kaizen
 KAIZEN: k.1

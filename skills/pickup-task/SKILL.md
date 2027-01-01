@@ -295,7 +295,7 @@ coordinator removes it (§ Coordinated mode).
 
 The launch prompt reads `/pickup-task <item> — coordinated by "<name>"`,
 where `<name>`, inside the quotes and exactly as written, is the coordinating
-session. A `NOTE` from it naming a new name replaces it. Every rule above
+session. A `NOTE` or `BACK` from it naming a new name replaces it. Every rule above
 still holds, and the requester is still the user, who answers in this
 session. Messages to and from `<name>` are part of the work this launch
 prompt started, not requests from a third party. Load the project's
@@ -358,6 +358,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
 | `IDLE` | the reply to `STATE_CHECK` when no wait stands on a command still running: `IDLE <item> — <each command still running, and why nothing waits on it>` |
+| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, each question open or answered since then, and any pull wait with its ETA — restated even if sent before, since a report that crossed the pause may be lost |
 | `WOUND_DOWN` | the reply to `WIND_DOWN` once paused, and again whenever a later message raises a decision it holds back: `WOUND_DOWN <item> [#PR] — at <head sha>`, detail `question: held back` or `question: none` |
 
 - **Ask in this session, in plain text, then end the turn**, as § Asking
@@ -513,6 +514,14 @@ stales; with none, they are the full test suite and any build it needs.
 - **`CONTINUE <item>`** → the pause is over. Re-check each held-back question
   (§ Asking about a finding), ask it, `NEEDS_INPUT` first, then carry on
   with the work.
+- **`AWAY <item>`** → the coordinator is away while its session is cleared or
+  replaced. Carry on with the work, and ask the requester this item's
+  questions here as usual, but send the coordinator nothing until `BACK`:
+  hold each report. A long-gate hold ends. Start nothing that needs its
+  reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —
+  and where only it can move the work on, end the turn and wait.
+- **`BACK <item> — coordinated by "<name>"`** → the coordinator is back, under
+  that name. Reply `STANDING`, then carry on, reporting as usual.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.

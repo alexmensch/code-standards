@@ -358,7 +358,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
 | `IDLE` | the reply to `STATE_CHECK` when no wait stands on a command still running: `IDLE <item> — <each command still running, and why nothing waits on it>` |
-| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, each question open or answered since then, and any pull wait with its ETA — restated even if sent before, since a report that crossed the pause may be lost |
+| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, every `PLAN_CHANGE`, `ABANDONED`, `FILED`, `QUESTION`, `NOTE`, `SYNCED`, `PREMERGED` and `UNMERGED` sent before it that no later coordinator message shows acted on, each question open or answered since then, and any pull wait with its ETA — since a report that crossed the pause may be lost |
 | `WOUND_DOWN` | the reply to `WIND_DOWN` once paused, and again whenever a later message raises a decision it holds back: `WOUND_DOWN <item> [#PR] — at <head sha>`, detail `question: held back` or `question: none` |
 
 - **Ask in this session, in plain text, then end the turn**, as § Asking

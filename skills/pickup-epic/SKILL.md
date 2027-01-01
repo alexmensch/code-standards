@@ -156,8 +156,8 @@ The headings, each with what goes under it — what exists nowhere else:
   (`gh-stack` § Finding the stack);
 - `## Pre-merges` — those sent (§ 7 Pre-merge): each later item, the approved
   PR, and the head sent — or `told the user` for one of the user's own
-  items, or `after SYNCED` for one withheld — dropped when that later
-  item lands, on `UNMERGED`, or on a `SYNCED` in place of `PREMERGED`;
+  items — dropped when that later item lands, on `UNMERGED`, or on a `SYNCED`
+  in place of `PREMERGED`;
 - `## Winding down` — workers sent `WIND_DOWN`, and those sent `HIBERNATE`,
   each until its session is removed (§ Hand-off) or it is sent `CONTINUE`
   (§ Usage limits);

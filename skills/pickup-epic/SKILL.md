@@ -144,7 +144,7 @@ The headings, each with what goes under it — what exists nowhere else:
   each with its letter, or held back during a hibernate (§ Hibernate), and
   not yet answered; each with its text and its `Checked:` line;
 - `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
-  `REVIEWED:` list, its `STALES:` line, the `SMOKE:` steps owed, and the
+  `REVIEWED:` list, its `STALES:` line, `gate staled` (§ 7.5), the `SMOKE:` steps owed, and the
   approval once given, with the head approved; one stopped at a safe point (§ Hibernate) also
   names the step it stopped at;
 - `## Stacks` — those the user chose (§ Stacks): each one's members bottom
@@ -488,7 +488,7 @@ version files and lockfiles conflict between any two PRs that both bump them.
 **Queue order.** Place each PR at its approval. The user's order, a
 pre-merge (step 2) and a stack bind first, then what unblocks the most
 (§ 2). Between PRs still level, by their `STALES:` lines (`pickup-task`
-§ Long gates):
+§ Long gates) and `gate staled` marks:
 
 - one whose last long gate still counts, and would not once another lands,
   goes before that other;
@@ -618,7 +618,8 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    otherwise at step 4 when the PR is merged or its `autoMergeRequest` is
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
-   dream and its items' entries deleted, start the project's post-landing
+   dream, each queued PR its `STALES:` line covers marked `gate staled` until
+   that PR's next `SYNCED` or `PREMERGED`, and its items' entries deleted; start the project's post-landing
    step on the new main with `run_in_background`, so its exit re-invokes this
    session, then § 1. One still queued is stopped when a landing is waiting
    behind it and that landing's own run will cover it; start it again if

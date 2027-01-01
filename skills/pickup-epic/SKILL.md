@@ -626,7 +626,7 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    session, then § 1. One still queued is stopped when a landing is waiting
    behind it and that landing's own run will cover it; start it again if
    that landing does not go through. Launches wait only while it runs (§ 5);
-   a non-zero exit other than that stop is a deviation. Run it
+   a non-zero exit is a deviation unless this session stopped it. Run it
    without a pipe on its output, or with `set -o pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.
 

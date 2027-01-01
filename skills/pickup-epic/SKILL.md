@@ -29,7 +29,7 @@ on the critical path.
 | An item's code, branch, worktree, PR, handoff | its worker |
 | Findings and new items filed mid-work | the worker that found them |
 | `UNRESOLVED` notes (§ 3) | the coordinator at preflight |
-| The answer, in an item's notes, to a question this session asked about that item | the coordinator |
+| The answer, in an item's notes, to a question this session asked about that item, and scope the user adds to an item (§ Crediting the user) | the coordinator |
 | `SAVED_QUESTION` notes | the worker, on `WIND_DOWN`, `HIBERNATE` or `RELEASED` (`pickup-task` § Hand off) |
 | A dream's ticket edits, the tickets it files, its record | the dream session (`dream` § 4–5) |
 | The main checkout, merges, post-landing steps | the coordinator |
@@ -52,10 +52,10 @@ or remove the user's own session, its worktree or its branch.
 ## Asking the user — plain text, then end the turn
 
 Every question this session puts to the user — a preflight check, a landing
-approval, a `PLAN_CHANGE` settlement, a deviation, a question § Resume
-carries — goes as a coordinated run's question does (`pickup-task` § Asking
-about a finding), each one standing alone. Record each in the run state as
-it is asked. An event arriving before the answer is handled as § 6 says;
+approval, a `PLAN_CHANGE` settlement, a deviation, a proposal (§ Crediting
+the user), a question § Resume carries — goes as a coordinated run's
+question does (`pickup-task` § Asking about a finding), each one standing
+alone. Record each in the run state as it is asked. An event arriving before the answer is handled as § 6 says;
 the question is not asked again, unless the event makes it moot or changes
 it — then the next message to the user withdraws or replaces it by its
 letter, and the run state follows.
@@ -64,6 +64,24 @@ While the question tool's dialog is open this turn has not ended, so no
 watcher exit, worker report or idle notice is read: no idle hand-off, no
 `PULL_PING`, no unasked § Hibernate, and one unanswered question stalls the
 whole run.
+
+## Crediting the user — their words, then this session's reading
+
+Anything this session writes or sends that credits the user with scope, an
+answer or a rule — in an item, an epic, the run state or a message to a
+worker — quotes the user's words, then says, as a separate statement, what
+this session takes them to ask for. Words that only pick or agree to
+something — a letter, a number, "yes" — are quoted with the text they
+answer: the option, or the proposal. In an item's notes a credit takes
+`pickup-task`'s `OWNER` form, and one found wrong its `CORRECTION`
+(`pickup-task` § Reporting to the coordinator).
+
+Whatever those words do not ask for is this session's **proposal**, however
+well it fits them; an acceptance check that only tests what they ask for is
+part of the reading. Mark a proposal as one and put it to the user; until
+they agree, it goes into no item's scope and to no worker. A gap in an item
+(§ 3) is never a proposal: it goes into an `UNRESOLVED` note, and the worker
+asks.
 
 ## The run state — written at every event
 
@@ -301,8 +319,8 @@ user itself.
 These checks' questions, and which item takes a slot, are the only questions
 this session asks at preflight, batched in one message across the items
 about to launch (§ Asking the user). Record each answer where the run
-reads it: a dependency in the tracker, a goal in the epic, the rest in the
-run state.
+reads it: a dependency in the tracker; a goal in the epic and the rest in
+the run state, each credited as § Crediting the user says.
 
 ## Lanes
 
@@ -373,9 +391,9 @@ Every session this skill launches runs this command, except a dream's
 (§ Dream) — never a freeform prompt, which gets none of `pickup-task`'s review, triage, messages or
 landing flow. Work with no item, such as a change in another repo, gets one
 first: file it in the named epic's tree, under the parent the tracker skill's
-filing rule gives, shovel-ready by `pickup-task` § 2, and launch it by that
-ID. An item whose work is in another repo launches from that repo's main
-checkout with ` — tracker in <this repo's main checkout>`
+filing rule gives, shovel-ready by `pickup-task` § 2, its scope credited as
+§ Crediting the user says, and launch it by that ID. An item whose work is
+in another repo launches from that repo's main checkout with ` — tracker in <this repo's main checkout>`
 appended to its prompt; every git and `gh` step for it — lanes, review
 check, landing — runs from that checkout, and the project's post-landing
 step does not apply to it. An item preflight wrote an `UNRESOLVED` note on
@@ -1245,7 +1263,8 @@ None there → the break is now; a PR still at § 7.2 does not delay it.
 **Until the break** the run goes on as normal, launches, approvals,
 pre-merges and the next PR's `SYNC` included; only § 7.3, arming another
 merge, does not start. Record the request under `## User instructions`, as
-`- pause coordination: at the next break; arm no merge`, and reply with what
+`- pause coordination: "<the user's words>" — at the next break; arm no
+merge`, and reply with what
 the break waits for and roughly how long. A hibernate started before the
 break replaces the request, and finishes: it too ends with a session safe to
 delete.

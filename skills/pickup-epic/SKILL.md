@@ -1239,8 +1239,8 @@ do tells it apart from the other two:
 | wait for a usage limit's reset; no request starts it | § Usage limits |
 
 **It takes effect at the next break between landings**: when no landing is
-in progress, the one running having returned from § 7.4 with its session
-removed, or unmerged. None running → the break is now.
+between § 7.3's arming and its § 7.4 subagent's return, whatever it returned.
+None there → the break is now; a PR still at § 7.2 does not delay it.
 
 **Until the break** the run goes on as normal, launches, approvals,
 pre-merges and the next PR's `SYNC` included; only § 7.3, arming another

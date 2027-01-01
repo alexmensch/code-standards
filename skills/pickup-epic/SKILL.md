@@ -688,9 +688,9 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 head — a `PREMERGE` withheld for `SYNCED`, a `SYNC` at the lane's landing
 turn — to a worker whose `PULL_WAIT` says its long gate is queued, send `NOTE
 <item> — hold your long gate: <#N's head | a SYNC> is coming` and record the
-hold. The head lifts it. Once it will not come shortly after all — #N's
-`SYNC` waits on the user, #N went to the back of the queue, a dream starts —
-send `NOTE <item> — release your long gate`.
+hold. The head lifts it. At every § 1, and when a pause or a dream starts,
+send `NOTE <item> — release your long gate` for each hold whose head is no
+longer about to be sent.
 
 ## Stacks — a dependent chain landed as one
 
@@ -1262,13 +1262,13 @@ worker's `STANDING` restates it, and another session may hold the run.
 
 `/pickup-epic <epic>` in a new or cleared session, after `claude --resume`,
 or the user writing in a coordinator session that hibernated or paused
-coordination, starts with the check
-for another coordinator (§ The coordinator field), then § 1 with the run
-state first. Then, when the run state is marked `COORDINATION PAUSED`: set
+coordination, starts with the check for another coordinator (§ The
+coordinator field), then § 1 with the run state first. Then, when the run state is marked `COORDINATION PAUSED`: set
 the coordinator field, send `BACK <item> — coordinated by "<this session's
 name>"` to every live worker, and replace the mark with a `## Holds` entry
-per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then land, hand off or relaunch nothing of its item. Free
-text asking to wind the run down is § Hibernate's trigger, from here.
+per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then
+land, hand off or relaunch nothing of its item. Free text asking to wind the
+run down is § Hibernate's trigger, from here.
 Otherwise:
 
 - launched `— replacing <id>` → while the run state is still marked

@@ -521,12 +521,12 @@ stales; with none, they are the full test suite and any build it needs.
   hold each report, which counts as sent for any rule that orders a step
   after it, unless that step needs the reply. A long-gate hold ends. `AWAY` and
   `BACK` change only reporting: a worker under `WIND_DOWN` stays paused until
-  `CONTINUE`. Start nothing that needs its
-  reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —
+  `CONTINUE`. Start nothing that needs its reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —
   and where only it can move the work on, end the turn and wait.
 - **`BACK <item> — coordinated by "<name>"`** → the coordinator is back, maybe
   in a new session: once the coordinator field on the run's epic holds
-  `<name>`, it replaces the old one. Reply `STANDING`, then carry on, reporting as usual.
+  `<name>`, it replaces the old one. Reply `STANDING`, then carry on,
+  reporting as usual.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.

@@ -803,7 +803,7 @@ end the run (§ The coordinator field).
 Only when the `dream` skill is installed; without it the run keeps no
 landings list and launches none. A dream starts at § 6's dream
 start check once it finds ten or more PRs on the run state's list of landings since the
-last dream, no landing in progress, no post-landing step running, and none
+last dream, no post-landing step running, and none
 of `WINDING DOWN`, `USAGE PAUSE`, `HIBERNATED` and `DREAM
 PAUSE` marked. A stack's members count one each.
 

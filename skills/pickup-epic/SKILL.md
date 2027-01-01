@@ -626,7 +626,7 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    session, then § 1. One still queued is stopped when a landing is waiting
    behind it and that landing's own run will cover it; start it again if
    that landing does not go through. Launches wait only while it runs (§ 5);
-   a non-zero exit other than that stop is a deviation. Run it
+   a non-zero exit is a deviation unless this session stopped it. Run it
    without a pipe on its output, or with `set -o pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
    build's.
 
@@ -1238,16 +1238,25 @@ do tells it apart from the other two:
 | stop, to resume later: "pause for the night" | § Hibernate |
 | wait for a usage limit's reset; no request starts it | § Usage limits |
 
-A hibernate already started finishes instead: it too ends with a session
-safe to delete.
+**It takes effect at the next break between landings**: when no landing is
+between § 7.3's arming and its § 7.4 subagent's return, whatever it returned.
+None there → the break is now; a PR still at § 7.2 does not delay it.
 
-1. **Let what is running end.** Start no landing, launch, post-landing step
-   or dream, and stop a post-landing step still queued: § Resume runs it. Wait
-   for a landing subagent, a post-landing step, a move check and a
-   shared-resource grant already running, and tell the user which and
-   roughly how long.
+**Until the break** the run goes on as normal, launches, approvals,
+pre-merges and the next PR's `SYNC` included; only § 7.3, arming another
+merge, does not start. Record the request under `## User instructions`, as
+`- pause coordination: at the next break; arm no merge`, and reply with what
+the break waits for and roughly how long. A hibernate started before the
+break replaces the request, and finishes: it too ends with a session safe to
+delete.
+
+**At the break**, before § 7.5's post-landing step or anything else starts:
+
+1. Wait only for a shared-resource grant or a move check already running.
+   Stop a post-landing step, queued or running: § Resume runs it.
 2. **Write the run state**, every event so far acted on, marked
-   `COORDINATION PAUSED`, its long-gate holds dropped: `AWAY` ends them.
+   `COORDINATION PAUSED` in place of the request, its long-gate holds and
+   shared-resource pauses dropped: `AWAY` ends them.
 3. Send `AWAY <item>` to every live worker (`pickup-task` § Messages from
    the coordinator).
 4. End the run (§ The coordinator field). The final message says this
@@ -1268,7 +1277,9 @@ coordinator field), then § 1 with the run state first. Then, when the run state
 the coordinator field, send `BACK <item> — coordinated by "<this session's
 name>"` to every live worker, and replace the mark with a `## Holds` entry
 per worker, `awaiting STANDING`, lifted by its reply (§ 6). Until then
-land, hand off or relaunch nothing of its item. Free text asking to wind the
+land, hand off or relaunch nothing of its item. Once all are lifted, serve
+each shared-resource request still listed with no grant as if it had just
+arrived. Free text asking to wind the
 run down is § Hibernate's trigger, from here.
 Otherwise:
 
@@ -1284,6 +1295,8 @@ Otherwise:
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and
   the session list, and nothing they show is over;
+- delete a request to pause coordination still under `## User
+  instructions`: this resume meets it;
 - subscribe to each live worker's idle notice once;
 - clear any `usage unwatched` mark, then start the watchers (§ Watchers);
 - a post-landing step may have been cut off → run it before any launch;

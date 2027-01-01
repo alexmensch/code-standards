@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Checks a staged run state against SKILL.md § The run state: its fixed headings, one entry per key under each, a `Checked:` line on each question, and the size limit.
+# Checks a staged run state against SKILL.md § The run state: its fixed headings, one entry per key under each, a listed run mark, a `Checked:` line on each question, and the size limit.
 # Usage: run-state-check.sh <file>   prints each fault and exits 1; prints nothing and exits 0 when it may be written.
 
 set -uo pipefail
@@ -12,10 +12,13 @@ skill="$(dirname "$0")/../SKILL.md"
 fixed=$(awk '/^## / {on = /^## The run state/} on && /^- `## [^`]+`/ {split($0, part, "`"); print part[2]}' "$skill")
 [ -n "$fixed" ] || { echo "no run-state headings listed in $skill"; exit 1; }
 
+marks=$(awk '/^- `## / {on = /^- `## Run mark`/; sub(/^- `[^`]*`/, "")} on' "$skill" | grep -o '`[A-Z][A-Z ]*`' | tr -d '`')
+[ -n "$marks" ] || { echo "no run marks listed in $skill"; exit 1; }
+
 faults=$(
-  FIXED="$fixed" awk '
+  FIXED="$fixed" MARKS="$marks" awk '
     function unchecked() {if (question != "") print "no Checked: line on the question: " substr(question, 1, 80); question = ""}
-    BEGIN {n = split(ENVIRON["FIXED"], names, "\n"); for (i = 1; i <= n; i++) known[names[i]] = 1}
+    BEGIN {n = split(ENVIRON["FIXED"], names, "\n"); for (i = 1; i <= n; i++) known[names[i]] = 1; m = split(ENVIRON["MARKS"], marks, "\n")}
     /^#+[ \t]/ || /^##/ {
       unchecked()
       headed = 1
@@ -26,6 +29,11 @@ faults=$(
     }
     heading == "## Questions" && /^[^ \t]/ {unchecked(); question = $0; sub(/^- /, "", question)}
     heading == "## Questions" && /^[ \t]+([-*][ \t]+)?\**Checked:/ {question = ""}
+    heading == "## Run mark" && /^[^ \t]/ {
+      mark = $0; sub(/^- /, "", mark); listed = 0
+      for (i = 1; i <= m; i++) if (mark == marks[i] || index(mark, marks[i] ":") == 1 || index(mark, marks[i] " ") == 1) listed = 1
+      if (!listed) print "unknown run mark: " substr(mark, 1, 80)
+    }
     heading != "" && /^[^ \t:][^:]*:/ {
       key = $0; sub(/^- /, "", key); sub(/:.*/, "", key)
       if (++entries[heading, key] == 2) print "repeated entry under " heading ": " key

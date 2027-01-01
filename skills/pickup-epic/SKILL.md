@@ -147,9 +147,10 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Shared resources` — each request, grant and pause a project extension
   tracks, until it ends;
 - `## Waiting on the user` — workers with a `NEEDS_INPUT` and no later
-  `UNBLOCKED`, each marked `not posted` until the user is told of its
-  question (§ 6 Telling the user), and with the work its `MOVES:` line
-  names, if any (§ 6 Move check), kept until that question is settled;
+  `UNBLOCKED`, each with the work its `MOVES:` line names, if any (§ 6 Move
+  check), kept until that question is settled. Each `NEEDS_INPUT` adds its
+  question to the worker's entry, marked `not posted` until the user is told
+  of it (§ 6 Telling the user);
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
   `PULL_ETA`;
@@ -431,8 +432,8 @@ row is acted on as written.
 | Event | Coordinator |
 | --- | --- |
 | `PR_OPEN` | lanes now use that PR's diff; a `STALES:` line other than `none` goes under `## Landing queue` until its `READY_TO_LAND` replaces it |
-| `NEEDS_INPUT` | record "waiting on the user", marked `not posted`; hold launches that would overlap it; then Telling the user, below. With a `MOVES:` line, the move check below comes first |
-| `UNBLOCKED` | clear that worker's "waiting on the user", `not posted` or not |
+| `NEEDS_INPUT` | record "waiting on the user", this question marked `not posted`; hold launches that would overlap it; then Telling the user, below. With a `MOVES:` line, the move check below comes first |
+| `UNBLOCKED` | clear the question it settles from that worker's "waiting on the user": where its message does not say which, the one the user was told of, else the one marked `not posted` |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |
 | `NOTE` | read; act only if it changes the run state |
 | `PULL_WAIT` | record the pull wait; a queued long gate → § 7 Say what is coming |
@@ -482,10 +483,11 @@ waits on them, the reminder's included. Then:
   the turn open, so no notice comes → tell the user only that `pickup-<item>`
   needs them, never a summary of its question, which they read in the
   worker's session. Add context only when it is cross-worker: lanes, order,
-  another worker's state. Drop `not posted`; from then until the question is
+  another worker's state. Drop its `not posted`; from then until the question is
   settled, each message to the user lists the worker as waiting on them.
-- **`UNBLOCKED` arrives first** → nothing is left to tell, and the notice,
-  when it comes, changes nothing.
+- **`UNBLOCKED` clears it first** → with no other question marked `not
+  posted`, nothing is left to tell, and the notice, when it comes, changes
+  nothing.
 - **Its `WOUND_DOWN` says `question: held back`** → the notice tells
   nothing: the worker's next `NEEDS_INPUT`, or its handoff (§ Hand-off step
   3), does.

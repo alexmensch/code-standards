@@ -30,11 +30,11 @@ none of that is repeated here.
 | What an item waits on · what waits on it | `bd dep list <id>` · `bd dep list <id> --direction=up` |
 | Record a dependency | `bd dep add <blocked> <blocker>`, then verify ([order](#dependencies--argument-order-is-the-trap)) |
 | Claim · release | `bd update <id> --claim` · `bd update <id> -s open -a ""` |
-| Append a decision or finding | `bd note <id> "text"`; one about unlanded work [names its ticket and links it](#a-note-about-unlanded-work-names-its-ticket-and-links-it) |
-| Replace an item's description | `bd update <id> --body-file <path>` ([never an inline substitution](#long-or-multi-line-field-values)), then `bd show <id>` to re-read it |
+| Append a decision or finding | `bd note <id> "text"`; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
+| Replace an item's description | `bd update <id> --body-file <path>` ([never an inline substitution](#long-or-multi-line-field-values)), then `bd show <id>` to re-read it; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
 | Link a bug-class instance (`code-craft` § Bug classes): to the first as related · to the mechanism as caused-by · find its mechanism | `bd dep add <new> <first> -t related` · `bd dep add <instance> <mechanism> -t caused-by` · `bd dep list <id> -t caused-by` |
 | Write · read an item's handoff | `bd note <id> --stdin` with the multi-line note on stdin · `bd show <id>`, the last note starting `HANDOFF` |
-| File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"` |
+| File new work under an epic | `bd create "Title" --parent <epic> -p <n> -d "…"`; [text about unlanded work](#text-about-unlanded-work-names-its-ticket-and-links-it) |
 | Close | `bd close <id> -r "Shipped in PR #N"` |
 | Replace, from a checked file · read · clear the epic's run state | `bd update <epic> --set-metadata "run_state=$(cat "$f")"`, only behind `&&` after `pickup-epic`'s check of `$f` passed · `bd show <epic> --json \| jq -r '.[0].metadata.run_state'` · `bd update <epic> --unset-metadata run_state` |
 | Export every ticket in the dream shape (`dream` § 2, `pr-review` § Plan drift check) | `bd list --all --json --limit 0 > <file>` |
@@ -228,7 +228,9 @@ bd note <id> --stdin
 `--notes` **replaces** the field; `--append-notes` adds with a newline
 separator. Default to appending.
 
-### A note about unlanded work names its ticket and links it
+### Text about unlanded work names its ticket and links it
+
+Any ticket text: title, description, acceptance or note.
 
 The link carries the status, so the text never goes stale:
 

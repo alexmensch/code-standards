@@ -247,11 +247,11 @@ rule document:
 
 - **Wording** — it follows the always-on rules' § Directives state the general
   rule. Each breach is a finding.
-- **Owner** — it sits in the document that owns it. Name the widest set of
-  work the rule applies to; the owner is the document loaded for exactly that
-  work. A rule placed narrower is missed, one placed wider loads where it
-  cannot apply, and one already stated elsewhere is a copy: each is a finding,
-  and the fix is to move it or replace it with a pointer.
+- **Owner** — it sits in the document that owns it: the narrowest existing one
+  loaded for all the work the rule applies to. A rule placed narrower is
+  missed, one placed wider than that document loads where it cannot apply, and
+  one already stated elsewhere is a copy: each is a finding, and the fix is to
+  move it or replace it with a pointer.
 
 ## Delegated reviews — the findings list is lossless
 

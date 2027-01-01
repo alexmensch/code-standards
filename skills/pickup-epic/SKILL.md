@@ -1250,8 +1250,8 @@ safe to delete.
    `/pickup-epic <epic>`, and says that until then nothing lands or
    launches, no idle worker is handed off and no usage limit is watched.
 
-A report arriving after that goes into the run state and sets off nothing
-else, § 1 and the watchers included.
+A report arriving after that changes nothing, the run state included: its
+worker's `STANDING` restates it, and another session may hold the run.
 
 ## Resume
 

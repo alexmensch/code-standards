@@ -143,7 +143,8 @@ The headings, each with what goes under it — what exists nowhere else:
 - `## Questions` — those this session put to the user (§ Asking the user),
   each with its letter, or held back during a hibernate (§ Hibernate), and
   not yet answered; each with its text and its `Checked:` line;
-- `## Landing queue` — in order, each PR from its `READY_TO_LAND`: its
+- `## Landing queue` — in order, each PR from its `READY_TO_LAND`, or from a
+  `PR_OPEN` that stales others, with that line alone: its
   `REVIEWED:` list, its `STALES:` line, `gate staled` (§ 7.5), the `SMOKE:` steps owed, and the
   approval once given, with the head approved; one stopped at a safe point (§ Hibernate) also
   names the step it stopped at;
@@ -410,7 +411,7 @@ dream's end (§ Dream).
 
 | Event | Coordinator |
 | --- | --- |
-| `PR_OPEN` | lanes now use that PR's diff |
+| `PR_OPEN` | lanes now use that PR's diff; a `STALES:` line other than `none` goes under `## Landing queue` until its `READY_TO_LAND` replaces it |
 | `NEEDS_INPUT` | tell the user only that `pickup-<item>` needs them — never a summary of its question, which they read in the worker's session. Add context only when it is cross-worker: lanes, order, another worker's state. Record "waiting on the user"; hold launches that would overlap it. With a `MOVES:` line, the move check below comes first |
 | `UNBLOCKED` | clear that worker's "waiting on the user" |
 | `QUESTION` | answer what the run's state answers (lanes, who owns what, order) by `SendMessage`; anything else → tell the worker to ask the user, even when a written rule seems to settle it |

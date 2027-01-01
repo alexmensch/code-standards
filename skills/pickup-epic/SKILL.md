@@ -661,7 +661,8 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
   (`sync-only.sh` exits 0: a clean merge carries only main's changes, which
   the lane folds in at its own `SYNC`), or that is not owed it. A member
   above #N in #N's stack gets `SYNC` instead (§ Stacks). Skip the file-sharing lanes all when #N has no CI or merge
-  wait ahead; a lane waiting on #N's item gets it until #N has merged.
+  wait ahead; a lane owed it for any other reason gets it until #N has
+  merged.
 - Record each one sent in the run state, and on `PREMERGED #N <head> <merge
   sha>` add the merge commit to that lane's `REVIEWED:` list. `SYNCED #<lane>
   <new head> (PREMERGE #N)` in its place means #N had landed before the

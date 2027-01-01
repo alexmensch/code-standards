@@ -76,7 +76,8 @@ answer: the option, or the proposal.
 
 Whatever those words do not ask for is this session's **proposal**, however
 well it fits them. Mark it as one and put it to the user; until they agree,
-it goes into no item's scope and to no worker.
+it goes into no item's scope and to no worker. A gap in an item (§ 3) is
+never a proposal: it goes into an `UNRESOLVED` note, and the worker asks.
 
 ## The run state — written at every event
 

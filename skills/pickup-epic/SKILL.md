@@ -360,7 +360,7 @@ check again, then set the coordinator field before anything else.
 New worktrees are seeded from the main checkout, so a launch waits only
 while the project's post-landing step is running and rewriting what they are
 seeded from — never on a landing in progress, and never for main to catch up
-with an approved PR. A main checkout one landing behind seeds a worktree
+with an approved PR. A main checkout any number of landings behind seeds a worktree
 whose seeding detects the stale artifacts; a project extension whose seeding
 cannot narrows this. Claim the item and, from the main checkout's root:
 

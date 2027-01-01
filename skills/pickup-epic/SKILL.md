@@ -424,7 +424,7 @@ dream's end (§ Dream).
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
 | A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
-| `STANDING` | bring the worker's run-state entries to what it says, then act on each report it carries by that report's row |
+| `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
 | Idle notice with no report | ask the user to look at that worker |

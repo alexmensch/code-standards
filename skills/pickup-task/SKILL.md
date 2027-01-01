@@ -39,7 +39,8 @@ to make a reasonable assumption, note it, and keep going.
   its measured cost, the rows or outputs it moves, what enforces it. A check
   is looking, for this question, at the thing itself: the code, the tracker's
   record, the built artifacts or a probe of the source (a trace, a query, a
-  test run). An inference, a memory, an older note or a ticket's description
+  test run). A result already read at a commit that is still the head
+  counts. An inference, a memory, an older note or a ticket's description
   is not a check of what it claims. A check that can be run now is run,
   before any recommendation rests on it. A statement whose check cannot be
   run now is cut, or carries "(not checked)" in its own sentence. The

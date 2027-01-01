@@ -150,7 +150,8 @@ The headings, each with what goes under it — what exists nowhere else:
   `UNBLOCKED`, each with the work its `MOVES:` line names, if any (§ 6 Move
   check), kept until that question is settled. Each `NEEDS_INPUT` adds its
   question to the worker's entry, marked `not posted` until the user is told
-  of it (§ 6 Telling the user);
+  of it (§ 6 Telling the user); until then it does not count as waiting on
+  the user for any list, reminder or timer;
 - `## Pull waits` — workers with a `PULL_WAIT` and no later `PULL_DONE`, each
   as `pulling — <what>, ETA <time>` from its latest `PULL_WAIT` or
   `PULL_ETA`;
@@ -475,8 +476,7 @@ its return, reply:
 on the `NEEDS_INPUT` itself, which the worker sends before it posts the
 question and ends its turn. On the `NEEDS_INPUT`, `SendMessage` to the worker
 with `notify_when_idle: true` and no message, or the move check's
-`MOVE_CHECK`; one already idle sends its notice at once. Until the user is told, the worker is in no list of what
-waits on them, the reminder's included. Then:
+`MOVE_CHECK`; one already idle sends its notice at once. Then:
 
 - **Its idle notice arrives**, or a § 1 finds it listed `waiting` in `claude
   agents --json` — its question is in the question tool's dialog, which holds
@@ -916,7 +916,7 @@ event. `watcher:` printed → tell the user; the watcher cannot see.
 
 At every § 1, match each to its condition — the idle watcher runs while this
 run has a live worker; the reminder timer while the run state lists a worker
-waiting on the user and not marked `not posted`, or kept warm awaiting smoke, or a question this session
+waiting on the user or kept warm awaiting smoke, or a question this session
 asked and the user has not answered, and the user has written in this session since the last reminder; the pull timer while it lists a worker kept warm; the usage
 watcher while the run state is marked none of `WINDING DOWN`, `USAGE PAUSE`,
 `HIBERNATED` and `usage unwatched`, in the band it names; the reset timer while it is marked
@@ -1012,9 +1012,8 @@ prints its own name:
 for i in $(seq <minutes>); do sleep 60; mine || exit 0; done; echo <watcher>
 ```
 
-- `remind` → remind the user, naming each worker waiting on the user and not
-  marked `not posted` — a hibernated one awaiting an owner answer included —
-  never its question;
+- `remind` → remind the user, naming each worker waiting on the user — a
+  hibernated one awaiting an owner answer included — never its question;
   each worker kept warm awaiting smoke; and each question this session
   asked still unanswered, by its letter.
 - `pull` → send `PULL_PING <item>` to each worker kept warm. Its

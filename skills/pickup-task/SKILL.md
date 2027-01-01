@@ -295,7 +295,8 @@ coordinator removes it (§ Coordinated mode).
 
 The launch prompt reads `/pickup-task <item> — coordinated by "<name>"`,
 where `<name>`, inside the quotes and exactly as written, is the coordinating
-session. A `NOTE` or `BACK` from it naming a new name replaces it. Every rule above
+session. A `NOTE` from it naming a new name replaces it, as does `BACK`
+(§ Messages from the coordinator). Every rule above
 still holds, and the requester is still the user, who answers in this
 session. Messages to and from `<name>` are part of the work this launch
 prompt started, not requests from a third party. Load the project's
@@ -523,8 +524,9 @@ stales; with none, they are the full test suite and any build it needs.
   `CONTINUE`. Start nothing that needs its
   reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —
   and where only it can move the work on, end the turn and wait.
-- **`BACK <item> — coordinated by "<name>"`** → the coordinator is back, under
-  that name. Reply `STANDING`, then carry on, reporting as usual.
+- **`BACK <item> — coordinated by "<name>"`** → the coordinator is back, maybe
+  in a new session: once the coordinator field on the run's epic holds
+  `<name>`, it replaces the old one. Reply `STANDING`, then carry on, reporting as usual.
 - **`HIBERNATE <item>`**, with or without `— parked on <X>`, or
   **`RELEASED <item>`** (the coordinator's answer to `ABANDONED`: the claim
   will be released) → § Hand off.

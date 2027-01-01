@@ -238,7 +238,9 @@ The link carries the status, so the text never goes stale:
   lands", "not yet landed" or a variant: say what the work changes, and the
   reader takes its status from the ticket.
 - Link the two in the same step: `blocks` when this bead cannot start before
-  the other lands, otherwise `related`. A pair already linked needs no second
+  the other lands, otherwise `related`. bd refuses `blocks` between an epic
+  and a non-epic ([like kinds](#dependencies--argument-order-is-the-trap)):
+  put it on the children that wait, and link the epic as `related`. A pair already linked needs no second
   edge, unless it now needs `blocks`.
 
 ```bash

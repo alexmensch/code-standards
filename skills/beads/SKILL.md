@@ -232,8 +232,6 @@ separator. Default to appending.
 
 Any ticket text: title, description, acceptance or note.
 
-The link carries the status, so the text never goes stale:
-
 - Name the ticket doing the work, never only its PR. Never write "once it
   lands", "not yet landed" or a variant: say what the work changes, and the
   reader takes its status from the ticket. No ticket does it → file one first,

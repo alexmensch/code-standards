@@ -39,8 +39,8 @@ to make a reasonable assumption, note it, and keep going.
   its measured cost, the rows or outputs it moves, what enforces it. A check
   is looking, for this question, at the thing itself: the code, the tracker's
   record, the built artifacts or a probe of the source (a trace, a query, a
-  test run). A result already read at a commit that is still the head
-  counts. An inference, a memory, an older note or a ticket's description
+  test run); a result already read at a commit that is still the head counts.
+  An inference, a memory, an older note or a ticket's description
   is not a check of what it claims. A check that can be run now is run,
   before any recommendation rests on it. A statement whose check cannot be
   run now is cut, or carries "(not checked)" in its own sentence. The
@@ -244,24 +244,25 @@ What they find goes into the question:
 
 **Every question, about a finding or not, ends with a line starting
 `Checked:`.** For each fact the question or an option states or takes for
-granted, it names the fact and the command, file or probe that showed it, with the commit it was
-read at, or the time for a tracker or outside source. A claim about all or
-none — "neither answers", "no id is lost", "nothing changes on screen" —
-needs a check that covers the whole set, and the line names that set. An
-option's cost is checked by the full build or test suite where one measures
-it, never estimated. The searches for earlier answers and for proposed rules are on the
-line too, each with what it found or `none`. Each statement marked "(not
-checked)" is listed as `unverified`, with what would check it; the line
-never stands in for the mark, since it is read last. Any record of a question
-not yet answered — a `SAVED_QUESTION` note, the coordinator's run state —
-keeps the line.
+granted, it names the fact and the command, file or probe that showed it, with
+the commit it was read at, or the time for a tracker or outside source. A
+claim about all or none — "neither answers", "no id is lost", "nothing changes
+on screen" — needs a check that covers the whole set, and the line names that
+set. An option's cost is checked by the full build or test suite where one
+measures it, never estimated. The searches for earlier answers and for
+proposed rules are on the line too, each with what it found or `none`. Each
+statement marked "(not checked)" is listed as `unverified`, with what would
+check it; the line never stands in for the mark, since it is read last. Any
+record of a question not yet answered — a `SAVED_QUESTION` note, the
+coordinator's run state — keeps the line.
 
 **A question asked later than it was checked — saved, held back, or asked
 again after a resume — is re-checked first**: re-run each check on its
 `Checked:` line, and run any an `unverified` entry names that can be run now,
 against the current heads of the default branch, this branch and every PR the
-question names, and the current tracker state of every item it names. A check read at a commit that is still that head holds without a
-re-run. With no such line, check its facts as for a new question.
+question names, and the current tracker state of every item it names. A check
+read at a commit that is still that head holds without a re-run. With no such
+line, check its facts as for a new question.
 
 - **All hold** → ask the text as written, without re-opening its options.
 - **One changed** → correct the question and its `Checked:` line where it is

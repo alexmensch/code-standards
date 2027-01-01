@@ -25,6 +25,7 @@ NOTE_KINDS = {
     "correction": re.compile(r"^CORRECTION\b"),
     "question": re.compile(r"^(?:UNRESOLVED|SAVED_QUESTION)\b"),
 }
+ADDED_SCOPE = re.compile(r"^OWNER SCOPE\b")
 SAVED = re.compile(r"^SAVED_QUESTION\b\s*([A-Z]{1,2}\b)?")
 WITHDRAWN = re.compile(r"^CORRECTION: SAVED_QUESTION ([A-Z]{1,2}) withdrawn\b")
 CHECKED = re.compile(r"^(?:[-*]\s+)?\**Checked:")
@@ -102,7 +103,7 @@ def settled(question, later):
     for _, body, kind in later:
         if letter and (w := WITHDRAWN.match(body)) and w.group(1) == letter:
             return True
-        if kind == "answer":
+        if kind == "answer" and not ADDED_SCOPE.match(body):
             named = ANSWERED.findall(body.split(":", 1)[0])
             if not letter or not named or letter in named:
                 return True

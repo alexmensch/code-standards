@@ -559,7 +559,8 @@ Reporting to the coordinator), and that note settles it.
    background command this session started that is still running — the
    session's removal stops on one that outlives it. The one in a pull wait
    is stopped rather than waited for: send `PULL_DONE` and put its re-run in
-   `next:`. Any other goes into `next:` only if the work needs it again.
+   `next:`. Any other goes into `next:` only if the work needs it again;
+   a long gate held or stopped always does.
 2. **Write the handoff** onto the item with the tracker's handoff operation.
    The latest one is the item's handoff; a resumed session's own supersedes
    it:

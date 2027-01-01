@@ -236,7 +236,8 @@ The link carries the status, so the text never goes stale:
 
 - Name the ticket doing the work, never only its PR. Never write "once it
   lands", "not yet landed" or a variant: say what the work changes, and the
-  reader takes its status from the ticket.
+  reader takes its status from the ticket. No ticket does it → file one first,
+  under [the epic rule](#never-create-a-bead-outside-an-epic--law).
 - Link the two in the same step: `blocks` when this bead cannot start before
   the other lands, otherwise `related`. bd refuses `blocks` between an epic
   and a non-epic ([like kinds](#dependencies--argument-order-is-the-trap)):

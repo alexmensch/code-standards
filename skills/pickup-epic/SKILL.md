@@ -801,7 +801,7 @@ end the run (§ The coordinator field).
 ## Dream — a step back every 10 landings
 
 Only when the `dream` skill is installed; without it the run keeps no
-landings list and never pauses for one. A dream starts at § 6's dream
+landings list and launches none. A dream starts at § 6's dream
 start check once it finds ten or more PRs on the run state's list of landings since the
 last dream, no landing in progress, no post-landing step running, and none
 of `WINDING DOWN`, `USAGE PAUSE`, `HIBERNATED` and `DREAM

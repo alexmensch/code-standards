@@ -103,10 +103,9 @@ copies, never in this repository:
 Verify with a search over the installed files for the old names; zero hits
 outside prose that genuinely means the old name.
 
-**Rules.** Search the target rules file for existing sections covering the
-same subjects (tool attribution, code comments, DRY, code structure, commit
-granularity, PR descriptions, stale context, applying written rules), by
-heading or by content. For each overlap, show the user both versions and ask
+**Rules.** For each `##` section of `AGENTS.md.fragment`, search the target
+rules file for an existing section covering the same subject, by heading or by
+content. For each overlap, show the user both versions and ask
 whether this bundle's version replaces the existing one, or the existing one
 stays and this bundle's section is dropped. Never delete existing rules
 without that answer, and never leave two conflicting versions both installed.

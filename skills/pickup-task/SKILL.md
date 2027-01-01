@@ -517,7 +517,8 @@ stales; with none, they are the full test suite and any build it needs.
 - **`AWAY <item>`** → the coordinator is away while its session is cleared or
   replaced. Carry on with the work, and ask the requester this item's
   questions here as usual, but send the coordinator nothing until `BACK`:
-  hold each report. A long-gate hold ends. `AWAY` and
+  hold each report, which counts as sent for any rule that orders a step
+  after it, unless that step needs the reply. A long-gate hold ends. `AWAY` and
   `BACK` change only reporting: a worker under `WIND_DOWN` stays paused until
   `CONTINUE`. Start nothing that needs its
   reply — a question with a `MOVES:` line, a shared resource, a `QUESTION` —

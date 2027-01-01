@@ -28,6 +28,8 @@ its sections narrow this skill's; it never replaces them.
    a parent or a written plan.
 8. **Epic goals and recurrence** — § below, whenever the ticket has a parent
    epic or is a bug.
+9. **Directives** — § below, whenever the diff touches a skill, agent
+   instructions or a rule document.
 
 (2) and (3) are the two that block a merge.
 
@@ -237,6 +239,19 @@ the ticket its subject names, and that ticket's caused-by links. Classify
 what they show by `code-craft` § Bug classes; the case it names is the
 finding. Nothing of the same shape → say `history: no earlier instance` in the
 review, and nothing more.
+
+## Directives
+
+For each rule the diff adds or changes in a skill, agent instructions or a
+rule document:
+
+- **Wording** — it follows the always-on rules' § Directives state the general
+  rule. Each breach is a finding.
+- **Owner** — it sits in the document that owns it. Name the widest set of
+  work the rule applies to; the owner is the document loaded for exactly that
+  work. A rule placed narrower is missed, one placed wider loads where it
+  cannot apply, and one already stated elsewhere is a copy: each is a finding,
+  and the fix is to move it or replace it with a pointer.
 
 ## Delegated reviews — the findings list is lossless
 

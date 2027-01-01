@@ -836,9 +836,8 @@ never times `dream-<epic>`: the user's attention, not a cache, paces it.
    window is not this pause's, or one still marked `(in progress)` → ask
    the user which tickets the dream filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
-   its worktree if `git worktree list` shows one, otherwise on the main
-   checkout. On a session with no worktree of its own, `claude rm` removes
-   only the session; the main checkout stays.
+   its worktree if `git worktree list` shows one. With none, skip the check:
+   `claude rm` removes only the session, and the main checkout stays.
 3. Bring every open ticket under the kaizen epic into the run, a deferred
    one excepted, whichever dream filed it, without asking the user: an item from outside the tree,
    and one whose work is in another repo with that repo's main checkout

@@ -1259,8 +1259,12 @@ else, § 1 and the watchers included.
 or the user writing in a coordinator session that hibernated or paused
 coordination, starts with the check
 for another coordinator (§ The coordinator field), then § 1 with the run
-state first — unless its free text asks to wind the run down, which
-is § Hibernate's trigger. Then:
+state first. Then, when the run state is marked `COORDINATION PAUSED`: set
+the coordinator field, send `BACK <item> — coordinated by "<this session's
+name>"` to every live worker, and clear the mark. Each replies `STANDING`
+(§ 6); until it has, land, hand off or relaunch nothing of its item. Free
+text asking to wind the run down is § Hibernate's trigger, from here.
+Otherwise:
 
 - launched `— replacing <id>` → while the run state is still marked
   `HIBERNATED`, `claude stop <id>`, then `claude rm <id>`; either
@@ -1268,11 +1272,7 @@ is § Hibernate's trigger. Then:
   resumed the run: two coordinators, a deviation — change nothing.
   Otherwise, remove any `successor` pid file (§ Usage limits): this session
   replaces it;
-- the run state is marked `COORDINATION PAUSED` → set the coordinator field,
-  send `BACK <item> — coordinated by "<this session's name>"` to every live
-  worker, then clear the mark. Each replies `STANDING` (§ 6); until it has,
-  land, hand off or relaunch nothing of its item;
-- otherwise, this session's name differs from the coordinator field → `NOTE`
+- this session's name differs from the coordinator field → `NOTE`
   every live worker with the new name, and set the field to it;
 - the run state, read back into a file, fails `scripts/run-state-check.sh` →
   rewrite it to the fixed headings (§ The run state) before launching

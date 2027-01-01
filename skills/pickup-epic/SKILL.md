@@ -707,8 +707,8 @@ the lane holding `<old>` is sent `PREMERGE #N <head>` as below.
 head — a `PREMERGE` withheld for `SYNCED`, a `SYNC` at the lane's landing
 turn — to a worker whose `PULL_WAIT` says its long gate is queued, send `NOTE
 <item> — hold your long gate: <#N's head | a SYNC> is coming` and record the
-hold. The head lifts it. At every § 1, and when a pause starts,
-send `NOTE <item> — release your long gate` for each hold whose head is no
+hold. The head lifts it. At every § 1, and when a usage
+pause or a project extension's pause starts, send `NOTE <item> — release your long gate` for each hold whose head is no
 longer about to be sent.
 
 ## Stacks — a dependent chain landed as one

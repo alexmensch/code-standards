@@ -847,7 +847,7 @@ never times `dream-<epic>`: the user's attention, not a cache, paces it.
    dream filed.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
    dream changed this item: <what the record says>`. One whose PR landed
-   during the pause → tell the user what the dream changed in it.
+   during the pause, or whose item is hibernated with its PR open → tell the user what the dream changed in it.
 5. Write the run state, then check its `KAIZEN:` line names
    every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
    temp file, and the run state read back from the tracker on stdin of

@@ -1261,7 +1261,8 @@ None there → the break is now; a PR still at § 7.2 does not delay it.
 **Until the break** the run goes on as normal, launches, approvals,
 pre-merges and the next PR's `SYNC` included; only § 7.3, arming another
 merge, does not start. Record the request under `## User instructions`, as
-`- pause coordination: at the next break; arm no merge`, and reply with what
+`- pause coordination: "<the user's words>" — at the next break; arm no
+merge`, and reply with what
 the break waits for and roughly how long. A hibernate started before the
 break replaces the request, and finishes: it too ends with a session safe to
 delete.

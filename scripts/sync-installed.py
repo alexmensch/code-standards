@@ -63,7 +63,9 @@ def destination(path, scope, skills):
     """Where a bundle file is installed; None when this install does not hold it."""
     top, _, rest = path.partition("/")
     if top == "hooks":
-        return scope / "hooks/code-standards" / rest if path.endswith(".sh") else None
+        if not (scope / "hooks/code-standards").is_dir():
+            return None
+        return scope / "hooks/code-standards" / rest if path.endswith((".sh", ".json")) else None
     name = rest.split("/")[0]
     return None if skills.get(name) == "-" else scope / "skills" / rest
 
@@ -78,14 +80,17 @@ def plan(old, new, scope, skills, source):
         if path == "AGENTS.md.fragment":
             refused.append("rules block changed")
             continue
-        if path == "hooks/settings.snippet.json":
-            refused.append("hook settings changed: " + path)
-            continue
         target = destination(path, scope, skills)
         if target is None:
             continue
         if path.startswith("skills/") and path.split("/")[1] not in skills:
             refused.append("skill not in the marker: " + path)
+            continue
+        if path.endswith("settings.snippet.json"):
+            refused.append("hook settings changed: " + path)
+            continue
+        if path.startswith("skills/") and not (scope / "skills" / path.split("/")[1]).is_dir():
+            refused.append("skill not installed: " + path)
             continue
         if status == "D":
             if target.exists():

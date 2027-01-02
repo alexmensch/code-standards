@@ -506,6 +506,14 @@ if [ -f "$sync_source" ]; then
   check "sync-installed: an install whose source= is a symlink to the bundle syncs" \
     'sync_installed --write >/dev/null && grep -q "from $SI/linked\. " "$INSTALL/skills/one/SKILL.md"'
 
+  fresh_install; change_bundle; echo "echo more" > "$BUNDLE/hooks/more.sh"; echo "{}" > "$BUNDLE/hooks/settings.snippet.json"; bundle_commit hooks >/dev/null
+  rm -rf "$INSTALL/hooks"
+  check "sync-installed: an install without the hooks syncs and gains none" \
+    'sync_installed --write >/dev/null && [ ! -e "$INSTALL/hooks" ]'
+  fresh_install; echo "echo new" > "$BUNDLE/skills/one/scripts/new.sh"; bundle_commit added >/dev/null
+  rm -rf "$INSTALL/skills/one"
+  check "sync-installed: a listed skill with no installed folder is refused, nothing written" 'refuses "skill not installed"'
+
   fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
   check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'
   fresh_install; change_bundle; echo '{"a": 1}' > "$BUNDLE/hooks/settings.snippet.json"; bundle_commit settings >/dev/null

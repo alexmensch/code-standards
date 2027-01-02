@@ -423,7 +423,7 @@ if [ -f "$sync_source" ]; then
   SI="$STATE/sync-installed"; BUNDLE="$SI/bundle"; INSTALL="$SI/home/.claude"
   mkdir -p "$BUNDLE/scripts" "$BUNDLE/hooks" "$BUNDLE/skills/one/scripts" "$BUNDLE/skills/skipped" "$INSTALL"
   BUNDLE="$(cd "$BUNDLE" && pwd -P)"
-  cp "$sync_source" "$BUNDLE/scripts/"
+  cp "$sync_source" "$HERE/../scripts/post-landing.sh" "$BUNDLE/scripts/"
   bundle_git() { git -C "$BUNDLE" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
   bundle_commit() { bundle_git add -A && bundle_git commit -qm "$1" && bundle_git rev-parse --short HEAD; }
   one_notice="<!-- Installed copy of code-standards skills/one/SKILL.md, from $BUNDLE. Never edit it here: change it there, open a PR, then sync with UPDATE.md. -->"
@@ -522,6 +522,30 @@ if [ -f "$sync_source" ]; then
   fresh_install; change_bundle; newer=$(bundle_commit change); fresh_install
   sed "s/version=$base/version=$newer/" "$INSTALL/CLAUDE.md" > "$SI/rules" && cp "$SI/rules" "$INSTALL/CLAUDE.md"
   check "sync-installed: a HEAD behind the installed version is refused, nothing written" 'refuses "does not contain the installed version"'
+
+  fresh_install; change_bundle; bundle_commit change >/dev/null; rm "$INSTALL/hooks/code-standards/lib.sh"
+  check "sync-installed: a file missing from the install is refused, nothing written" 'refuses "missing from the install"'
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  cat "$INSTALL/CLAUDE.md" "$INSTALL/CLAUDE.md" > "$SI/twice"; echo none > "$SI/unmarked"
+  check "sync-installed: a rules file with no marker, or two, is an error" \
+    '! out="$(sync_installed "$SI/twice")" && [[ "$out" == "2 code-standards markers"* ]] \
+      && ! out="$(sync_installed "$SI/unmarked")" && [[ "$out" == "0 code-standards markers"* ]]'
+  mkdir -p "$SI/project" && mv "$INSTALL" "$SI/project/.claude" && mv "$SI/project/.claude/CLAUDE.md" "$SI/project/"
+  check "sync-installed: a project's rules file syncs the .claude folder beside it" \
+    'sync_installed --write "$SI/project/CLAUDE.md" >/dev/null && grep -q changed "$SI/project/.claude/skills/one/SKILL.md"'
+
+  post_landing() { HOME="$SI/home" bash "$BUNDLE/scripts/post-landing.sh" 2>&1; }
+  landed() { bundle_git update-ref refs/remotes/origin/main HEAD; echo "echo tests ran" > "$INSTALL/hooks/code-standards/test.sh"; }
+  fresh_install; change_bundle; bundle_commit change >/dev/null; landed
+  check "post-landing: syncs, then runs the installed tests" '[[ "$(post_landing)" == *"synced "*"tests ran" ]]'
+  fresh_install; change_bundle; bundle_commit change >/dev/null; landed
+  echo mine >> "$INSTALL/hooks/code-standards/lib.sh"
+  check "post-landing: a refused sync fails before the tests" \
+    '! out="$(post_landing)" && [[ "$out" == *"local edit"* && "$out" != *"tests ran"* ]]'
+  fresh_install; landed; change_bundle; bundle_commit unlanded >/dev/null
+  before="$(install_sum)"
+  check "post-landing: a HEAD not on origin/main is refused, nothing written" \
+    '! out="$(post_landing)" && [[ "$out" == *"not on origin/main"* ]] && [ "$(install_sum)" = "$before" ]'
 
   fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
   check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'

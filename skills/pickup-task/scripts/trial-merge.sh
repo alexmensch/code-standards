@@ -22,17 +22,20 @@ for ref in "${refs[@]:1}"; do
 done
 conflicts=$(sort -u <<< "$conflicts" | sed '/^$/d')
 
+# The trial's own writes run no project hook and download no large file; the check inherits neither setting.
+quiet_git() { GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null "$@"; }
+
 # Inside the main checkout, so the check finds the dependencies installed there in a parent folder.
 trials="$(git worktree list --porcelain | sed -n '1s/^worktree //p')/.claude/worktrees"
 mkdir -p "$trials" && wt=$(mktemp -d "$trials/trial-merge.XXXXXX") || exit 2
 trap 'git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"' EXIT
 trap 'exit 2' HUP INT TERM
-GIT_LFS_SKIP_SMUDGE=1 git -c core.hooksPath=/dev/null worktree add -q --detach "$wt" "$at" || exit 2
+quiet_git worktree add -q --detach "$wt" "$at" || exit 2
 
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   if git cat-file -e "$head:$f" 2>/dev/null; then
-    git -C "$wt" --literal-pathspecs checkout -q "$head" -- "$f" || exit 2
+    quiet_git -C "$wt" --literal-pathspecs checkout -q "$head" -- "$f" || exit 2
   else
     rm -f "$wt/$f" || exit 2
   fi

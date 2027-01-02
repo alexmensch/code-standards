@@ -364,14 +364,16 @@ unclosed_fence() {
 printf '```bash\nx\n``` text after the fence\nprose\n' > "$STATE/unclosed.md"
 check "fence check flags a closer with text after it" '[ -n "$(unclosed_fence "$STATE/unclosed.md")" ]'
 
-# bundle_skill_bodies <hook_dir> — the bundle's SKILL.md files: the repo's skills/, else the installed
+# bundle_skill_bodies <hook_dir> — the bundle's SKILL.md files: the repo's skills/ and .claude/skills/, else the installed
 # skills carrying INSTALL.md's installed-copy notice (change the pattern with that notice).
 bundle_skill_bodies() {
-  local repo installed
+  local repo own installed
   repo="$(cd "$1/.." && pwd)/skills"
+  own="${repo%/skills}/.claude/skills"
   installed="$(install_scope "$1")/skills"
   if compgen -G "$repo/*/SKILL.md" >/dev/null; then
     printf '%s\n' "$repo"/*/SKILL.md
+    ! compgen -G "$own/*/SKILL.md"
   elif ! { compgen -G "$installed/*/SKILL.md" >/dev/null \
            && grep -l '^<!-- Installed copy of code-standards skills/' "$installed"/*/SKILL.md; }; then
     echo "no SKILL.md under $repo, nor one carrying the installed-copy notice under $installed" >&2
@@ -390,6 +392,9 @@ mkdir -p "$LAYOUT/repo/hooks" "$LAYOUT/repo/skills/mine"
 echo body > "$LAYOUT/repo/skills/mine/SKILL.md"
 check "the repo layout wins over an installed one" \
   '[ "$(bundle_skill_bodies "$LAYOUT/repo/hooks")" = "$LAYOUT/repo/skills/mine/SKILL.md" ]'
+mkdir -p "$LAYOUT/repo/.claude/skills/own" && echo body > "$LAYOUT/repo/.claude/skills/own/SKILL.md"
+check "the repo's own .claude/skills are checked with the bundle's" \
+  '[[ "$(bundle_skill_bodies "$LAYOUT/repo/hooks")" == *"/repo/.claude/skills/own/SKILL.md" ]]'
 mkdir -p "$STATE/bare/.claude/hooks/code-standards"
 check "no skills found fails, naming both places" '! bundle_skill_bodies "$STATE/bare/.claude/hooks/code-standards" >/dev/null 2>&1 \
   && [[ "$(bundle_skill_bodies "$STATE/bare/.claude/hooks/code-standards" 2>&1)" == *"hooks/skills, nor"*"/.claude/skills" ]]'

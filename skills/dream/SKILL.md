@@ -147,10 +147,11 @@ The kaizen epic's `dream_record` field — the tracker skill maps the
 operation — holds one line:
 
 ```text
-DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …
+DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>", …]
 ```
 
-- **After every approved write in § 4**, replace it marked `(in progress)`:
+- **After every approved write in § 4**, and every answer that makes the run
+  state wrong, replace it marked `(in progress)`:
   what this run has written so far, with the previous record's rejects and
   kaizen entries carried unchanged. A session removed mid-run then leaves
   every ticket it wrote named.
@@ -158,12 +159,18 @@ DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; reject
   `kaizen` lists every ticket this run filed under the kaizen epic, checked
   0, and every carried ticket with its new count, dropping any now at 2.
 
+`run state` is for a dream a coordinator launched: one entry per fact in the
+`pickup-epic` run state that an answer made wrong — an item no longer to
+launch, an order, a deadline. Left out with none, and never carried to the
+next dream's record.
+
 **Launched over a window whose record is in progress**, the previous run
 was interrupted: carry on from it — never redo a write it names — and read
 its carried entries as the previous record's.
 
 The record is the only history the next dream reads, and what
-`pickup-epic` reads to learn which tickets the dream filed and wrote.
+`pickup-epic` reads to learn which tickets the dream filed and wrote, and
+what it made wrong in the run state.
 
 ## 6. The end
 
@@ -181,11 +188,10 @@ DREAM_DONE <window>
 OWNER: "<the owner's words saying they are done>"
 FILED: <ID> <title>, … | none
 CHANGED: <ID> — <what changed>, … | none
-RUN STATE: <what this dream made wrong in the run state> — <what holds now>, from "<the owner's words that decided it>" | none
+RUN STATE: <each `run state` entry> | none
 ```
 
-`RUN STATE:` has one line per fact, found by reading the run state again
-against what was approved: an item no longer to launch, an order, a deadline.
+Every line but `OWNER:` is copied from the closed record.
 
 The send fails → give the owner the message in full, to relay to the
 coordinator.

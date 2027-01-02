@@ -21,8 +21,10 @@ none, the run has no kaizen epic: KAIZEN CHECK says `no kaizen epic`, and
 The argument is `last <N>`, a range `<A>..<B>` (the merged PRs numbered
 inside it), or a list of PRs: `<N>` in the current repo, `<repo>#<N>` under
 the same owner, `<owner>/<repo>#<N>` under any. `pickup-epic` launches this
-with the PRs landed since its previous dream. The window is written as given
-wherever this skill says `<window>`.
+with the PRs landed since its previous dream, followed by ` — coordinated by
+"<name>"`: `<name>`, inside the quotes and exactly as written, is the
+coordinating session (§ 6), and is no part of the window. The window is
+written as given wherever this skill says `<window>`.
 
 ## 2. The digest
 
@@ -145,10 +147,11 @@ The kaizen epic's `dream_record` field — the tracker skill maps the
 operation — holds one line:
 
 ```text
-DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …
+DREAM <window>[ (in progress)]: approved <letter> → <full ID> (filed | <what changed>), …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>"[ answering "<the text>"], …]
 ```
 
-- **After every approved write in § 4**, replace it marked `(in progress)`:
+- **After every approved write in § 4**, and every answer that makes the run
+  state wrong, replace it marked `(in progress)`:
   what this run has written so far, with the previous record's rejects and
   kaizen entries carried unchanged. A session removed mid-run then leaves
   every ticket it wrote named.
@@ -156,12 +159,49 @@ DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; reject
   `kaizen` lists every ticket this run filed under the kaizen epic, checked
   0, and every carried ticket with its new count, dropping any now at 2.
 
+`run state` is for a dream a coordinator launched: one entry per fact in the
+`pickup-epic` run state that an answer made wrong — an item no longer to
+launch, an order, a deadline. `answering` is for words that only pick or
+agree (`pickup-epic` § Crediting the user), with the item's Do line or the
+question they answer. Left out with none, and never carried to the
+next dream's record.
+
 **Launched over a window whose record is in progress**, the previous run
 was interrupted: carry on from it — never redo a write it names — and read
 its carried entries as the previous record's.
 
 The record is the only history the next dream reads, and what
-`pickup-epic` reads to learn which tickets the dream filed and wrote.
+`pickup-epic` reads to learn which tickets the dream filed and wrote, and
+what it made wrong in the run state.
 
-Launched by `pickup-epic`, end by telling the owner to tell the coordinator
-the dream is done.
+## 6. The end
+
+Once every letter is settled — acted on, or rejected — ask the owner whether
+they are done, and end the turn — unless they have said so since the report.
+They say so with a letter unsettled → ask about that letter first. Until they
+have said so and every letter is settled, close no record and send nothing.
+Then close the record (§ 5), when there is a kaizen epic.
+
+**Launched with no coordinator**, that is the end: send nothing.
+
+**Launched by one**, next send `<name>` one message with `SendMessage`, then
+tell the owner it was sent, and that the coordinator carries on from it:
+
+```text
+DREAM_DONE <window>
+OWNER: "<the owner's words saying they are done>"
+FILED: <ID> <title>, … | none
+CHANGED: <ID> (<what changed>), … | none
+RUN STATE: <each `run state` entry> | none
+```
+
+The closed record is the source of every line but `OWNER:` and the titles; with
+no kaizen epic, write them as it would hold them.
+
+The send fails → give the owner the message in full, to relay to the
+coordinator.
+
+**`NOTE dream-<epic> — coordinated by "<name>"`** from the coordinating
+session, maybe a new one: `<name>` replaces the old one. `DREAM_DONE` already
+sent or its send failed → send it again, to `<name>`, since the first may be
+lost.

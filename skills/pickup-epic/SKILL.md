@@ -184,8 +184,8 @@ The headings, each with what goes under it — what exists nowhere else:
   each until its session is removed (§ Hand-off) or it is sent `CONTINUE`
   (§ Usage limits);
 - `## Hibernated items` — (§ Hand-off) each with its branch, PR, handoff
-  phase and what relaunches it: `resume`, `<X> lands` (met at X's approval,
-  § 1), or for one hibernated idle the event § Watchers names. Idle ones are
+  phase and what relaunches it: `resume`, `<X> lands` (met once § 1
+  counts X satisfied), or for one hibernated idle the event § Watchers names. Idle ones are
   marked `idle`; § 6's fill step says which of them hold a slot under the
   cap;
 - `## Stopped sessions` — those a failed removal check stopped (§ Removing a
@@ -243,7 +243,9 @@ that lacks the epic → start nothing either, and offer the same here.
   PR the user has approved (§ 7.1) and that has not landed counts as
   satisfied** everywhere this skill ranks, fills or relaunches: its content
   is final, and § Pre-merge carries it into the dependent's branch. A PR
-  awaiting smoke (§ Smoke wait) is not approved.
+  awaiting smoke (§ Smoke wait) is not approved. **For a design session
+  (§ 3), only a landed blocker is satisfied**, and no `PREMERGE` is owed it:
+  it measures the default branch.
 - **The kaizen epic's open tickets**, at every depth, when the project has a
   `*-dream` extension: load it for the kaizen (continuous-improvement)
   epic's ID. One not yet in the run — left over, or filed since — joins it
@@ -317,9 +319,7 @@ user itself.
   entry reading `design session — asked`, then `yes` or `no`:
   - **Yes** → it launches marked as one (§ 5), the yes covering a relaunch
     from its handoff. The decisions it is to settle are its work, not gaps to
-    note, and the readiness check does not apply. It measures the default
-    branch, so a blocker counts as satisfied only once landed, and no
-    `PREMERGE` is owed it.
+    note, and the readiness check does not apply.
   - **No** → it stays held until the user says otherwise, or the item no
     longer needs one.
 - **Unrecorded dependency** — ask whether to record it, naming both items
@@ -468,7 +468,7 @@ row is acted on as written.
 | `FILED` | the new items are in the tree; rank them with the rest. The worker's item now waits on one → the park row below |
 | `PLAN_CHANGE` | hold every item downstream of the affected ones, and their lane-mates, anywhere in the tree; tell the user; launch none until the user settles it and it is written into the items |
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
-| A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
+| A report that the item now waits on another item, X, to land | X's PR unlanded and satisfied under § 1 → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
 | `DESIGN_DONE` | remove its session (§ Removing a worker's session) with § Hand-off's `branch: none` gate, delete the item's run-state entries, and rank the tickets it filed and changed with the rest. A changed item a live worker holds → `NOTE <item> — a design session changed this item: <what its CHANGED: line says>`; one hibernated with its PR open → tell the user what changed in it |
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |

@@ -568,11 +568,12 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    finish in seconds; none named → no trial. Two PRs can each pass such a
    check and fail it together. From the main checkout, `<M>` being each
    approved, unlanded PR that § Queue order puts ahead of this one, in
-   landing order:
+   landing order, and `<head>:<squash>` each landed pre-merged head of this
+   PR and of each `<M>` (step 2), fetched too:
 
    ```bash
    git fetch -q origin && git fetch -q origin pull/<M>/head...
-   bash <pickup-task's folder>/scripts/trial-merge.sh <h> origin/<main> <each M's headRefOid>... -- <the check command>
+   bash <pickup-task's folder>/scripts/trial-merge.sh <h> <head>:<squash>... origin/<main> <each M's headRefOid>... -- <the check command>
    ```
 
    - Exit 1 → ask nothing yet: `LANDING_FIX #N failed trial merge`, with that

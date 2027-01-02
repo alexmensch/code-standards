@@ -147,7 +147,7 @@ The kaizen epic's `dream_record` field — the tracker skill maps the
 operation — holds one line:
 
 ```text
-DREAM <window>[ (in progress)]: approved <letter> → <full ID> (filed | <what changed>), …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>", …]
+DREAM <window>[ (in progress)]: approved <letter> → <full ID> (filed | <what changed>), …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>"[ answering "<the text>"], …]
 ```
 
 - **After every approved write in § 4**, and every answer that makes the run
@@ -161,7 +161,9 @@ DREAM <window>[ (in progress)]: approved <letter> → <full ID> (filed | <what c
 
 `run state` is for a dream a coordinator launched: one entry per fact in the
 `pickup-epic` run state that an answer made wrong — an item no longer to
-launch, an order, a deadline. Left out with none, and never carried to the
+launch, an order, a deadline. `answering` is for words that only pick or
+agree (`pickup-epic` § Crediting the user), with the item's Do line or the
+question they answer. Left out with none, and never carried to the
 next dream's record.
 
 **Launched over a window whose record is in progress**, the previous run

@@ -393,20 +393,20 @@ claude --bg -n pickup-<item> --permission-mode <this session's mode> \
   "/pickup-task <item> — coordinated by \"<this session's name>\""
 ```
 
-Every session this skill launches runs this command, except a dream's (§
-Dream) — never a freeform prompt, which gets none of `pickup-task`'s review,
+Every session this skill launches runs this command, except a dream's
+(§ Dream) — never a freeform prompt, which gets none of `pickup-task`'s review,
 triage, messages or landing flow. Work with no item, such as a change in
 another repo, gets one first: file it in the named epic's tree, under the
-parent the tracker skill's filing rule gives, shovel-ready by `pickup-task` §
-2, its scope credited as § Crediting the user says, and launch it by that ID.
+parent the tracker skill's filing rule gives, shovel-ready by `pickup-task`
+§ 2, its scope credited as § Crediting the user says, and launch it by that ID.
 An item whose work is in another repo launches from that repo's main checkout
 with ` — tracker in <this repo's main checkout>` appended to its prompt; every
 git and `gh` step for it — lanes, review check, landing — runs from that
 checkout, and its landing is followed by that repo's own post-landing step in
 place of this project's: the one its `*-pr-cleanup` extension names
 (`pr-cleanup` § Landing a PR says where to find it), or none when it has no
-such extension. An item preflight wrote an `UNRESOLVED` note on gets ` —
-UNRESOLVED in notes` appended after any ` — tracker in` and ` — stacked on`
+such extension. An item preflight wrote an `UNRESOLVED` note on gets
+` — UNRESOLVED in notes` appended after any ` — tracker in` and ` — stacked on`
 suffixes (§ Stacks) and before ` — resume from handoff`.
 
 A hibernated item (§ Hand-off) keeps its claim and was preflighted at its

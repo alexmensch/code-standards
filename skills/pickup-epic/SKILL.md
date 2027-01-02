@@ -319,7 +319,8 @@ user itself.
   entry reading `design session — asked`, then `yes` or `no`:
   - **Yes** → it launches marked as one (§ 5), the yes covering a relaunch
     from its handoff. The decisions it is to settle are its work, not gaps to
-    note, and the readiness check does not apply.
+    note. It touches no file, so neither the readiness nor the lane check
+    applies.
   - **No** → it stays held until the user says otherwise, or the item no
     longer needs one.
 - **Unrecorded dependency** — ask whether to record it, naming both items

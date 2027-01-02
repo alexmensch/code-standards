@@ -1107,6 +1107,10 @@ Checked: main at abc
   check "dream: another repo is one repo in any letter case" \
     '[[ "$(digest tools#62 Tools#62 ME/tools#62)" == *"1 PRs tools#62..tools#62"* \
       && "$(in_section "Hot files" "$(digest tools#62 Tools#63 tools#64)" | xargs)" = "3 tools:README.md" ]]'
+  printf '#!/bin/sh\necho "no such repository" >&2; exit 1\n' > "$DS/gh-fails"; chmod +x "$DS/gh-fails"
+  mkdir -p "$DS/failbin" && mv "$DS/gh-fails" "$DS/failbin/gh"
+  check "dream: a gh failure prints gh's own reason, no traceback" \
+    '[ "$(cd "$repo" && PATH="$DS/failbin:$PATH" python3 -I "$dream/digest.py" --tickets "$DS/d/tickets.json" 1 2>&1)" = "gh pr view failed: no such repository" ]'
   for bad in tools# tools62 '#' /tools#62 a/b/c#62 tools#62x tools#62..64; do
     check "dream: $bad in a list is a usage error" '[[ "$(digest 1 "$bad")" == usage:* ]]'
   done

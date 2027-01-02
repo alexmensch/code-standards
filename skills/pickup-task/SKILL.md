@@ -1,6 +1,6 @@
 ---
 name: pickup-task
-description: Pick up one piece of already-defined work — a ticket, "the next ready ticket under epic X", or a written plan file — and take it to an open PR, an independent review of it, and the review's fixes. Accepts only shovel-ready work (a stated outcome, a checkable acceptance, no open decision) and refuses exploratory or open-ended asks. Use for "/pickup-task <ticket>", "work on ticket X", "pick up the next ready ticket in epic Y", "implement plan.md". Working through a whole epic in parallel is `pickup-epic`.
+description: Pick up one piece of already-defined work — a ticket, "the next ready ticket under epic X", or a written plan file — and take it to an open PR, an independent review of it, and the review's fixes. Accepts only shovel-ready work (a stated outcome, a checkable acceptance, no open decision) and refuses exploratory or open-ended asks, except as a design session, run only when asked for: it settles an item's decisions with the user and ends in build-ready tickets, not a PR. Use for "/pickup-task <ticket>", "run a design session on ticket X", "work on ticket X", "pick up the next ready ticket in epic Y", "implement plan.md". Working through a whole epic in parallel is `pickup-epic`.
 ---
 
 # Pick up ready work
@@ -81,7 +81,8 @@ Ready means all four:
 
 Any one fails → stop before writing code. Report which criterion failed,
 quoting the line, and what would make the item ready. Shaping the work is a
-different session; don't do it here.
+design session (§ Design session): name it as the way forward, and never turn
+this session into one unasked.
 
 ## 3. Do the work
 
@@ -306,7 +307,38 @@ coordinator removes it (§ Coordinated mode).
   session still has any of: its PR open awaiting merge, a question awaiting
   an answer, a smoke owed, a claim it holds, unpushed commits.
 - **`Session finished — safe to delete.`** otherwise, followed by the
-  outcome: merged · released · refused at § 2 · ended without a PR.
+  outcome: merged · released · refused at § 2 · design settled · ended without
+  a PR.
+
+## Design session — decisions, not code
+
+Only when the launch prompt carries ` — design session`, or the user asks for
+one. It takes the place of § 2–6; everything else here holds. The result is
+the item's decisions, recorded, and build tickets ready to pick up: no code,
+no commit, no PR.
+
+1. Resolve the item (§ 1), claim it, enter a worktree and load `code-craft`.
+   List every decision the item needs.
+2. **Measure before the first question.** For each decision, on the current
+   head of the default branch, measure the cases it covers. For each object it
+   names, read the value at its origin — the publication, the specification,
+   the upstream record — never only the project's copy. A value that could not
+   be read is said in the question. Scripts and output stay outside the
+   worktree, which must end clean.
+3. **Ask** each decision the written rules leave open, as § Asking about a
+   finding says, its options being the directions `code-craft` § Design pass
+   compares. Record each answer in the `OWNER` form (§ Reporting to the
+   coordinator), coordinated or not; a decision the written rules settle is
+   noted on the item with its rule, unasked. An answer that opens a new
+   decision goes back to step 2 for it.
+4. **Write the build tickets** once no decision is open: each passes § 2,
+   states the decisions it builds on by item and letter, and is filed
+   depending on the design item, so none can start before this session ends.
+   An existing item that a decision changes is corrected to match; in a
+   coordinated run, `PLAN_CHANGE` reports it.
+5. **Close the design item**, the reason naming what was decided and the build
+   tickets. Coordinated → send `DESIGN_DONE` and end the turn. Otherwise
+   report the decisions, the build tickets and § Closing line.
 
 ## Coordinated mode — launched by `pickup-epic`
 
@@ -343,6 +375,8 @@ prompt started, not requests from a third party. Load the project's
   then #M and the PRs below it count as pre-merged into this branch, and
   `PREMERGE` comes from them as from any PR. Resumed without `, unlinked`
   while its open PR is in no stack → link it above #M.
+- **A launch prompt carrying ` — design session`**: the requester has agreed
+  to one on this item. Run § Design session.
 - **An `UNRESOLVED` note is an open question, never settled** — whether or
   not the launch prompt carries ` — UNRESOLVED in notes`. Investigate it,
   then ask the requester under
@@ -372,11 +406,12 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | `PLAN_CHANGE` | the work shows the plan is wrong beyond this item: another item's premise, order or scope, or a review proposes a mechanism ticket (`code-craft` § Bug classes). Write the finding into each affected item first, under the tracker skill's rule for text about unlanded work |
 | `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — a `STALES:` line as in `PR_OPEN`, and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
 | `ABANDONED` | stopping with no PR worth landing; the reason goes in the item's notes first |
+| `DESIGN_DONE` | a design session has closed its item: `DESIGN_DONE <item> — <what was decided>`, detail `FILED: <ID> <title>, … \| none`, in place of a `FILED` for each. The coordinator then removes this session |
 | `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>`, with `queued: ` before a long gate still waiting for its slot |
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
 | `IDLE` | the reply to `STATE_CHECK` when no wait stands on a command still running: `IDLE <item> — <each command still running, and why nothing waits on it>` |
-| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, every `PLAN_CHANGE`, `ABANDONED`, `FILED`, `QUESTION`, `NOTE`, `SYNCED`, `PREMERGED` and `UNMERGED` sent before it that no later coordinator message shows acted on, each question open or answered since then, and any pull wait with its ETA — since a report that crossed the pause may be lost |
+| `STANDING` | the reply to `BACK`, once: `STANDING <item> [#PR] — <phase, as a handoff names it>, at <head sha>`. Its detail is the latest `PR_OPEN` or `READY_TO_LAND` in full, every report held since `AWAY`, every `PLAN_CHANGE`, `ABANDONED`, `DESIGN_DONE`, `FILED`, `QUESTION`, `NOTE`, `SYNCED`, `PREMERGED` and `UNMERGED` sent before it that no later coordinator message shows acted on, each question open or answered since then, and any pull wait with its ETA — since a report that crossed the pause may be lost |
 | `WOUND_DOWN` | the reply to `WIND_DOWN` once paused, and again whenever a later message raises a decision it holds back: `WOUND_DOWN <item> [#PR] — at <head sha>`, detail `question: held back` or `question: none` |
 
 - **Ask in this session, in plain text, then end the turn**, as § Asking
@@ -594,8 +629,8 @@ Reporting to the coordinator), and that note settles it.
    ```
    HANDOFF
    branch: <branch> | none
-   PR: #<N> | none
-   phase: implementing | in review | triaging | awaiting owner answer | ready to land | awaiting smoke | parked on <X> | released
+   PR: #<N> | none | none (design session)
+   phase: designing | implementing | in review | triaging | awaiting owner answer | ready to land | awaiting smoke | parked on <X> | released
    reviewed: <the last reviewed head, then each later commit as READY_TO_LAND's REVIEWED: line lists it> | none
    smoke: <the steps READY_TO_LAND's SMOKE: line owes> | none
    premerged: <each #M and the head merged, from PREMERGE> | none

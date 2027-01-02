@@ -563,6 +563,28 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    `REVIEWED:` is a prefix of → tell the worker to run `pickup-task` § 4 and
    § 5 again, and ask nothing yet.
 
+   **Then the trial merge**, when the `*-pickup-epic` extension of the repo
+   the PR is in names whole-tree checks for it — ones that need no build and
+   finish in seconds; none named → no trial. Two PRs can each pass such a
+   check and fail it together. From the main checkout, `<M>` being each
+   approved, unlanded PR that § Queue order puts ahead of this one, in
+   landing order:
+
+   ```bash
+   git fetch -q origin && git fetch -q origin pull/<M>/head...
+   bash <pickup-task's folder>/scripts/trial-merge.sh <h> origin/<main> <each M's headRefOid>... -- <the check command>
+   ```
+
+   - Exit 1 → ask nothing yet: `LANDING_FIX #N failed trial merge`, with that
+     command and its output. The worker's next `READY_TO_LAND` runs this step
+     again. For one of the user's own items, tell the user instead.
+   - `not checked: <file>` → a conflict left that file out: the question
+     names it as not checked.
+   - Exit 2 → the question says the trial did not run, and why.
+
+   Never repeat it because a PR ahead moved or a new one was approved ahead:
+   the gates at `SYNC` cover that.
+
    **Recording the approval is one step**: write it into the run state,
    then run § Pre-merge for that PR, which sends or withholds each
    `PREMERGE`, before anything else.

@@ -14,7 +14,8 @@ test.sh                     behavioural tests for all three, plus the bundle's s
                             loader-substituted text and unclosed fences (the repo's skills/, or installed
                             copies carrying the installed-copy notice), pickup-task's
                             scripts/sync-base.sh on each lane history and
-                            scripts/sync-only.sh on each kind of head move, pickup-epic's
+                            scripts/sync-only.sh on each kind of head move and
+                            scripts/trial-merge.sh on branches that fit and do not, pickup-epic's
                             scripts/unnamed-tickets.sh and
                             scripts/run-state-check.sh, pr-cleanup's
                             scripts/watch.sh and scripts/stack-pins.sh against a stubbed gh,

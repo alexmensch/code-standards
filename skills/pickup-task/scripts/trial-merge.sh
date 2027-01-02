@@ -32,8 +32,12 @@ trap 'git worktree remove --force "$wt" 2>/dev/null || rm -rf "$wt"' EXIT
 trap 'exit 2' HUP INT TERM
 quiet_git worktree add -q --detach "$wt" "$at" || exit 2
 
+# merge-tree also lists names it invents (a file against a folder) or quotes; those cannot be restored.
+held() { local r; for r in "${refs[@]}"; do git cat-file -e "$r:$1" 2>/dev/null && return; done; return 1; }
+
 while IFS= read -r f; do
   [ -n "$f" ] || continue
+  held "$f" || { echo "a conflict on no path a branch holds: $f" >&2; exit 2; }
   if git cat-file -e "$head:$f" 2>/dev/null; then
     quiet_git -C "$wt" --literal-pathspecs checkout -q "$head" -- "$f" || exit 2
   else

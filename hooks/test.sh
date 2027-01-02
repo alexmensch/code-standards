@@ -685,6 +685,8 @@ h_trial_conflict() { h_trial_over; on A; put a="$(lines 11 19)" b="$1"; on lane;
 h_trial_conflict_fits() { h_trial_conflict 1; }
 h_trial_conflict_over() { h_trial_conflict "$(lines 1 8)"; }
 h_trial_hook() { h_trial_conflict_fits; printf '#!/bin/sh\ntouch "%s/hook-ran"\n' "$repo" > "$repo/.git/hooks/post-checkout"; chmod +x "$repo/.git/hooks/post-checkout"; }
+h_trial_quoted() { h_trial_fits; on A; put 'q"q=1'; on lane; put 'q"q=2'; }
+h_trial_folder() { h_trial_fits; on A; mkdir "$repo/p"; put p/q=1; on lane; put p=1; }
 h_trial_gone() { h_trial_fits; on A; put "b [é]=$(lines 1 8)"; on main; put "b [é]=m"; on lane; }
 
 if [ -n "$pickup_task" ]; then
@@ -717,6 +719,8 @@ exit 0" ]'
   check "trial-merge: a check that cannot start is an error, not a failure" '[ "$(trial h_trial_fits "exit 127")" = "exit 2" ]'
   check "trial-merge: no project hook runs" '[ "$(trial h_trial_hook)" = "not checked: a
 exit 0" ]'
+  check "trial-merge: a conflict on a name git quotes is an error" '[ "$(trial h_trial_quoted)" = "exit 2" ]'
+  check "trial-merge: a file against a folder is an error" '[ "$(trial h_trial_folder)" = "exit 2" ]'
   check "trial-merge: an unknown head is an error" \
     '(cd "$REPOS/trial" && bash "$pickup_task/trial-merge.sh" deadbeef main -- true 2>/dev/null); [ $? -eq 2 ]'
 else

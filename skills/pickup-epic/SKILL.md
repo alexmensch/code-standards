@@ -201,8 +201,9 @@ The headings, each with what goes under it — what exists nowhere else:
   launch until the user says it is done, and each `PLAN_CHANGE` that arrived
   meanwhile, which waits for its end (§ Dream);
 - `## Landing in progress` — the PR or stack, and its step;
-- `## Post-landing` — for each repo landed in that has a post-landing step,
-  the last commit of its main that step ran on.
+- `## Post-landing` — one line per repo landed in that has a post-landing
+  step: its main checkout, the landed commit the step is owed on, and the
+  last commit it finished on, or `none yet`.
 
 ## The coordinator field
 
@@ -669,7 +670,8 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
    dream, each queued PR its `STALES:` line covers marked `gate staled` until
-   that PR's next `SYNCED` or `PREMERGED`, and its items' entries deleted; start the
+   that PR's next `SYNCED` or `PREMERGED`, its items' entries deleted, and
+   in the same write the landed commit owed under `## Post-landing`; start the
    post-landing step of the repo the PR landed in (§ 5), from that repo's
    main checkout on its new main, with `run_in_background`, so its exit
    re-invokes this session, then § 1. One still queued is stopped when a
@@ -1358,8 +1360,9 @@ Otherwise:
   instructions`: this resume meets it;
 - subscribe to each live worker's idle notice once;
 - clear any `usage unwatched` mark, then start the watchers (§ Watchers);
-- a post-landing step may have been cut off, in any repo listed under
-  `## Post-landing` or `## Other repos` → run it before any launch;
+- a post-landing step may have been cut off: each `## Post-landing` line
+  whose owed and finished commits differ → run that repo's step before any
+  launch;
 - the run state is marked `USAGE PAUSE` → nothing more here: `reset`
   (§ Usage limits), which the reset timer prints within a minute once its
   time has passed, carries on in place of the rest of this list;

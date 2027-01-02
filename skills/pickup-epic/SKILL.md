@@ -618,7 +618,7 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
 3. **Arm the merge here, never in the subagent** — this session holds the
    user's approval and the review check. A stack, which cannot be armed,
    pins its heads here instead (§ Stacks). From the main checkout, re-run
-   step 1's check with `h` the PR's current `headRefOid`; it fails → as in
+   step 1's review check with `h` the PR's current `headRefOid`; it fails → as in
    step 1. Then `pr-cleanup` § Review threads' checks — a thread line → arm
    nothing; `LANDING_FIX #N <threads>` as for step 4's failed check; the
    branch rule not `true` → ask the user, as for any deviation. Then its

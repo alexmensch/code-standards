@@ -418,6 +418,97 @@ bundle_scripts() {
   done <<< "$bodies"
 }
 
+sync_source="$HERE/../scripts/sync-installed.py"
+if [ -f "$sync_source" ]; then
+  SI="$STATE/sync-installed"; BUNDLE="$SI/bundle"; INSTALL="$SI/home/.claude"
+  mkdir -p "$BUNDLE/scripts" "$BUNDLE/hooks" "$BUNDLE/skills/one/scripts" "$BUNDLE/skills/skipped" "$INSTALL"
+  BUNDLE="$(cd "$BUNDLE" && pwd -P)"
+  cp "$sync_source" "$BUNDLE/scripts/"
+  bundle_git() { git -C "$BUNDLE" -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@"; }
+  bundle_commit() { bundle_git add -A && bundle_git commit -qm "$1" && bundle_git rev-parse --short HEAD; }
+  one_notice="<!-- Installed copy of code-standards skills/one/SKILL.md, from $BUNDLE. Never edit it here: change it there, open a PR, then sync with UPDATE.md. -->"
+  git init -q -b main "$BUNDLE"
+  printf -- '---\nname: one\n---\n\n# One\n' > "$BUNDLE/skills/one/SKILL.md"
+  echo 'echo 1' > "$BUNDLE/skills/one/scripts/run.sh"
+  echo body > "$BUNDLE/skills/skipped/SKILL.md"
+  echo 'echo lib' > "$BUNDLE/hooks/lib.sh"
+  echo docs > "$BUNDLE/hooks/README.md"
+  echo '{}' > "$BUNDLE/hooks/settings.snippet.json"
+  echo rule > "$BUNDLE/AGENTS.md.fragment"
+  base=$(bundle_commit base)
+  # fresh_install — the install as it stood at $base, the bundle back at $base.
+  fresh_install() {
+    bundle_git reset -q --hard "$base"
+    rm -rf "$INSTALL" && mkdir -p "$INSTALL/skills/one/scripts" "$INSTALL/hooks/code-standards"
+    printf -- '---\nname: one\n---\n%s\n\n\n# One\n' "$one_notice" > "$INSTALL/skills/one/SKILL.md"
+    cp "$BUNDLE/skills/one/scripts/run.sh" "$INSTALL/skills/one/scripts/"
+    cp "$BUNDLE/hooks/lib.sh" "$INSTALL/hooks/code-standards/"
+    printf '# Mine\n<!-- code-standards:begin version=%s skills=one,skipped:- source=%s -->\nrule\n<!-- code-standards:end -->\n' \
+      "$base" "$BUNDLE" > "$INSTALL/CLAUDE.md"
+  }
+  change_bundle() {
+    printf -- '---\nname: one\n---\n\n# One, changed\n' > "$BUNDLE/skills/one/SKILL.md"
+    echo 'echo new' > "$BUNDLE/skills/one/scripts/new.sh"
+    echo 'echo lib 2' > "$BUNDLE/hooks/lib.sh"
+    echo docs 2 > "$BUNDLE/hooks/README.md"
+    echo body 2 > "$BUNDLE/skills/skipped/SKILL.md"
+  }
+  sync_installed() { HOME="$SI/home" python3 -I "$BUNDLE/scripts/sync-installed.py" "$@" 2>&1; }
+  install_sum() { find "$INSTALL" -type f -exec cksum {} + | sort; }
+  # refuses <reason> — the sync fails for that reason and leaves every installed file as it was.
+  refuses() {
+    local before out
+    before="$(install_sum)"
+    ! out="$(sync_installed --write)" && [[ "$out" == *"nothing written"*"$1"* ]] && [ "$(install_sum)" = "$before" ]
+  }
+
+  fresh_install; change_bundle; new=$(bundle_commit change)
+  before="$(install_sum)"
+  check "sync-installed: without --write it lists the files and writes none" \
+    '[[ "$(sync_installed)" == *"would take $INSTALL/skills/one/SKILL.md"* ]] && [ "$(install_sum)" = "$before" ]'
+  check "sync-installed: a clean sync succeeds" 'sync_installed --write >/dev/null'
+  check "sync-installed: a clean sync takes the skill, its notice kept" \
+    '[ "$(cat "$INSTALL/skills/one/SKILL.md")" = "$(printf -- "---\nname: one\n---\n%s\n\n\n# One, changed" "$one_notice")" ]'
+  check "sync-installed: a clean sync takes a new script, executable, and the hook" \
+    '[ -x "$INSTALL/skills/one/scripts/new.sh" ] && [ "$(cat "$INSTALL/hooks/code-standards/lib.sh")" = "echo lib 2" ]'
+  check "sync-installed: a skipped skill and the hooks' README stay out" \
+    '[ ! -e "$INSTALL/skills/skipped" ] && [ ! -e "$INSTALL/hooks/code-standards/README.md" ]'
+  check "sync-installed: the marker names the new version, the rest of the rules file untouched" \
+    '[ "$(cat "$INSTALL/CLAUDE.md")" = "$(printf "# Mine\n<!-- code-standards:begin version=%s skills=one,skipped:- source=%s -->\nrule\n<!-- code-standards:end -->" "$new" "$BUNDLE")" ]'
+  check "sync-installed: a second run finds nothing to do" '[ "$(sync_installed --write)" = "current at $new" ]'
+
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  cp "$BUNDLE/hooks/lib.sh" "$INSTALL/hooks/code-standards/"
+  check "sync-installed: a sync cut off midway finishes on the next run" \
+    'sync_installed --write >/dev/null && [[ "$(sync_installed)" == "current at"* ]]'
+
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  echo mine >> "$INSTALL/hooks/code-standards/lib.sh"
+  check "sync-installed: a local edit to a script is refused, nothing written" 'refuses "local edit: $INSTALL/hooks/code-standards/lib.sh"'
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  echo mine >> "$INSTALL/skills/one/SKILL.md"
+  check "sync-installed: a local edit to a skill is refused, nothing written" 'refuses "local edit: $INSTALL/skills/one/SKILL.md"'
+
+  fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
+  check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'
+  fresh_install; change_bundle; echo '{"a": 1}' > "$BUNDLE/hooks/settings.snippet.json"; bundle_commit settings >/dev/null
+  check "sync-installed: changed hook settings are refused, nothing written" 'refuses "hook settings changed"'
+  fresh_install; change_bundle; rm "$BUNDLE/skills/one/scripts/run.sh"; bundle_commit removal >/dev/null
+  check "sync-installed: a file removed from the bundle is refused, nothing written" 'refuses "removed from the bundle"'
+  fresh_install; change_bundle; mkdir "$BUNDLE/skills/two"; echo body > "$BUNDLE/skills/two/SKILL.md"; bundle_commit two >/dev/null
+  check "sync-installed: a skill the marker does not list is refused, nothing written" 'refuses "skill not in the marker"'
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  sed "s/skills=one,/skills=one:acme-one,/" "$INSTALL/CLAUDE.md" > "$SI/rules" && cp "$SI/rules" "$INSTALL/CLAUDE.md"
+  check "sync-installed: a renamed skill is refused, nothing written" 'refuses "renamed skills: one as acme-one"'
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  sed "s/ source=.* -->/ source=\/elsewhere -->/" "$INSTALL/CLAUDE.md" > "$SI/rules" && cp "$SI/rules" "$INSTALL/CLAUDE.md"
+  before="$(install_sum)"
+  check "sync-installed: an install from another checkout is refused, nothing written" \
+    '[[ "$(sync_installed --write)" == *"installed from /elsewhere"* ]] && [ "$(install_sum)" = "$before" ]'
+else
+  echo "skip sync-installed: the script stays in the bundle's repo"
+fi
+
 pickup_task="$(bundle_scripts pickup-task)"
 sync_base="${pickup_task:+$pickup_task/sync-base.sh}"
 if [ -n "$sync_base" ]; then

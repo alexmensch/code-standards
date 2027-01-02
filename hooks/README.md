@@ -16,8 +16,9 @@ test.sh                     behavioural tests for all three, plus the bundle's s
                             scripts/sync-base.sh on each lane history and
                             scripts/sync-only.sh on each kind of head move, pickup-epic's
                             scripts/unnamed-tickets.sh and
-                            scripts/run-state-check.sh, and pr-cleanup's
-                            scripts/watch.sh and scripts/stack-pins.sh against a stubbed gh:
+                            scripts/run-state-check.sh, pr-cleanup's
+                            scripts/watch.sh and scripts/stack-pins.sh against a stubbed gh,
+                            and, from the repo only, scripts/sync-installed.py:
                             bash test.sh
 ```
 
@@ -91,8 +92,8 @@ with `UPDATE.md`. It finds the rules file from its own location: the scope
 folder two levels up (`~/.claude` or `<repo>/.claude`), then `CLAUDE.md` in
 it, or `CLAUDE.md` / `AGENTS.md` beside it.
 
-**Syncing.** `INSTALL.md` and `UPDATE.md` write installed copies, so they hold
-the guard open with a `.sync-in-progress` file in this folder, and remove it
+**Syncing.** An agent following `INSTALL.md` or `UPDATE.md` by hand writes
+installed copies with its own tools, so it holds the guard open with a `.sync-in-progress` file in this folder, and removes it
 when done. The file is not per session: while it is under 15 minutes old,
 every session's edits pass. An older one is ignored, so an abandoned sync
 re-arms the guard by itself.

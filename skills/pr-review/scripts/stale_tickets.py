@@ -18,8 +18,11 @@ REQUIRED_FIELDS = ("id", "issue_type", "priority", "status", "created_at", "titl
 TEXT_FIELDS = ("title", "description", "design", "acceptance_criteria", "notes")
 
 
-def sh(*args, check=True):
-    return subprocess.run(args, capture_output=True, text=True, check=check).stdout
+def sh(*args):
+    done = subprocess.run(args, capture_output=True, text=True)
+    if done.returncode:
+        raise SystemExit(f"{' '.join(args[:3])} failed: {done.stderr.strip()}")
+    return done.stdout
 
 
 def when(stamp):

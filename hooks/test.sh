@@ -671,6 +671,55 @@ else
   echo "skip sync-only: pickup-task is not installed"
 fi
 
+# Every history's check is a cap of 7 lines on each file; lane is the PR, main the default branch, A an approved PR ahead.
+lines() { seq "$1" "$2"; }
+h_trial() {
+  new_repo trial; put a="$(lines 1 5)"
+  branch lane; put a="$1$(lines 1 5)"
+  branch A main; put a="$(lines 1 5)$2"; on lane
+}
+h_trial_over() { h_trial $'x\ny\n' $'\nz'; }
+h_trial_fits() { h_trial $'x\n' $'\nz'; }
+h_trial_main() { h_trial_over; on main; merge A; g branch -qf A lane; on lane; }
+h_trial_conflict() { h_trial_over; on A; put a="$(lines 11 19)" b="$1"; on lane; }
+h_trial_conflict_fits() { h_trial_conflict 1; }
+h_trial_conflict_over() { h_trial_conflict "$(lines 1 8)"; }
+h_trial_gone() { h_trial_fits; on A; put "b [é]=$(lines 1 8)"; on main; put "b [é]=m"; on lane; }
+
+if [ -n "$pickup_task" ]; then
+  # trial <history> [<check>] — what the trial prints, its exit, and "changed" when it left anything behind.
+  trial() (
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    rm -rf "$REPOS"
+    "$1" >/dev/null 2>&1
+    left() { git worktree list; git for-each-ref; git status --porcelain --ignored; find . -path ./.git -prune -o -type f -exec cksum {} +; }
+    cd "$repo" && before=$(left)
+    cap='for f in *; do [ "$(wc -l < "$f")" -le 7 ] || { echo "over: $f"; r=1; }; done; exit ${r:-0}'
+    bash "$pickup_task/trial-merge.sh" lane main A -- bash -c "${2:-$cap}" 2>/dev/null
+    echo "exit $?"
+    [ "$(left)" = "$before" ] || echo changed
+  )
+  check "trial-merge: two branches that fit alone and not together fail" '[ "$(trial h_trial_over)" = "over: a
+exit 1" ]'
+  check "trial-merge: each of them passes alone" \
+    '[ "$(cd "$REPOS/trial" && for r in lane A; do git show "$r:a" | wc -l; done | xargs)" = "7 6" ]'
+  check "trial-merge: two that fit together pass" '[ "$(trial h_trial_fits)" = "exit 0" ]'
+  check "trial-merge: the default branch counts too" '[ "$(trial h_trial_main)" = "over: a
+exit 1" ]'
+  check "trial-merge: a conflicting file is named and left out" '[ "$(trial h_trial_conflict_fits)" = "not checked: a
+exit 0" ]'
+  check "trial-merge: the files beside it are still checked" '[ "$(trial h_trial_conflict_over)" = "not checked: a
+over: b
+exit 1" ]'
+  check "trial-merge: a conflicting file the PR lacks is left out" '[ "$(trial h_trial_gone)" = "not checked: b [é]
+exit 0" ]'
+  check "trial-merge: a check that cannot start is an error, not a failure" '[ "$(trial h_trial_fits "exit 127")" = "exit 2" ]'
+  check "trial-merge: an unknown head is an error" \
+    '(cd "$REPOS/trial" && bash "$pickup_task/trial-merge.sh" deadbeef main -- true 2>/dev/null); [ $? -eq 2 ]'
+else
+  echo "skip trial-merge: pickup-task is not installed"
+fi
+
 pr_cleanup="$(bundle_scripts pr-cleanup)"
 if [ -n "$pr_cleanup" ]; then
   WS="$STATE/watch"

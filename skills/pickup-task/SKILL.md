@@ -332,10 +332,13 @@ no commit, no PR.
    noted on the item with its rule, unasked. An answer that opens a new
    decision goes back to step 2 for it.
 4. **Write the build tickets** once no decision is open: each passes § 2,
-   states the decisions it builds on by item and letter, and is filed
-   depending on the design item, so none can start before this session ends.
-   An existing item that a decision changes is corrected to match; in a
-   coordinated run, `PLAN_CHANGE` reports it.
+   states the decisions it builds on by item and letter, and depends on the
+   design item, so none can start before this session ends. Go through every
+   open item already waiting on the design item first: one that is the build
+   work is rewritten as the build ticket, never filed again; one that needs a
+   build ticket landed first gets that dependency; one the decisions make
+   unnecessary is closed with the reason. Any other item a decision changes is
+   corrected to match.
 5. **Close the design item**, the reason naming what was decided and the build
    tickets. Coordinated → send `DESIGN_DONE` and end the turn. Otherwise
    report the decisions, the build tickets and § Closing line.
@@ -406,7 +409,7 @@ First line `<KIND> <item> [#PR] — <one line>`, detail below it.
 | `PLAN_CHANGE` | the work shows the plan is wrong beyond this item: another item's premise, order or scope, or a review proposes a mechanism ticket (`code-craft` § Bug classes). Write the finding into each affected item first, under the tracker skill's rule for text about unlanded work |
 | `READY_TO_LAND` | § 6 is reached with no question open, no unresolved review thread (§ 5) and every precondition met. Its detail always carries a `SMOKE:` line — the manual steps owed, or `none (why)` (§ 3) — a `STALES:` line as in `PR_OPEN`, and a `REVIEWED: <sha>` line, the last reviewed head, followed by each later commit with its finding number, `thread <link>`, `CI`, or `sync` |
 | `ABANDONED` | stopping with no PR worth landing; the reason goes in the item's notes first |
-| `DESIGN_DONE` | a design session has closed its item: `DESIGN_DONE <item> — <what was decided>`, detail `FILED: <ID> <title>, … \| none`, in place of a `FILED` for each. The coordinator then removes this session |
+| `DESIGN_DONE` | a design session has closed its item: `DESIGN_DONE <item> — <what was decided>`, detail `FILED: <ID> <title>, … \| none` and `CHANGED: <ID> (<what changed>), … \| none`, in place of a `FILED` or `PLAN_CHANGE` for what the requester settled here. The coordinator then removes this session |
 | `PULL_WAIT` | the turn is about to end on a background command — a data pull, a build — whatever its length, started with `run_in_background` so its exit re-invokes this session: `PULL_WAIT <item> — <what is running>, ETA <time>`, with `queued: ` before a long gate still waiting for its slot |
 | `PULL_ETA` | the reply to `PULL_PING`: while the command runs, `PULL_ETA <item> — ETA <time>`; awaiting smoke with none running, `PULL_ETA <item> — awaiting smoke` |
 | `PULL_DONE` | the command has exited or been stopped, whatever its result |
@@ -459,7 +462,7 @@ stales; with none, they are the full test suite and any build it needs.
 
 ### Messages from the coordinator
 
-- **`NOTE <item> — the dream changed this item: <what>`** → re-read the
+- **`NOTE <item> — the dream | a design session changed this item: <what>`** → re-read the
   item and carry on under it as it now reads. A change that conflicts with
   work already done is a question for the requester (§ Asking about a
   finding).

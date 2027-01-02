@@ -470,7 +470,7 @@ row is acted on as written.
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
 | A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
-| `DESIGN_DONE` | remove its session (§ Removing a worker's session) with § Hand-off's `branch: none` gate, delete the item's run-state entries, and rank the tickets it filed with the rest |
+| `DESIGN_DONE` | remove its session (§ Removing a worker's session) with § Hand-off's `branch: none` gate, delete the item's run-state entries, and rank the tickets it filed and changed with the rest. A changed item a live worker holds → `NOTE <item> — a design session changed this item: <what its CHANGED: line says>`; one hibernated with its PR open → tell the user what changed in it |
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |

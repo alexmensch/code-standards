@@ -1,6 +1,6 @@
 ---
 name: dream
-description: Step back from a window of merged PRs and find what no single session saw — trends, repeated mistakes, inefficiencies, stale context, plan problems — plus direct feedback on the owner's own consistency, kept apart from feedback on the process, as a short lettered report the owner approves by letter. Approved items become tracker edits or new tickets under a standing kaizen (continuous-improvement) epic, each re-checked by the next two dreams. Needs a tracker skill that maps its ticket export, and GitHub. Use for "/dream last <N>", "/dream <A>..<B>", "/dream <PR numbers>", and when `pickup-epic` launches it every 10 landings.
+description: Step back from a window of merged PRs and find what no single session saw — trends, repeated mistakes, inefficiencies, stale context, plan problems — plus direct feedback on the owner's own consistency, kept apart from feedback on the process, as a short lettered report the owner approves by letter. Approved items become tracker edits or new tickets under a standing kaizen (continuous-improvement) epic, each re-checked by the next two dreams. Needs a tracker skill that maps its ticket export, and GitHub. Use for "/dream last <N>", "/dream <A>..<B>", "/dream <PRs>", and when `pickup-epic` launches it every 10 landings.
 ---
 
 # Dream
@@ -19,9 +19,10 @@ none, the run has no kaizen epic: KAIZEN CHECK says `no kaizen epic`, and
 ## 1. The window
 
 The argument is `last <N>`, a range `<A>..<B>` (the merged PRs numbered
-inside it), or PR numbers. `pickup-epic` launches this with the PR numbers
-landed since its previous dream. The window is written as given wherever
-this skill says `<window>`.
+inside it), or a list of PRs: `<N>` in the current repo, `<repo>#<N>` under
+the same owner, `<owner>/<repo>#<N>` under any. `pickup-epic` launches this
+with the PRs landed since its previous dream. The window is written as given
+wherever this skill says `<window>`.
 
 ## 2. The digest
 

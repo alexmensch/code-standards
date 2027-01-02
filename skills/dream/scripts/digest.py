@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Raw cross-PR facts for a window of merged PRs, for a dream pass to read.
 
-Run from the repo root: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)
+Run from the repo root: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <PR>...),
+where <PR> is <N> in the current repo, <repo>#<N> under its owner, or <owner>/<repo>#<N>.
 """
 import argparse
 import collections
@@ -42,7 +43,42 @@ RECORD_KEY = "dream_record"
 IN_PROGRESS = re.compile(r"DREAM [^:]*\(in progress\):")
 ROWS_PER_SECTION = 60
 LANDING_GRACE = timedelta(hours=1)
-USAGE = "usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <N>...)"
+PR_ARG = re.compile(r"(?:(?:([\w.-]+)/)?([\w.-]+)#|#)?(\d+)")
+USAGE = ("usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> | <A>..<B> | <PR>...)\n"
+         "       <PR>: <N> in the current repo, <repo>#<N> under its owner, or <owner>/<repo>#<N>")
+
+
+@dataclass(frozen=True)
+class Ref:
+    """A PR: in the current repo when `repo` is None, else in that OWNER/NAME, printed as `shown`."""
+    number: int
+    repo: str = None
+    shown: str = ""
+
+    def __str__(self):
+        return f"{self.shown}#{self.number}"
+
+    def file(self, path):
+        return f"{self.shown}:{path}" if self.repo else path
+
+
+def listed_prs(args):
+    """The Ref each PR_ARG match names, once each; the current repo named in full is still the current repo."""
+    here = (json.loads(sh("gh", "repo", "view", "--json", "nameWithOwner"))["nameWithOwner"]
+            if any(m.group(2) for m in args) else None)
+    refs = []
+    for owner, name, number in (m.groups() for m in args):
+        if not name:
+            refs.append(Ref(int(number)))
+            continue
+        here_owner = here.split("/")[0]
+        owner = owner or here_owner
+        repo = f"{owner}/{name}"
+        if repo.lower() == here.lower():
+            refs.append(Ref(int(number)))
+        else:
+            refs.append(Ref(int(number), repo, name if owner.lower() == here_owner.lower() else repo))
+    return list(dict.fromkeys(refs))
 
 
 def merged_prs(fields, limit, *search):
@@ -56,32 +92,33 @@ def cut_short():
 
 
 def window(spec):
-    """The window's PR numbers from `last N`, `A..B` or a list of numbers."""
+    """The window's PRs from `last N`, `A..B` or a list."""
     if len(spec) == 2 and spec[0] == "last" and spec[1].isdigit() and int(spec[1]) > 0:
         n = int(spec[1])
         merged, whole = merged_prs("number,mergedAt,updatedAt", max(100, 5 * n), "--search", "sort:updated-desc")
         latest = sorted(merged, key=lambda p: p["mergedAt"])[-n:]
         if not whole and (len(latest) < n or min(p["updatedAt"] for p in merged) > latest[0]["mergedAt"]):
             cut_short()
-        return [p["number"] for p in latest]
+        return [Ref(p["number"]) for p in latest]
     if len(spec) == 1 and (m := re.fullmatch(r"#?(\d+)\.\.#?(\d+)", spec[0])):
         lo, hi = int(m.group(1)), int(m.group(2))
         merged, whole = merged_prs("number", 1000)
         if not whole and min(p["number"] for p in merged) > lo:
             cut_short()
-        return [p["number"] for p in merged if lo <= p["number"] <= hi]
-    if spec and all(re.fullmatch(r"#?\d+", a) for a in spec):
-        return [int(a.lstrip("#")) for a in spec]
+        return [Ref(p["number"]) for p in merged if lo <= p["number"] <= hi]
+    args = [PR_ARG.fullmatch(a) for a in spec]
+    if args and all(args):
+        return listed_prs(args)
     raise SystemExit(USAGE)
 
 
-def load_prs(nums):
-    prs = [json.loads(sh("gh", "pr", "view", str(n), "--json",
-                         "number,title,body,additions,deletions,files,mergedAt,mergeCommit"))
-           for n in nums]
-    unmerged = [p["number"] for p in prs if not p.get("mergedAt")]
+def load_prs(refs):
+    prs = [{"ref": r, **json.loads(sh("gh", "pr", "view", str(r.number), *(("--repo", r.repo) if r.repo else ()),
+                                      "--json", "title,body,additions,deletions,files,mergedAt,mergeCommit"))}
+           for r in refs]
+    unmerged = [str(p["ref"]) for p in prs if not p.get("mergedAt")]
     if unmerged:
-        raise SystemExit(f"not merged: {' '.join(f'#{n}' for n in unmerged)}")
+        raise SystemExit(f"not merged: {' '.join(unmerged)}")
     for p in prs:
         p["mergedAt"] = when(p["mergedAt"])
     return sorted(prs, key=lambda p: p["mergedAt"])
@@ -186,12 +223,13 @@ class Window:
 
 def prs_section(w):
     return "PRs (merge order): number, +/-, files, title", [
-        f"#{p['number']} +{p['additions']}/-{p['deletions']} {len({f['path'] for f in p['files']})}f "
+        f"{p['ref']} +{p['additions']}/-{p['deletions']} {len({f['path'] for f in p['files']})}f "
         f"{p['title'][:120]}" for p in w.prs]
 
 
 def hot_files_section(w):
-    filecount = collections.Counter(path for p in w.prs for path in {f["path"] for f in p["files"]})
+    filecount = collections.Counter(
+        p["ref"].file(path) for p in w.prs for path in {f["path"] for f in p["files"]})
     hot_min = max(3, round(len(w.prs) * 0.3))
     return f"Hot files (touched by >= {hot_min} PRs)", [
         f"{c} {path}" for path, c in sorted(filecount.items(), key=lambda kv: (-kv[1], kv[0])) if c >= hot_min]
@@ -268,8 +306,12 @@ def inversions_section(w):
 
 
 def retired_section(w):
-    oids = [(p.get("mergeCommit") or {}).get("oid") for p in (w.prs[0], w.prs[-1])]
-    title = "Retired vocabulary: backticked terms removed from *.md, absent from the tree at window end"
+    title = ("Retired vocabulary, the current repo's PRs only: backticked terms removed from *.md, "
+             "absent from the tree at its last merge in the window")
+    local = [p for p in w.prs if not p["ref"].repo]
+    if not local:
+        return f"{title}: skipped, the window has none", []
+    oids = [(p.get("mergeCommit") or {}).get("oid") for p in (local[0], local[-1])]
     if not all(oids):
         return f"{title}: skipped, a PR has no merge commit", []
     if not have_commits(*oids):
@@ -281,7 +323,7 @@ def retired_section(w):
 
 def followups_section(w):
     return "PR follow-ups sections", [
-        f"#{p['number']}: {squash(m.group(1))[:500]}"
+        f"{p['ref']}: {squash(m.group(1))[:500]}"
         for p in w.prs if (m := FOLLOWUPS.search(p.get("body") or ""))]
 
 
@@ -311,13 +353,13 @@ SECTIONS = [
 ]
 
 
-def digest(nums, tickets_path, kaizen=None):
-    prs = load_prs(nums)
+def digest(refs, tickets_path, kaizen=None):
+    prs = load_prs(refs)
     tickets = load_tickets(tickets_path)
     if kaizen and kaizen not in tickets:
         raise SystemExit(f"kaizen epic {kaizen} not found")
     w = Window(prs, tickets, prs[0]["mergedAt"], prs[-1]["mergedAt"])
-    out = [f"# Dream digest: {len(prs)} PRs #{prs[0]['number']}..#{prs[-1]['number']}, "
+    out = [f"# Dream digest: {len(prs)} PRs {prs[0]['ref']}..{prs[-1]['ref']}, "
            f"window {w.start:%Y-%m-%d %H:%M} .. {w.end:%Y-%m-%d %H:%M}",
            f"Ticket state is as of window end plus {LANDING_GRACE}, so closes at landing count; "
            f"priority is current. Each section stops at {ROWS_PER_SECTION} rows."]
@@ -337,10 +379,10 @@ def main():
     ap.add_argument("--kaizen")
     ap.add_argument("window", nargs="*")
     args = ap.parse_args()
-    nums = window(args.window)
-    if not nums:
+    refs = window(args.window)
+    if not refs:
         raise SystemExit("no merged PRs in that window")
-    print(digest(nums, args.tickets, args.kaizen))
+    print(digest(refs, args.tickets, args.kaizen))
 
 
 if __name__ == "__main__":

@@ -321,7 +321,8 @@ the item's decisions, recorded, and build tickets ready to pick up: no code,
 no commit, no PR.
 
 1. Resolve the item (§ 1), claim it, enter a worktree and load `code-craft`.
-   List every decision the item needs.
+   List every decision the item needs, each with the next letter unused in the
+   item's notes: its question, its `OWNER` note and the build tickets use it.
 2. **Measure before the first question.** For each decision, on the current
    head of the default branch, measure the cases it covers. For each object it
    names, read the value at its origin — the publication, the specification,

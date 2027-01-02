@@ -1,6 +1,6 @@
 ---
 name: pickup-epic
-description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night") or to clear this session while the workers carry on ("pause coordination", "reset the coordinator"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
+description: Work through an already-planned epic — or an epic of epics — with several `pickup-task` sessions in parallel, driven from one coordinating session. Keeps a just-in-time queue over the epic's dependency graph, preflights each item right before it starts, offers a design session for one that is not well defined, keeps sessions off each other's files, lands one PR at a time with the user's approval for each, and replans on every report from a worker; hibernates idle workers before their prompt cache expires, or the whole run into durable state, and resumes it with fresh sessions. Claude Code only. Use for "/pickup-epic <epic>" with or without free text, "work through epic X", "run epic X in parallel", and any plain-language request to wind the run down so it can resume later ("hibernate", "I'm stepping away", "pause for the night") or to clear this session while the workers carry on ("pause coordination", "reset the coordinator"). Several epics in one run is `pickup-epics`; one item at a time is `pickup-task`.
 ---
 
 # Coordinate an epic
@@ -30,6 +30,7 @@ on the critical path.
 | Findings and new items filed mid-work | the worker that found them |
 | `UNRESOLVED` notes (§ 3) | the coordinator at preflight |
 | The answer, in an item's notes, to a question this session asked about that item, and scope the user adds to an item (§ Crediting the user) | the coordinator |
+| A design item's answers, build tickets and closing | its design session (`pickup-task` § Design session) |
 | `SAVED_QUESTION` notes | the worker, on `WIND_DOWN`, `HIBERNATE` or `RELEASED` (`pickup-task` § Hand off) |
 | A dream's ticket edits, the tickets it files, its record | the dream session (`dream` § 4–5) |
 | The main checkout, merges, post-landing steps | the coordinator |
@@ -38,8 +39,8 @@ on the critical path.
 Invoking this authorises only the coordinator's rows, for items in the tree under
 the named epic, items the user brings into the run and the kaizen epic's
 open tickets (§ Dream), and: filing an item
-under the named epic for such work that has none (§ 5), launching workers
-and dream sessions (§ Dream),
+under the named epic for such work that has none (§ 5), launching workers —
+a design session only on the user's yes (§ 3) — and dream sessions (§ Dream),
 stopping and removing their sessions (§ Removing a worker's session), and
 sending the coordinator's message kinds. Each merge still needs the user's
 answer for that PR (§ 7).
@@ -304,8 +305,23 @@ user itself.
 **Run-level checks** — each needs only the run's state:
 
 - **Readiness** — `pickup-task` § 2's outcome, acceptance and bounded
-  criteria. One fails → the item does not launch; § 6's fill step names it.
-  An open decision is a gap, not a readiness failure.
+  criteria. Outcome or acceptance fails because the item is not well defined
+  → the next check. Any other failure → the item does not launch; § 6's fill
+  step names it. An open decision is a gap, not a readiness failure.
+- **Design session** — the item needs one when it says so, when its outcome is
+  itself a decision, whatever it calls itself, or when the check above sends
+  it here. An open decision in an item otherwise ready to build is a gap, as
+  above. Never launch one unasked: it works the decisions out with the user
+  and cannot run on its own. Ask, naming the item and why it needs one, and
+  saying the session will need their time. Hold it meanwhile, its `## Holds`
+  entry reading `design session — asked`, then `yes` or `no`:
+  - **Yes** → it launches marked as one (§ 5), the yes covering a relaunch
+    from its handoff. The decisions it is to settle are its work, not gaps to
+    note, and the readiness check does not apply. It measures the default
+    branch, so a blocker counts as satisfied only once landed, and no
+    `PREMERGE` is owed it.
+  - **No** → it stays held until the user says otherwise, or the item no
+    longer needs one.
 - **Unrecorded dependency** — ask whether to record it, naming both items
   and what this one uses from the other, with no recommended option. Read
   both items in full first — through a subagent when there are many.
@@ -405,15 +421,17 @@ git and `gh` step for it — lanes, review check, landing — runs from that
 checkout, and its landing is followed by that repo's own post-landing step in
 place of this project's: the one its `*-pr-cleanup` extension names
 (`pr-cleanup` § Landing a PR says where to find it), or none when it has no
-such extension. An item preflight wrote an `UNRESOLVED` note on gets
-` — UNRESOLVED in notes` appended after any ` — tracker in` and ` — stacked on`
-suffixes (§ Stacks) and before ` — resume from handoff`.
+such extension. A design session (§ 3) gets ` — design session` appended after
+any ` — tracker in` suffix. An item preflight wrote an `UNRESOLVED` note on gets
+` — UNRESOLVED in notes` appended after any ` — tracker in`, ` — design session`
+and ` — stacked on` suffixes (§ Stacks) and before ` — resume from handoff`.
 
 A hibernated item (§ Hand-off) keeps its claim and was preflighted at its
 first launch: relaunch it with ` — resume from handoff` appended to that
 prompt, and check only its lane, from its pushed branch. Its ` — stacked on`
 suffix is the one the run state's stack entry gives now, not the first
-launch's.
+launch's. Its ` — design session` suffix stays when its handoff's `PR:` line
+says it is one.
 
 Right after any launch, send the worker `PREMERGE` for each approved,
 unlanded PR § 7 Pre-merge owes it and does not withhold, whose head it does
@@ -452,6 +470,7 @@ row is acted on as written.
 | `READY_TO_LAND` | § 7.1 now; on approval, queue it. A `SMOKE:` line listing steps → awaiting smoke (§ Smoke wait) |
 | A report that the item now waits on another item, X, to land | X's PR approved and unlanded → § Pre-merge sends it X's head instead. Otherwise park it: § Hand-off with `HIBERNATE <item> — parked on <X>` |
 | `ABANDONED` | § Hand-off with `RELEASED <item>`; tell the user, naming any PR it left open |
+| `DESIGN_DONE` | remove its session (§ Removing a worker's session) with § Hand-off's `branch: none` gate, delete the item's run-state entries, and rank the tickets it filed with the rest |
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
@@ -525,9 +544,9 @@ the user. A slot is free while the items
 holding one number fewer than the cap. Fill it: first kaizen tickets
 (§ Dream), then hibernated items
 whose relaunch event has happened, then rank, preflight, launch. A slot still free with nothing launching → tell the user each
-candidate and why it cannot start: blocked by X, not ready (§ 3), a lane
-hold, parked on X. Nothing in the tree launchable → also propose the items
-outside it that would unblock it, for the user to bring in. Every slot held
+candidate and why it cannot start: blocked by X, not ready or held for a
+design session (§ 3), a lane hold, parked on X. Nothing in the tree
+launchable → also propose the items outside it that would unblock it, for the user to bring in. Every slot held
 by an idle-hibernated item → name each and what relaunches it. That report
 is the fill step's result: an event that ends with a slot free or held that
 way, no launch and no report has skipped the step —

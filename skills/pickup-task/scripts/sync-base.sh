@@ -10,24 +10,15 @@ base="$1"
 shift
 verify_commits "$base"
 
-for pr in "$@"; do
-  [[ "$pr" == *:* ]] || { echo "not <head>:<squash>: $pr" >&2; exit 2; }
-  verify_commits "${pr%%:*}" "${pr#*:}"
-done
-pairs=$(for pr in "$@"; do echo "$(git rev-parse "${pr#*:}^{commit}") ${pr%%:*}"; done)
-landings=$(git rev-list --topo-order --reverse "HEAD..$base" \
-  | awk 'NR==FNR { head[$1] = $2; next } $1 in head { print head[$1], $1 }' <(echo "$pairs") -) || exit 2
+landed=$(landed_merges "HEAD..$base" "$@") || exit 2
 
 merge_or_stop() { merge_tree "$@" || { printf 'conflicts:\n%s\n' "$t"; exit 1; }; }
 
 at=HEAD
-while read -r head squash; do
-  [ -n "$head" ] || continue
-  # The squash as the true merge it stands for: git then finds the lane's earlier merge of the PR, and any later head built on the squash.
-  landed=$(git commit-tree "$squash^{tree}" -p "$squash" -p "$head" -m "Land $head") || exit 2
-  merge_or_stop "$at" "$landed"
-  at=$(git commit-tree "$t" -p "$at" -p "$landed" -m "Merge $head") || exit 2
-done <<< "$landings"
+for c in $landed; do
+  merge_or_stop "$at" "$c"
+  at=$(git commit-tree "$t" -p "$at" -p "$c" -m "Merge $c") || exit 2
+done
 merge_or_stop "$at" "$base"
 
 sign=$(git config --bool commit.gpgsign | sed -n 's/^true$/-S/p' || true)

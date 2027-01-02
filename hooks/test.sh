@@ -1131,7 +1131,8 @@ if [ -n "$dream" ]; then
 #!/usr/bin/env bash
 case "$1 $2" in
   "pr list") cat "$DREAM_STUB/${DREAM_LIST:-list.json}" ;;
-  "pr view") cat "$DREAM_STUB/pr-$3.json" ;;
+  "pr view") [ "$4" = --repo ] && cat "$DREAM_STUB/${5/\//-}-$3.json" || cat "$DREAM_STUB/pr-$3.json" ;;
+  "repo view") echo '{"nameWithOwner": "me/here"}' ;;
 esac
 EOF
   # ticket <id> <parent> <P> <created> <closed|""> <text> [notes] [deps json]
@@ -1237,6 +1238,36 @@ Checked: main at abc
     '[[ "$(tickets="$DS/d/short.json" digest 1 2)" == *"t-mech lacks created_at"* ]]'
   check "dream: --help lists the export fields" '[[ "$(python3 -I "$dream/digest.py" --help)" == *"Required fields: id,"* ]]'
   check "dream: an unknown kaizen epic is refused" '[[ "$(digest --kaizen t-none last 2)" == *"t-none not found"* ]]'
+
+  # other_pr <owner-repo> <n> <files...>: a PR of another repo, merged after every one of this repo's
+  other_pr() { pr "$2" 2026-01-05T00:00:00Z 0123456789abcdef0123456789abcdef01234567 "${@:3}"
+    mv "$DS/d/pr-$2.json" "$DS/d/$1-$2.json"; }
+  other_pr me-tools 62 README.md; other_pr me-tools 63 README.md; other_pr me-tools 64 README.md
+  other_pr them-lib 7 README.md
+  mixed=$(digest 1 '#2' tools#62 me/tools#63 tools#64 them/lib#7)
+  check "dream: a list mixes this repo's PRs with other repos', each printed with its repo" \
+    '[ "$(in_section "PRs (merge" "$mixed" | cut -d" " -f1 | xargs)" = "#1 #2 tools#62 tools#63 tools#64 them/lib#7" ]'
+  check "dream: the window runs to another repo's last merge" \
+    '[[ "$mixed" == *"6 PRs #1..them/lib#7, window 2026-01-02 00:00 .. 2026-01-05 00:00"* ]]'
+  check "dream: one path in two repos is two hot files" \
+    '[ "$(in_section "Hot files" "$mixed" | xargs)" = "3 tools:README.md" ]'
+  check "dream: follow-ups name the other repo" '[[ "$(in_section "PR follow-ups" "$mixed")" == *"tools#62: file hooj.9"* ]]'
+  check "dream: retired vocabulary reads this repo's PRs in a mixed window, and says so" \
+    '[[ "$(grep "^## Retired" <<< "$mixed")" == *"the current repo'"'"'s PRs only"*oldTerm* ]]'
+  check "dream: a window with none of this repo's PRs skips retired vocabulary" \
+    '[[ "$(digest tools#62)" == *"Retired vocabulary"*"skipped, the window has none"* ]]'
+  check "dream: this repo named in full is this repo, and a PR named twice is listed once" \
+    '[[ "$(digest 1 here#1 Me/Here#2)" == *"2 PRs #1..#2"*oldTerm* ]]'
+  check "dream: another repo is one repo in any letter case" \
+    '[[ "$(digest tools#62 Tools#62 ME/tools#62)" == *"1 PRs tools#62..tools#62"* \
+      && "$(in_section "Hot files" "$(digest tools#62 Tools#63 tools#64)" | xargs)" = "3 tools:README.md" ]]'
+  printf '#!/bin/sh\necho "no such repository" >&2; exit 1\n' > "$DS/gh-fails"; chmod +x "$DS/gh-fails"
+  mkdir -p "$DS/failbin" && mv "$DS/gh-fails" "$DS/failbin/gh"
+  check "dream: a gh failure prints gh's own reason, no traceback" \
+    '[ "$(cd "$repo" && PATH="$DS/failbin:$PATH" python3 -I "$dream/digest.py" --tickets "$DS/d/tickets.json" 1 2>&1)" = "gh pr view failed: no such repository" ]'
+  for bad in tools# tools62 '#' /tools#62 a/b/c#62 tools#62x tools#62..64; do
+    check "dream: $bad in a list is a usage error" '[[ "$(digest 1 "$bad")" == usage:* ]]'
+  done
 else
   echo "skip dream: dream is not installed"
 fi

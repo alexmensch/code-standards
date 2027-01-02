@@ -195,8 +195,8 @@ CHANGED: <ID> (<what changed>), … | none
 RUN STATE: <each `run state` entry> | none
 ```
 
-Every line but `OWNER:` is copied from the closed record, or with no kaizen
-epic written as it would be there.
+The closed record is the source of every line but `OWNER:` and the titles; with
+no kaizen epic, write them as it would hold them.
 
 The send fails → give the owner the message in full, to relay to the
 coordinator.

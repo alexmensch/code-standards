@@ -178,7 +178,7 @@ what it made wrong in the run state.
 
 Once every letter is settled — acted on, or rejected — ask the owner whether
 they are done, and end the turn. Before they say so, close no record and send
-nothing. Then close the record (§ 5).
+nothing. Then close the record (§ 5), when there is a kaizen epic.
 
 **Launched with no coordinator**, that is the end: send nothing.
 
@@ -193,7 +193,8 @@ CHANGED: <ID> (<what changed>), … | none
 RUN STATE: <each `run state` entry> | none
 ```
 
-Every line but `OWNER:` is copied from the closed record.
+Every line but `OWNER:` is copied from the closed record, or with no kaizen
+epic written as it would be there.
 
 The send fails → give the owner the message in full, to relay to the
 coordinator.

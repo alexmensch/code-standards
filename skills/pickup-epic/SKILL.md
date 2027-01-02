@@ -905,8 +905,9 @@ dream is done. With no `DREAM PAUSE` marked, it changes nothing.
 1. Read the dream record on the kaizen epic the project's `*-dream`
    extension names; load it if installed. No extension, a record whose
    window is not this pause's, or one still marked `(in progress)` → the
-   message is not enough: ask the user whether the dream is done, unless they
-   said so here, and which tickets it filed and wrote.
+   message is not enough: ask the user to confirm its `OWNER:`, `FILED:`,
+   `CHANGED:` and `RUN STATE:` lines, quoted. With no message, ask which
+   tickets the dream filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
    its worktree if `git worktree list` shows one. With none, skip the check:
    `claude rm` removes only the session, and the main checkout stays.

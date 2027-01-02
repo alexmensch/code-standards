@@ -307,13 +307,11 @@ user itself.
 **Run-level checks** — each needs only the run's state:
 
 - **Readiness** — `pickup-task` § 2's outcome, acceptance and bounded
-  criteria. Outcome or acceptance fails because the item is not well defined
-  → the next check. Any other failure → the item does not launch; § 6's fill
-  step names it. An open decision is a gap, not a readiness failure.
-- **Design session** — the item needs one when it says so, when its outcome is
-  itself a decision, whatever it calls itself, or when the check above sends
-  it here. An open decision in an item otherwise ready to build is a gap, as
-  above. Never launch one unasked: it works the decisions out with the user
+  criteria. One fails → the item does not launch; § 6's fill step names it.
+  An open decision in an item otherwise ready to build is a gap, not a
+  readiness failure.
+- **Design session** — the item needs one by `pickup-task` § 2's test, whether
+  or not it passes the check above. Never launch one unasked: it works the decisions out with the user
   and cannot run on its own. Ask, naming the item and why it needs one, and
   saying the session will need their time. Hold it meanwhile, its `## Holds`
   entry reading `design session — asked`, then `yes` or `no`:

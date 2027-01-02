@@ -80,9 +80,12 @@ Ready means all four:
 - **Bounded** — one PR's worth.
 
 Any one fails → stop before writing code. Report which criterion failed,
-quoting the line, and what would make the item ready. Shaping the work is a
-design session (§ Design session): name it as the way forward, and never turn
-this session into one unasked.
+quoting the line, and what would make the item ready: the split, the one
+answer, or a design session (§ Design session). **An item needs a design
+session** when it says so, when its outcome is itself a decision, whatever it
+calls itself, or when its outcome or acceptance fails because the work is not
+well defined. Name it as the way forward; never turn this session into one
+unasked.
 
 ## 3. Do the work
 

@@ -21,8 +21,10 @@ none, the run has no kaizen epic: KAIZEN CHECK says `no kaizen epic`, and
 The argument is `last <N>`, a range `<A>..<B>` (the merged PRs numbered
 inside it), or a list of PRs: `<N>` in the current repo, `<repo>#<N>` under
 the same owner, `<owner>/<repo>#<N>` under any. `pickup-epic` launches this
-with the PRs landed since its previous dream. The window is written as given
-wherever this skill says `<window>`.
+with the PRs landed since its previous dream, followed by ` — coordinated by
+"<name>"`: `<name>`, inside the quotes and exactly as written, is the
+coordinating session (§ 6), and is no part of the window. The window is
+written as given wherever this skill says `<window>`.
 
 ## 2. The digest
 
@@ -163,5 +165,32 @@ its carried entries as the previous record's.
 The record is the only history the next dream reads, and what
 `pickup-epic` reads to learn which tickets the dream filed and wrote.
 
-Launched by `pickup-epic`, end by telling the owner to tell the coordinator
-the dream is done.
+## 6. The end
+
+Once every letter is settled — acted on, or rejected — ask the owner whether
+they are done, and end the turn. Before they say so, close no record and send
+nothing. Then close the record (§ 5).
+
+**Launched with no coordinator**, that is the end: send nothing.
+
+**Launched by one**, next send `<name>` one message with `SendMessage`, then
+tell the owner it was sent, and that the coordinator carries on from it:
+
+```text
+DREAM_DONE <window>
+OWNER: "<the owner's words saying they are done>"
+FILED: <ID> <title>, … | none
+CHANGED: <ID> — <what changed>, … | none
+RUN STATE: <what this dream made wrong in the run state> — <what holds now>, from "<the owner's words that decided it>" | none
+```
+
+`RUN STATE:` has one line per fact, found by reading the run state again
+against what was approved: an item no longer to launch, an order, a deadline.
+
+The send fails → give the owner the message in full, to relay to the
+coordinator.
+
+**`NOTE dream-<epic> — coordinated by "<name>"`** from the coordinating
+session, maybe a new one: `<name>` replaces the old one. `DREAM_DONE` already
+sent or its send failed → send it again, to `<name>`, since the first may be
+lost.

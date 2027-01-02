@@ -198,8 +198,8 @@ The headings, each with what goes under it — what exists nowhere else:
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
 - `## Landed since the last dream` — the PRs, in landing order (§ Dream);
 - `## Dream pause` — `DREAM PAUSE — <its window's PRs>` from a dream's
-  launch until the user says it is done, and each `PLAN_CHANGE` that arrived
-  meanwhile, which waits for its end (§ Dream);
+  launch until its end (§ Dream, **Done**), and each `PLAN_CHANGE` that
+  arrived meanwhile, which waits for that end;
 - `## Landing in progress` — the PR or stack, and its step;
 - `## Post-landing` — one line per repo landed in that has a post-landing
   step: its main checkout, the landed commit the step is owed on, and the
@@ -455,6 +455,7 @@ row is acted on as written.
 | `STANDING` | bring the worker's run-state entries to what it says, then act, by its own row and under any `DREAM PAUSE`, on each report it carries that the run state does not show handled at that head |
 | `WOUND_DOWN` | its detail names a question held back → the item's landing needs the user (§ Hibernate) |
 | `HIBERNATED` | § Hand-off, steps 2–3 |
+| `DREAM_DONE`, from the dream's session | § Dream, **Done** |
 | Idle notice from a worker with a question marked `not posted` | Telling the user, below |
 | Any other idle notice with no report | ask the user to look at that worker |
 | A watcher exits printing | § Watchers |
@@ -873,16 +874,17 @@ PAUSE` marked. A stack's members count one each.
 2. From the main checkout:
 
    ```bash
-   claude --bg -n dream-<epic> --permission-mode <this session's mode> "/dream <the listed PRs>"
+   claude --bg -n dream-<epic> --permission-mode <this session's mode> \
+     "/dream <the listed PRs> — coordinated by \"<this session's name>\""
    ```
 
    Steps 1 and 2 write each PR in the form `dream` § 1 takes, as read from
    the main checkout: a bare number there is that repo's PR.
 
-3. Tell the user the dream is ready in `dream-<epic>`, and that until they
-   tell this session it is done, no new item launches and no plan change is
-   acted on, while landings, their approval questions and the running
-   workers carry on.
+3. Tell the user the dream is ready in `dream-<epic>`, and to finish it
+   there: that session tells this one. Until then no new item launches and no
+   plan change is acted on, while landings, their approval questions and the
+   running workers carry on.
 
 **Paused.** A dream changes tickets: which exist, what they ask for, their
 order. So two things wait for its end: launching any item but a hibernated
@@ -895,12 +897,16 @@ relaunching every other hibernated item, the watchers. A PR landed meanwhile joi
 list step 1 emptied, and counts towards the next dream. The idle watcher
 never times `dream-<epic>`: the user's attention, not a cache, paces it.
 
-**Done** — the user says so in this session:
+**Done** — on `DREAM_DONE` (`dream` § 6 gives its form) from `dream-<epic>`,
+the session this one launched, or on the user saying so or relaying that
+message in this session. From any other session → ask the user whether the
+dream is done. With no `DREAM PAUSE` marked, it changes nothing.
 
 1. Read the dream record on the kaizen epic the project's `*-dream`
    extension names; load it if installed. No extension, a record whose
-   window is not this pause's, or one still marked `(in progress)` → ask
-   the user which tickets the dream filed and wrote.
+   window is not this pause's, or one still marked `(in progress)` → the
+   message is not enough: ask the user whether the dream is done, unless they
+   said so here, and which tickets it filed and wrote.
 2. Remove `dream-<epic>` (§ Removing a worker's session): the check runs on
    its worktree if `git worktree list` shows one. With none, skip the check:
    `claude rm` removes only the session, and the main checkout stays.
@@ -914,9 +920,11 @@ never times `dream-<epic>`: the user's attention, not a cache, paces it.
 4. For each ticket it wrote that a live worker holds: `NOTE <item> — the
    dream changed this item: <what the record says>`. One whose PR landed
    during the pause, or whose item is hibernated with its PR open → tell the user what the dream changed in it.
-5. Write the run state, then check its `KAIZEN:` line names
-   every open kaizen ticket: the tracker's ticket export (`dream` § 2) in a
-   temp file, and the run state read back from the tracker on stdin of
+5. Write the run state, corrected by each `RUN STATE:` line of the message,
+   the user's words it quotes credited as § Crediting the user says. Then
+   check its `KAIZEN:` line names every open kaizen ticket: the tracker's
+   ticket export (`dream` § 2) in a temp file, and the run state read back
+   from the tracker on stdin of
 
    ```bash
    bash <this skill's folder>/scripts/unnamed-tickets.sh <export> <kaizen epic>
@@ -1228,7 +1236,7 @@ usage limit (§ Usage limits), and from its step 3 once the fill step
 launches nothing and idle hand-offs have left no live worker, with the
 landing queue empty, no landing in progress and no shared-resource grant
 running — never while the run state is marked `USAGE PAUSE`, which `reset`
-ends, or `DREAM PAUSE`, which the user's word ends. Only the coordinator
+ends, or `DREAM PAUSE`, which § Dream's **Done** ends. Only the coordinator
 hibernates: the request anywhere else would make a second coordinator
 (§ Deviations). A wind-down, not an immediate stop.
 
@@ -1383,6 +1391,10 @@ Otherwise:
   replaces it;
 - this session's name differs from the coordinator field → `NOTE`
   every live worker with the new name, and set the field to it;
+- the run state is marked `DREAM PAUSE` and `claude agents --json` lists
+  `dream-<epic>` → send it `NOTE dream-<epic> — coordinated by "<this
+  session's name>"`: a `DREAM_DONE` sent meanwhile may be lost, and this
+  has it sent again (`dream` § 6);
 - the run state, read back into a file, fails `scripts/run-state-check.sh` →
   rewrite it to the fixed headings (§ The run state) before launching
   anything: every fact still true, checked against the tracker, the PRs and

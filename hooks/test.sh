@@ -514,6 +514,11 @@ if [ -f "$sync_source" ]; then
   rm -rf "$INSTALL/skills/one"
   check "sync-installed: a listed skill with no installed folder is refused, nothing written" 'refuses "skill not installed"'
 
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  mv "$INSTALL/CLAUDE.md" "$SI/dotfile.md" && ln -s "$SI/dotfile.md" "$INSTALL/CLAUDE.md"
+  check "sync-installed: a symlinked rules file given by path keeps its own folder as the scope" \
+    'sync_installed --write "$INSTALL/CLAUDE.md" >/dev/null && grep -q changed "$INSTALL/skills/one/SKILL.md" && [ -L "$INSTALL/CLAUDE.md" ]'
+
   fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
   check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'
   fresh_install; change_bundle; echo '{"a": 1}' > "$BUNDLE/hooks/settings.snippet.json"; bundle_commit settings >/dev/null

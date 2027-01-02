@@ -115,7 +115,7 @@ def main(args):
     paths = [a for a in args if a != "--write"]
     if len(paths) > 1 or any(p.startswith("-") for p in paths):
         sys.exit(__doc__)
-    rules = Path(paths[0]).resolve() if paths else Path.home() / ".claude/CLAUDE.md"
+    rules = Path(paths[0]).absolute() if paths else Path.home() / ".claude/CLAUDE.md"
     text = read(rules) if rules.is_file() else ""
     markers = list(MARKER.finditer(text))
     if len(markers) != 1:

@@ -201,7 +201,8 @@ The headings, each with what goes under it — what exists nowhere else:
   launch until the user says it is done, and each `PLAN_CHANGE` that arrived
   meanwhile, which waits for its end (§ Dream);
 - `## Landing in progress` — the PR or stack, and its step;
-- `## Post-landing` — the last commit main's post-landing step ran on.
+- `## Post-landing` — for each repo landed in that has a post-landing step,
+  the last commit of its main that step ran on.
 
 ## The coordinator field
 
@@ -379,9 +380,9 @@ check again, then set the coordinator field before anything else.
 ## 5. Launch
 
 New worktrees are seeded from the main checkout, so a launch waits only
-while the project's post-landing step is running and rewriting what they are
-seeded from — never on a landing in progress, and never for main to catch up
-with an approved PR. A main checkout any number of landings behind seeds a worktree
+while a post-landing step is running and rewriting what they are seeded
+from, or the installed skills they load — never on a landing in progress, and
+never for main to catch up with an approved PR. A main checkout any number of landings behind seeds a worktree
 whose seeding detects the stale artifacts; a project extension whose seeding
 cannot narrows this. Claim the item and, from the main checkout's root:
 
@@ -398,8 +399,10 @@ filing rule gives, shovel-ready by `pickup-task` § 2, its scope credited as
 § Crediting the user says, and launch it by that ID. An item whose work is
 in another repo launches from that repo's main checkout with ` — tracker in <this repo's main checkout>`
 appended to its prompt; every git and `gh` step for it — lanes, review
-check, landing — runs from that checkout, and the project's post-landing
-step does not apply to it. An item preflight wrote an `UNRESOLVED` note on
+check, landing — runs from that checkout, and its landing is followed by
+that repo's own post-landing step in place of this project's: the one its
+`*-pr-cleanup` extension names (`pr-cleanup` § Landing a PR says where to
+find it), or none when it has no such extension. An item preflight wrote an `UNRESOLVED` note on
 gets ` — UNRESOLVED in notes` appended after any ` — tracker in` and
 ` — stacked on` suffixes (§ Stacks) and before ` — resume from handoff`.
 
@@ -666,10 +669,11 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    set, or a stack's landing subagent is running; otherwise at step 3.
 5. **Update the run state**, the PR joining the landings since the last
    dream, each queued PR its `STALES:` line covers marked `gate staled` until
-   that PR's next `SYNCED` or `PREMERGED`, and its items' entries deleted; start the project's post-landing
-   step on the new main with `run_in_background`, so its exit re-invokes this
-   session, then § 1. One still queued is stopped when a landing is waiting
-   behind it and that landing's own run will cover it; start it again if
+   that PR's next `SYNCED` or `PREMERGED`, and its items' entries deleted; start the
+   post-landing step of the repo the PR landed in (§ 5), from that repo's
+   main checkout on its new main, with `run_in_background`, so its exit
+   re-invokes this session, then § 1. One still queued is stopped when a
+   landing in the same repo is waiting behind it and that landing's own run will cover it; start it again if
    that landing does not go through. Launches wait only while it runs (§ 5);
    a non-zero exit is a deviation unless this session stopped it. Run it
    without a pipe on its output, or with `set -o pipefail`: a pipe into `tail` reports `tail`'s exit code, not the
@@ -1354,7 +1358,8 @@ Otherwise:
   instructions`: this resume meets it;
 - subscribe to each live worker's idle notice once;
 - clear any `usage unwatched` mark, then start the watchers (§ Watchers);
-- a post-landing step may have been cut off → run it before any launch;
+- a post-landing step may have been cut off, in any repo listed under
+  `## Post-landing` or `## Other repos` → run it before any launch;
 - the run state is marked `USAGE PAUSE` → nothing more here: `reset`
   (§ Usage limits), which the reset timer prints within a minute once its
   time has passed, carries on in place of the rest of this list;

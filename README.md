@@ -15,7 +15,8 @@ or replace, and reports what went where.
 
 To update an existing install, point a session at `UPDATE.md` instead. It
 merges bundle changes into the installed copies and keeps local edits,
-asking where both sides changed.
+asking where both sides changed. `scripts/sync-installed.py` does the case
+where nothing needs asking.
 
 ## What's here
 
@@ -31,14 +32,17 @@ asking where both sides changed.
 | `skills/dream/` | GitHub, and a tracker skill that maps its ticket export; on "/dream", and every 10 landings of a `pickup-epic` run | A loose step back over a window of merged PRs: a digest of raw cross-PR facts from a ticket export (`scripts/digest.py`), a read-only pass that picks its own leads and keeps only forward-acting, confirmed items, a lettered report under an ASCII banner with direct feedback split into what the owner could do differently and what the process should, and approved items written as ticket edits or new tickets under a standing kaizen epic, each re-checked by the next two dreams; loads a project's `*-dream` extension |
 | `skills/beads/` | Projects tracked with `bd` only; whenever a session runs `bd` | `bd` command syntax and its traps: dependency argument order, silent truncation, parentage from the `parent` field, filing under the deepest fitting epic, closing with a reason |
 | `hooks/` | Claude Code only | Keeps the design pass in front of the model on every turn of a review, denies edits to installed copies, and denies a stylesheet or code edit until `cube-css` or `code-craft` is loaded — `hooks/README.md` |
+| `scripts/` | Run from this repo, never installed | `sync-installed.py` updates an install to `HEAD`, or refuses and writes nothing when a piece needs a person (`UPDATE.md` § 3); `post-landing.sh` runs it on the user install, then the installed hook tests |
+| `.claude/skills/code-standards-pr-cleanup/` | Landing a PR of this repo | This repo's `pr-cleanup` extension: its gate, and `scripts/post-landing.sh` as the post-landing step |
 
 The fragment is the always-on half: short enough to load in every session,
 and it names the skill to load for the full pass.
 
 ## Developing
 
-- `bash hooks/test.sh` — the hooks' behavioural tests, the skill checks,
-  and every skill script's tests; each check's name says what it covers.
+- `bash hooks/test.sh` — the hooks' behavioural tests, the skill checks, and
+  the tests of every skill script and of `scripts/sync-installed.py`; each
+  check's name says what it covers.
 - `bash skills/pr-review/scripts/diff-shape.sh <base>` — run from inside any
   repo to check the bucketing.
 - Skills cross-reference each other and the fragment by section name. A

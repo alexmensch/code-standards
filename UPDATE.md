@@ -26,6 +26,20 @@ file in full at `HEAD`. Nothing gets installed unread.
 
 ## 3. Merge each installed piece three ways
 
+**Run the script first**, from this repo's main checkout:
+
+```bash
+python3 scripts/sync-installed.py [--write] [<rules file>]
+```
+
+It does § 3 to § 6 for the clean case: every changed file either unedited
+since the install or new in an installed skill. Without `--write` it only lists
+what it would take; `<rules file>` is the one § 1 found, by default
+`~/.claude/CLAUDE.md`. It needs no guard marker. `synced <old> -> <new>` →
+run the installed `test.sh`, whose last line must read `all passed`, then
+§ 7. When a piece needs a person it exits non-zero, having written nothing,
+and prints each reason. Then, or without Python 3, do § 3 to § 6 by hand.
+
 The pieces: the rules block, each installed skill folder, and the hook
 folder. For each, compare three versions, applying the install's own changes
 — the marker's renames and the installed-copy notice (`INSTALL.md` § 4) — to

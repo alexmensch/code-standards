@@ -10,7 +10,9 @@ path ([Deviations](#deviations--stop-and-ask)).
 
 **Project extension — check before Ground truth.** If the available skills include
 one whose name ends `-pr-cleanup` and that is scoped to the repository being
-landed, load it now. It carries that project's gates, ticket tracker and
+landed, load it now. A session started in another repository does not list
+it: read `.claude/skills/*-pr-cleanup/SKILL.md` in the landed repository's main
+checkout instead. It carries that project's gates, ticket tracker and
 post-landing steps, and its sections narrow this skill's; it never replaces
 them.
 

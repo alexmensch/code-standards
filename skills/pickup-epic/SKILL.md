@@ -314,7 +314,8 @@ user itself.
   or not it passes the check above. Never launch one unasked: it works the decisions out with the user
   and cannot run on its own. Ask, naming the item and why it needs one, and
   saying the session will need their time. Hold it meanwhile, its `## Holds`
-  entry reading `design session — asked`, then `yes` or `no`:
+  entry reading `design session — asked`, then `yes` while it waits for a slot,
+  or `no`; the entry is deleted at launch:
   - **Yes** → it launches marked as one (§ 5), the yes covering a relaunch
     from its handoff. The decisions it is to settle are its work, not gaps to
     note. It touches no file, so neither the readiness nor the lane check

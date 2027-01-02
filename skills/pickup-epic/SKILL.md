@@ -1365,7 +1365,10 @@ delete.
    session can be cleared or closed, gives the exact command that resumes,
    `/pickup-epic <epic>`, and says that until then nothing lands or
    launches, no idle worker is handed off, no usage limit is watched, and no
-   worker's question is announced: look in the workers' sessions.
+   worker's question is announced: look in the workers' sessions. With
+   `DREAM PAUSE` marked, it adds that the dream can still be finished in
+   `dream-<epic>`, that the resume picks its end up, whatever that session
+   says, and that nothing needs relaying.
 
 A report arriving after that changes nothing, the run state included: its
 worker's `STANDING` restates it, and another session may hold the run.

@@ -566,9 +566,9 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    **Then the trial merge**, when the `*-pickup-epic` extension of the repo
    the PR is in names whole-tree checks for it — ones that need no build and
    finish in seconds; none named → no trial. Two PRs can each pass such a
-   check and fail it together. From the main checkout, `<M>` being each
-   approved, unlanded PR that § Queue order puts ahead of this one, in
-   landing order, and `<head>:<squash>` each landed pre-merged head of this
+   check and fail it together. From that repo's main checkout, `<M>` being
+   each approved, unlanded PR of the same repo that § Queue order puts ahead
+   of this one, in landing order, and `<head>:<squash>` each landed pre-merged head of this
    PR and of each `<M>` (step 2), fetched too:
 
    ```bash

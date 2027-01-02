@@ -635,7 +635,8 @@ Reporting to the coordinator), and that note settles it.
    ```
    HANDOFF
    branch: <branch> | none
-   PR: #<N> | none | none (design session)
+   PR: #<N> | none
+   session: build | design
    phase: designing | implementing | in review | triaging | awaiting owner answer | ready to land | awaiting smoke | parked on <X> | released
    reviewed: <the last reviewed head, then each later commit as READY_TO_LAND's REVIEWED: line lists it> | none
    smoke: <the steps READY_TO_LAND's SMOKE: line owes> | none

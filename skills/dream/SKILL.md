@@ -147,7 +147,7 @@ The kaizen epic's `dream_record` field — the tracker skill maps the
 operation — holds one line:
 
 ```text
-DREAM <window>[ (in progress)]: approved <letter> → <IDs written>, …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>", …]
+DREAM <window>[ (in progress)]: approved <letter> → <full ID> (filed | <what changed>), …; rejected <letter> <headline>, …; kaizen <ID> checked <0|1>, …[; run state <what this dream made wrong in it> — <what holds now>, from "<the owner's words that decided it>", …]
 ```
 
 - **After every approved write in § 4**, and every answer that makes the run
@@ -187,7 +187,7 @@ tell the owner it was sent, and that the coordinator carries on from it:
 DREAM_DONE <window>
 OWNER: "<the owner's words saying they are done>"
 FILED: <ID> <title>, … | none
-CHANGED: <ID> — <what changed>, … | none
+CHANGED: <ID> (<what changed>), … | none
 RUN STATE: <each `run state` entry> | none
 ```
 

@@ -19,6 +19,10 @@ def git(*args):
     return done.stdout.decode()
 
 
+def is_ancestor(older, newer):
+    return subprocess.run(["git", "-C", str(REPO), "merge-base", "--is-ancestor", older, newer]).returncode == 0
+
+
 def read(path):
     return path.read_bytes().decode()
 
@@ -132,6 +136,8 @@ def main(args):
     if git("rev-parse", "--verify", old + "^{commit}") == git("rev-parse", "HEAD"):
         print(f"current at {new}")
         return
+    if not is_ancestor(old, "HEAD"):
+        sys.exit(f"stopped, nothing written: HEAD ({new}) does not contain the installed version {old}")
     scope = rules.parent if rules.parent.name == ".claude" else rules.parent / ".claude"
     take, refused = plan(old, new, scope, skills, source)
     if refused:

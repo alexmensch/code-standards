@@ -519,6 +519,10 @@ if [ -f "$sync_source" ]; then
   check "sync-installed: a symlinked rules file given by path keeps its own folder as the scope" \
     'sync_installed --write "$INSTALL/CLAUDE.md" >/dev/null && grep -q changed "$INSTALL/skills/one/SKILL.md" && [ -L "$INSTALL/CLAUDE.md" ]'
 
+  fresh_install; change_bundle; newer=$(bundle_commit change); fresh_install
+  sed "s/version=$base/version=$newer/" "$INSTALL/CLAUDE.md" > "$SI/rules" && cp "$SI/rules" "$INSTALL/CLAUDE.md"
+  check "sync-installed: a HEAD behind the installed version is refused, nothing written" 'refuses "does not contain the installed version"'
+
   fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
   check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'
   fresh_install; change_bundle; echo '{"a": 1}' > "$BUNDLE/hooks/settings.snippet.json"; bundle_commit settings >/dev/null

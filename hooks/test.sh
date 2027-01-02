@@ -680,7 +680,7 @@ h_trial() {
 }
 h_trial_over() { h_trial $'x\ny\n' $'\nz'; }
 h_trial_fits() { h_trial $'x\n' $'\nz'; }
-h_trial_main() { h_trial_over; on main; merge A; g branch -qf A lane; on lane; }
+h_trial_main() { h_trial_over; on main; merge A; g branch -qf A main; on lane; }
 h_trial_conflict() { h_trial_over; on A; put a="$(lines 11 19)" b="$1"; on lane; }
 h_trial_conflict_fits() { h_trial_conflict 1; }
 h_trial_conflict_over() { h_trial_conflict "$(lines 1 8)"; }
@@ -691,6 +691,7 @@ h_trial_landed() {
   h_trial_over; on A; put a="$(lines 11 15)"; on lane; g merge -q A; put a="$(lines 1 6)"
   land A a="$(lines 11 15)"; on lane
 }
+h_trial_not_ours() { h_trial_fits; on A; put b="$(lines 1 8)"; on lane; }
 h_trial_gone() { h_trial_fits; on A; put "b [é]=$(lines 1 8)"; on main; put "b [é]=m"; on lane; }
 
 if [ -n "$pickup_task" ]; then
@@ -717,7 +718,8 @@ exit 1" ]'
 exit 0" ]'
   check "trial-merge: the files beside it are still checked" '[ "$(trial h_trial_conflict_over)" = "not checked: a
 over: b
-exit 1" ]'
+fails without lane too
+exit 3" ]'
   check "trial-merge: a conflicting file the PR lacks is left out" '[ "$(trial h_trial_gone)" = "not checked: b [é]
 exit 0" ]'
   check "trial-merge: a check that cannot start is an error, not a failure" '[ "$(trial h_trial_fits "exit 127")" = "exit 2" ]'
@@ -729,6 +731,9 @@ exit 0" ]'
     '[ "$(TRIAL_REFS="lane A:A-squash main" trial h_trial_landed)" = "exit 0" ]'
   check "trial-merge: without the landed pair it is left out" '[ "$(TRIAL_REFS="lane main" trial h_trial_landed)" = "not checked: a
 exit 0" ]'
+  check "trial-merge: a failure the PR did not cause is told apart" '[ "$(trial h_trial_not_ours)" = "over: b
+fails without lane too
+exit 3" ]'
   check "trial-merge: an unknown head is an error" \
     '(cd "$REPOS/trial" && bash "$pickup_task/trial-merge.sh" deadbeef main -- true 2>/dev/null); [ $? -eq 2 ]'
 else

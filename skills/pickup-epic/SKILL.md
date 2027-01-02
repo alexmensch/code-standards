@@ -568,8 +568,8 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    finish in seconds; none named → no trial. Two PRs can each pass such a
    check and fail it together. From that repo's main checkout, `<M>` being
    each approved, unlanded PR of the same repo that § Queue order puts ahead
-   of this one, in landing order, and `<head>:<squash>` each landed pre-merged head of this
-   PR and of each `<M>` (step 2), fetched too:
+   of this one, in landing order, and `<head>:<squash>` each landed
+   pre-merged head of this PR and of each `<M>` (step 2), fetched too:
 
    ```bash
    git fetch -q origin && git fetch -q origin pull/<M>/head...
@@ -579,6 +579,8 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    - Exit 1 → ask nothing yet: `LANDING_FIX #N failed trial merge`, with that
      command and its output. The worker's next `READY_TO_LAND` runs this step
      again. For one of the user's own items, tell the user instead.
+   - Exit 3 → it fails without this PR too, so the PRs ahead own it at their
+     `SYNC`: no `LANDING_FIX`, and the question says so, with the output.
    - `not checked: <file>` → a conflict left that file out: the question
      names it as not checked.
    - Exit 2 → the question says the trial did not run, and why.

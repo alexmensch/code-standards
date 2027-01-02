@@ -93,10 +93,10 @@ folder two levels up (`~/.claude` or `<repo>/.claude`), then `CLAUDE.md` in
 it, or `CLAUDE.md` / `AGENTS.md` beside it.
 
 **Syncing.** An agent following `INSTALL.md` or `UPDATE.md` by hand writes
-installed copies with its own tools, so it holds the guard open with a `.sync-in-progress` file in this folder, and removes it
-when done. The file is not per session: while it is under 15 minutes old,
-every session's edits pass. An older one is ignored, so an abandoned sync
-re-arms the guard by itself.
+installed copies with its own tools, so it holds the guard open with a
+`.sync-in-progress` file in this folder, and removes it when done. The file is
+not per session: while it is under 15 minutes old, every session's edits pass.
+An older one is ignored, so an abandoned sync re-arms the guard by itself.
 
 **Fails open.** No `jq`, no rules file with a marker, or a payload with no
 path — each exits silently.

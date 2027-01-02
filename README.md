@@ -40,8 +40,9 @@ and it names the skill to load for the full pass.
 
 ## Developing
 
-- `bash hooks/test.sh` — the hooks' behavioural tests, the skill checks,
-  and the tests of every skill script and of `scripts/sync-installed.py`; each check's name says what it covers.
+- `bash hooks/test.sh` — the hooks' behavioural tests, the skill checks, and
+  the tests of every skill script and of `scripts/sync-installed.py`; each
+  check's name says what it covers.
 - `bash skills/pr-review/scripts/diff-shape.sh <base>` — run from inside any
   repo to check the bucketing.
 - Skills cross-reference each other and the fragment by section name. A

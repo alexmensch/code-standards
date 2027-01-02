@@ -28,10 +28,13 @@ def read(path):
 
 
 def write(path, text):
+    path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(text.encode())
-    if path.suffix == ".sh":
-        path.chmod(0o755)
+    mode = 0o755 if path.suffix == ".sh" else path.stat().st_mode & 0o777 if path.exists() else 0o644
+    partial = path.with_name(path.name + ".partial")
+    partial.write_bytes(text.encode())
+    partial.chmod(mode)
+    partial.replace(path)
 
 
 class Notice:
@@ -149,7 +152,7 @@ def main(args):
         print("took" if writing else "would take", target)
     if writing:
         start, end = markers[0].span(1)
-        rules.write_bytes((text[:start] + new + text[end:]).encode())
+        write(rules, text[:start] + new + text[end:])
     print(f"{'synced' if writing else 'would sync'} {old} -> {new}")
 
 

@@ -1104,6 +1104,9 @@ Checked: main at abc
     '[[ "$(digest tools#62)" == *"Retired vocabulary"*"skipped, the window has none"* ]]'
   check "dream: this repo named in full is this repo, and a PR named twice is listed once" \
     '[[ "$(digest 1 here#1 Me/Here#2)" == *"2 PRs #1..#2"*oldTerm* ]]'
+  check "dream: another repo is one repo in any letter case" \
+    '[[ "$(digest tools#62 Tools#62 ME/tools#62)" == *"1 PRs tools#62..tools#62"* \
+      && "$(in_section "Hot files" "$(digest tools#62 Tools#63 tools#64)" | xargs)" = "3 tools:README.md" ]]'
   for bad in tools# tools62 '#' /tools#62 a/b/c#62 tools#62x tools#62..64; do
     check "dream: $bad in a list is a usage error" '[[ "$(digest 1 "$bad")" == usage:* ]]'
   done

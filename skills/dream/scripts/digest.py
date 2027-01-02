@@ -50,7 +50,7 @@ USAGE = ("usage: digest.py --tickets <export.json> [--kaizen <epic>] (last <N> |
 
 @dataclass(frozen=True)
 class Ref:
-    """A PR: in the current repo when `repo` is None, else in that OWNER/NAME, printed as `shown`."""
+    """A PR: in the current repo when `repo` is None, else in that lowercase owner/name, printed as `shown`."""
     number: int
     repo: str = None
     shown: str = ""
@@ -64,20 +64,17 @@ class Ref:
 
 def listed_prs(args):
     """The Ref each PR_ARG match names, once each; the current repo named in full is still the current repo."""
-    here = (json.loads(sh("gh", "repo", "view", "--json", "nameWithOwner"))["nameWithOwner"]
+    here = (json.loads(sh("gh", "repo", "view", "--json", "nameWithOwner"))["nameWithOwner"].lower()
             if any(m.group(2) for m in args) else None)
     refs = []
     for owner, name, number in (m.groups() for m in args):
-        if not name:
-            refs.append(Ref(int(number)))
-            continue
-        here_owner = here.split("/")[0]
-        owner = owner or here_owner
-        repo = f"{owner}/{name}"
-        if repo.lower() == here.lower():
+        here_owner = here.split("/")[0] if here else None
+        repo = f"{owner or here_owner}/{name}".lower() if name else here
+        if repo == here:
             refs.append(Ref(int(number)))
         else:
-            refs.append(Ref(int(number), repo, name if owner.lower() == here_owner.lower() else repo))
+            repo_owner, repo_name = repo.split("/")
+            refs.append(Ref(int(number), repo, repo_name if repo_owner == here_owner else repo))
     return list(dict.fromkeys(refs))
 
 

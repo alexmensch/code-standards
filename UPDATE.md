@@ -37,10 +37,8 @@ since the install or new in an installed skill. Without `--write` it only lists
 what it would take; `<rules file>` is the one § 1 found, by default
 `~/.claude/CLAUDE.md`. It needs no guard marker. `synced <old> -> <new>` →
 run the installed `test.sh`, whose last line must read `all passed`, then
-§ 7. It exits non-zero having written nothing when a piece needs a person:
-a local edit to a file the bundle changed, a changed rules block or hook
-settings, a renamed skill, a skill added, a file removed. Then, or without
-Python 3, do § 3 to § 6 by hand.
+§ 7. When a piece needs a person it exits non-zero, having written nothing,
+and prints each reason. Then, or without Python 3, do § 3 to § 6 by hand.
 
 The pieces: the rules block, each installed skill folder, and the hook
 folder. For each, compare three versions, applying the install's own changes

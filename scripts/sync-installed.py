@@ -126,7 +126,8 @@ def main(args):
         sys.exit(f"{len(markers)} code-standards markers in {rules}: see UPDATE.md § 1")
     old, entries, source = markers[0].groups()
     if Path(source).resolve() != REPO:
-        sys.exit(f"{rules} was installed from {source}: run that checkout's copy of this script")
+        sys.exit(f"{rules} was installed from {source}: run that checkout's copy of this script, "
+                 "or, if the repo moved, follow UPDATE.md § 3 to § 6 by hand")
     skills = dict((e.split(":") + [e])[:2] for e in entries.split(",") if e)
     renamed = [f"{name} as {to}" for name, to in skills.items() if to not in (name, "-")]
     if renamed:

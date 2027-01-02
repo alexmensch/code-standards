@@ -537,8 +537,8 @@ if [ -f "$sync_source" ]; then
   fresh_install; change_bundle; bundle_commit change >/dev/null
   sed "s/ source=.* -->/ source=\/elsewhere -->/" "$INSTALL/CLAUDE.md" > "$SI/rules" && cp "$SI/rules" "$INSTALL/CLAUDE.md"
   before="$(install_sum)"
-  check "sync-installed: an install from another checkout is refused, nothing written" \
-    '[[ "$(sync_installed --write)" == *"installed from /elsewhere"* ]] && [ "$(install_sum)" = "$before" ]'
+  check "sync-installed: an install from another checkout is refused, naming both ways on, nothing written" \
+    '! out="$(sync_installed --write)" && [[ "$out" == *"installed from /elsewhere"*"if the repo moved"* ]] && [ "$(install_sum)" = "$before" ]'
 else
   echo "skip sync-installed: the script stays in the bundle's repo"
 fi

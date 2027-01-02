@@ -506,9 +506,13 @@ stales; with none, they are the full test suite and any build it needs.
   commit for the head it started from, `<start>`: after those reverts, take
   #M's own changes out in one commit, `git diff --binary <start> <the head
   of #M's base branch that <start> contains> | git apply --3way --index`.
-- **`LANDING_FIX #N <failed checks | missing checks | unresolved threads>`**
-  → the landing found them. Fix a failed check in the PR as a review
-  finding; triage the threads under § 5's Review threads. A stack member
+- **`LANDING_FIX #N <failed checks | missing checks | unresolved threads |
+  failed trial merge>`** → the coordinator found them, landing the PR or
+  about to ask for its approval. Fix a failed check in the PR as a review
+  finding. A failed trial merge is a check this branch passes alone and fails
+  once merged with the PRs ahead of it: fix it the same way, without merging
+  them in, until the message's command no longer exits 1 with this branch's new head in
+  place of the old. Triage the threads under § 5's Review threads. A stack member
   missing a required check gets a workflow event that moves no commit, as
   the `gh-stack` skill's § A stack member carrying no checks says. Push any
   commit, and reply `READY_TO_LAND`.

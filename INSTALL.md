@@ -45,7 +45,8 @@ status line writes it.
 
 Some skills run others, or their scripts: `pr-review` needs `code-craft`;
 `pickup-task` needs `pr-review`, `code-craft` and `pr-cleanup`; `pickup-epic`
-needs `pickup-task` (its sessions and its `scripts/sync-only.sh`),
+needs `pickup-task` (its sessions and its `scripts/sync-only.sh` and
+`scripts/trial-merge.sh`),
 `pr-cleanup` and `pr-review`, and launches `dream` only when it is
 installed; `pickup-epics` needs `pickup-epic`; `dream` needs `pickup-task`,
 `code-craft` and `pr-review` (its `scripts/stale_tickets.py`). Install a skill only together with what it needs;

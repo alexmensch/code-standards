@@ -563,6 +563,31 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
    `REVIEWED:` is a prefix of → tell the worker to run `pickup-task` § 4 and
    § 5 again, and ask nothing yet.
 
+   **Then the trial merge**, when the `*-pickup-epic` extension of the repo
+   the PR is in names whole-tree checks for it — ones that need no build and
+   finish in seconds; none named → no trial. Two PRs can each pass such a
+   check and fail it together. From that repo's main checkout, `<M>` being
+   each approved, unlanded PR of the same repo that § Queue order puts ahead
+   of this one, in landing order, and `<head>:<squash>` each landed
+   pre-merged head of this PR and of each `<M>` (step 2), fetched too:
+
+   ```bash
+   git fetch -q origin && git fetch -q origin pull/<M>/head...
+   bash <pickup-task's folder>/scripts/trial-merge.sh <h> <head>:<squash>... origin/<main> <each M's headRefOid>... -- <the check command>
+   ```
+
+   - Exit 1 → ask nothing yet: `LANDING_FIX #N failed trial merge`, with that
+     command and its output. The worker's next `READY_TO_LAND` runs this step
+     again. For one of the user's own items, tell the user instead.
+   - Exit 3 → it fails without this PR too, so the PRs ahead own it at their
+     `SYNC`: no `LANDING_FIX`, and the question says so, with the output.
+   - `not checked: <file>` → a conflict left that file out: the question
+     names it as not checked.
+   - Exit 2 → the question says the trial did not run, and why.
+
+   Never repeat it because a PR ahead moved or a new one was approved ahead:
+   the gates at `SYNC` cover that.
+
    **Recording the approval is one step**: write it into the run state,
    then run § Pre-merge for that PR, which sends or withholds each
    `PREMERGE`, before anything else.
@@ -595,7 +620,7 @@ pre-merge (step 2) and a stack bind first, then what unblocks the most
 3. **Arm the merge here, never in the subagent** — this session holds the
    user's approval and the review check. A stack, which cannot be armed,
    pins its heads here instead (§ Stacks). From the main checkout, re-run
-   step 1's check with `h` the PR's current `headRefOid`; it fails → as in
+   step 1's review check with `h` the PR's current `headRefOid`; it fails → as in
    step 1. Then `pr-cleanup` § Review threads' checks — a thread line → arm
    nothing; `LANDING_FIX #N <threads>` as for step 4's failed check; the
    branch rule not `true` → ask the user, as for any deviation. Then its

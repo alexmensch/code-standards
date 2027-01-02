@@ -197,7 +197,7 @@ The headings, each with what goes under it — what exists nowhere else:
   its reset, `usage high` while the usage watcher runs in its high band, and
   `usage unwatched` once it finds no usage figures to read (§ Watchers);
 - `## Landed since the last dream` — the PRs, in landing order (§ Dream);
-- `## Dream pause` — `DREAM PAUSE — <its window's PR numbers>` from a dream's
+- `## Dream pause` — `DREAM PAUSE — <its window's PRs>` from a dream's
   launch until the user says it is done, and each `PLAN_CHANGE` that arrived
   meanwhile, which waits for its end (§ Dream);
 - `## Landing in progress` — the PR or stack, and its step;
@@ -834,13 +834,16 @@ last dream, no post-landing step running, and none
 of `WINDING DOWN`, `USAGE PAUSE`, `HIBERNATED` and `DREAM
 PAUSE` marked. A stack's members count one each.
 
-1. Mark the run state `DREAM PAUSE — <the listed PR numbers>` and empty the
+1. Mark the run state `DREAM PAUSE — <the listed PRs>` and empty the
    list: the next window starts after this one.
 2. From the main checkout:
 
    ```bash
-   claude --bg -n dream-<epic> --permission-mode <this session's mode> "/dream <the PR numbers>"
+   claude --bg -n dream-<epic> --permission-mode <this session's mode> "/dream <the listed PRs>"
    ```
+
+   Steps 1 and 2 write each PR in the form `dream` § 1 takes, as read from
+   the main checkout: a bare number there is that repo's PR.
 
 3. Tell the user the dream is ready in `dream-<epic>`, and that until they
    tell this session it is done, no new item launches and no plan change is

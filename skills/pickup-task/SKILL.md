@@ -332,8 +332,11 @@ no commit, no PR.
 3. **Ask** each decision the written rules leave open, as § Asking about a
    finding says, its options being the directions `code-craft` § Design pass
    compares. Record each answer in the `OWNER` form (§ Reporting to the
-   coordinator), coordinated or not; a decision the written rules settle is
-   noted on the item with its rule, unasked. An answer that opens a new
+   coordinator), coordinated or not. `pr-review`'s ranking orders the options
+   and marks the recommended one; it never settles a decision the item exists
+   to make. A decision another written rule settles is noted on the item with
+   that rule and listed in the same message as the questions; with no question
+   to ask, ask the requester to confirm the list. An answer that opens a new
    decision goes back to step 2 for it.
 4. **Write the build tickets** once no decision is open: each passes § 2,
    states the decisions it builds on by item and letter, and depends on the

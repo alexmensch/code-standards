@@ -177,8 +177,10 @@ what it made wrong in the run state.
 ## 6. The end
 
 Once every letter is settled — acted on, or rejected — ask the owner whether
-they are done, and end the turn. Before they say so, close no record and send
-nothing. Then close the record (§ 5), when there is a kaizen epic.
+they are done, and end the turn — unless they have said so since the report.
+They say so with a letter unsettled → ask about that letter first. Until they
+have said so and every letter is settled, close no record and send nothing.
+Then close the record (§ 5), when there is a kaizen epic.
 
 **Launched with no coordinator**, that is the end: send nothing.
 

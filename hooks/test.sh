@@ -435,6 +435,7 @@ if [ -f "$sync_source" ]; then
   echo docs > "$BUNDLE/hooks/README.md"
   echo '{}' > "$BUNDLE/hooks/settings.snippet.json"
   echo rule > "$BUNDLE/AGENTS.md.fragment"
+  cp "$HERE/../INSTALL.md" "$BUNDLE/"
   base=$(bundle_commit base)
   # fresh_install — the install as it stood at $base, the bundle back at $base.
   fresh_install() {
@@ -488,6 +489,22 @@ if [ -f "$sync_source" ]; then
   fresh_install; change_bundle; bundle_commit change >/dev/null
   echo mine >> "$INSTALL/skills/one/SKILL.md"
   check "sync-installed: a local edit to a skill is refused, nothing written" 'refuses "local edit: $INSTALL/skills/one/SKILL.md"'
+
+  fresh_install; change_bundle
+  sed "s/Never edit it here:/Do not edit this copy:/" "$HERE/../INSTALL.md" > "$BUNDLE/INSTALL.md"; bundle_commit reworded >/dev/null
+  check "sync-installed: a notice INSTALL.md rewords is taken, never read as a local edit" \
+    'sync_installed --write >/dev/null && grep -q "^<!-- Installed copy .* Do not edit this copy:" "$INSTALL/skills/one/SKILL.md"'
+  fresh_install; change_bundle; sed "/<bundle path>/d" "$HERE/../INSTALL.md" > "$BUNDLE/INSTALL.md"; bundle_commit unworded >/dev/null
+  before="$(install_sum)"
+  check "sync-installed: no notice in INSTALL.md is an error, nothing written" \
+    '! sync_installed --write >/dev/null && [ "$(install_sum)" = "$before" ]'
+  fresh_install; change_bundle; bundle_commit change >/dev/null
+  ln -s "$BUNDLE" "$SI/linked"
+  for f in CLAUDE.md skills/one/SKILL.md; do
+    sed "s#$BUNDLE#$SI/linked#" "$INSTALL/$f" > "$SI/relinked" && cp "$SI/relinked" "$INSTALL/$f"
+  done
+  check "sync-installed: an install whose source= is a symlink to the bundle syncs" \
+    'sync_installed --write >/dev/null && grep -q "from $SI/linked\. " "$INSTALL/skills/one/SKILL.md"'
 
   fresh_install; change_bundle; echo rule 2 > "$BUNDLE/AGENTS.md.fragment"; bundle_commit rules >/dev/null
   check "sync-installed: a changed rules block is refused, nothing written" 'refuses "rules block changed"'

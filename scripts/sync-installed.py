@@ -30,27 +30,33 @@ def write(path, text):
         path.chmod(0o755)
 
 
-def notice(path):
-    """INSTALL.md § 4's line, for the files § 5 adds it to; None for the rest."""
-    if not re.fullmatch(r"skills/[^/]+/SKILL\.md", path):
-        return None
-    return (f"<!-- Installed copy of code-standards {path}, from {REPO}. Never edit it here: "
-            "change it there, open a PR, then sync with UPDATE.md. -->\n")
+class Notice:
+    """The installed-copy notice, as INSTALL.md § 4 words it at one version."""
 
+    def __init__(self, version, source):
+        found = re.findall(r"^<!-- .*<bundle path>.*<path>.* -->$", git("show", f"{version}:INSTALL.md"), re.M)
+        if len(found) != 1:
+            sys.exit(f"{len(found)} installed-copy notices in INSTALL.md at {version}, expected 1")
+        self.template, self.source = found[0] + "\n", source
 
-def installed_form(path, text):
-    line = notice(path)
-    if line is None:
-        return text
-    body = text.index("\n---\n", 3) + len("\n---\n")
-    return text[:body] + line + "\n" + text[body:]
+    def line(self, path):
+        """None for the files INSTALL.md § 5 adds no notice to."""
+        if not re.fullmatch(r"skills/[^/]+/SKILL\.md", path):
+            return None
+        return self.template.replace("<bundle path>", path).replace("<path>", self.source)
 
+    def installed_form(self, path, text):
+        line = self.line(path)
+        if line is None:
+            return text
+        body = text.index("\n---\n", 3) + len("\n---\n")
+        return text[:body] + line + "\n" + text[body:]
 
-def is_unedited(path, local, bundled):
-    line = notice(path)
-    if line is None:
-        return local == bundled
-    return bundled in (local.replace(line, "", 1), local.replace(line + "\n", "", 1))
+    def is_unedited(self, path, local, bundled):
+        line = self.line(path)
+        if line is None:
+            return local == bundled
+        return bundled in (local.replace(line, "", 1), local.replace(line + "\n", "", 1))
 
 
 def destination(path, scope, skills):
@@ -62,9 +68,10 @@ def destination(path, scope, skills):
     return None if skills.get(name) == "-" else scope / "skills" / rest
 
 
-def plan(old, new, scope, skills):
+def plan(old, new, scope, skills, source):
     """(files to write, reasons a person must do it)"""
     take, refused = {}, []
+    old_notice, new_notice = Notice(old, source), Notice(new, source)
     changes = git("diff", "--no-renames", "--name-status", "-z", old, new, "--",
                   "skills", "hooks", "AGENTS.md.fragment").split("\0")[:-1]
     for status, path in zip(changes[::2], changes[1::2]):
@@ -86,14 +93,15 @@ def plan(old, new, scope, skills):
             continue
         incoming = git("show", f"{new}:{path}")
         local = read(target) if target.exists() else None
-        if local is not None and is_unedited(path, local, incoming):
+        if local is not None and new_notice.is_unedited(path, local, incoming):
             continue
         if local is None and status != "A":
             refused.append("missing from the install: " + path)
-        elif local is not None and (status == "A" or not is_unedited(path, local, git("show", f"{old}:{path}"))):
+        elif local is not None and (
+                status == "A" or not old_notice.is_unedited(path, local, git("show", f"{old}:{path}"))):
             refused.append("local edit: " + str(target))
         else:
-            take[target] = installed_form(path, incoming)
+            take[target] = new_notice.installed_form(path, incoming)
     return take, refused
 
 
@@ -120,7 +128,7 @@ def main(args):
         print(f"current at {new}")
         return
     scope = rules.parent if rules.parent.name == ".claude" else rules.parent / ".claude"
-    take, refused = plan(old, new, scope, skills)
+    take, refused = plan(old, new, scope, skills, source)
     if refused:
         sys.exit("\n".join(["stopped, nothing written; UPDATE.md § 3 to § 6 by hand:", *refused]))
     for target, content in take.items():
